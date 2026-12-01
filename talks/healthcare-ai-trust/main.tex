@@ -8,7 +8,7 @@
 \subtitle{From Collaborative Learning to Reliable and Secure AI Assistants}
 \author{Dr.\ Quang-Vinh Dang\\ {\small Senior Lecturer (Assoc.\ Prof)}}
 \institute{British University Vietnam, Hung Yen, Vietnam}
-\date{Invited talk \,|\, VinFuture \,|\, 8 December 2026}
+\date{Invited keynote \,|\, VinFuture \,|\, 8 December 2026}
 
 \begin{document}
 \begin{frame}[plain]\titlepage\end{frame}
@@ -79,9 +79,13 @@
   \ms{2020}{2}{tdRed}{RAG}{above=1mm}
   \ms{2023}{2}{tdRed}{Med-PaLM; hallucination survey}{below=1mm}
   \ms{2025}{2}{tdRed}{poisoning, injection}{above=1mm}
+  \ms{2026}{2}{tdRed}{randomised trials: safe, benefit unclear}{below=1mm}
+  \ms{2026}{16}{tdAmber}{auditable unlearning}{below=1mm}
+  \ms{2026}{30}{tdGreen}{audited hospital FL}{above=1mm}
+  \ms{2026}{44}{tdBlue}{harm-gated conformal}{below=1mm}
 \end{tikzpicture}
 \end{sfig}
-\srcc{Milestones cited on the following slides.}{}
+\srcc{Milestones cited on the following slides; 2026 items as of 1 December 2026.}{}
 \end{frame}
 
 %% ================= CHAPTERS =================
@@ -703,6 +707,325 @@ with high probability \cit{bates2021,angelopoulos2024crc}; or drop sub-claims un
 \srcc{SENTRY-Fuse and the activation-gate study: our work in progress.}{greshake2023,debenedetti2024,clusmann2025}
 \end{frame}
 
+%% ================= LATEST DEVELOPMENTS (as of 1 December 2026) =================
+\begin{frame}{Latest developments \,|\, 2026 in one timeline}
+\chapstrip{0}
+\centering
+\begin{sfig}[0.74]
+\begin{tikzpicture}[x=1mm,y=1mm,font=\tiny]
+  \node[font=\scriptsize\bfseries,text=tdPurple,anchor=west] at (0,41) {Rules and guidance};
+  \draw[tdPurple!40,line width=2pt] (0,36) -- (150,36);
+  \foreach \i/\d/\t in {0/{10 Dec 2025}/{Vietnam passes first AI Law},
+                        1/{6 Jan}/{FDA updates guidance on decision support},
+                        2/{1 Mar}/{Vietnam AI Law in force},
+                        3/{24 Jul}/{EU AI Omnibus published},
+                        4/{Aug}/{FDA paper on generative AI devices},
+                        5/{6 Oct}/{UK accepts national commission report},
+                        6/{Sep--Oct}/{WHO ethics report; Europe roadmap}}{
+    \fill[tdPurple] (\i*21.5+10,36) circle (1.1mm);
+    \node[card=tdPurple,text width=19mm,minimum height=14mm,anchor=north,inner sep=2pt] at (\i*21.5+10,33.5) {{\bfseries\color{tdPurple!80!black}\d}\\[1pt]\t};}
+  \node[font=\scriptsize\bfseries,text=tdRed,anchor=west] at (0,10) {Evidence and safety};
+  \draw[tdRed!40,line width=2pt] (0,5) -- (150,5);
+  \foreach \i/\d/\t in {1/{21 Jan}/{ECRI: chatbot misuse is top hazard},
+                        3/{Summer}/{Nature Medicine: LLM assistant trial in Kenya},
+                        5/{4 Nov}/{ESMO: LLM trial in cancer care},
+                        6/{Nov}/{preprints: unlearning, omissions, conformal}}{
+    \fill[tdRed] (\i*21.5+10,5) circle (1.1mm);
+    \node[card=tdRed,text width=19mm,minimum height=14mm,anchor=north,inner sep=2pt] at (\i*21.5+10,2.5) {{\bfseries\color{tdRed!80!black}\d}\\[1pt]\t};}
+\end{tikzpicture}
+\end{sfig}
+\srcc{As of 1 December 2026; sources are given on the slides that follow.}{}
+\end{frame}
+
+\begin{frame}{Rules \,|\, EU: AI in medical devices has until August 2028}
+\chapstrip{0}
+\begin{sfig}[0.5]
+\begin{tikzpicture}[x=1mm,y=1mm,font=\scriptsize]
+  \draw[tdMuted,thick] (0,0) -- (92,0);
+  \foreach \xx/\lab in {0/{Jul 2026},12/{Jul 2027},24/{Jul 2028}}{\draw[tdMuted] (\xx*3.6,0) -- (\xx*3.6,-1.5) node[below,font=\tiny,text=tdMuted] {\lab};}
+  \node[circle,draw=tdMuted,fill=white,inner sep=1.6pt] (o3) at (1.2*3.6,16) {};
+  \node[circle,draw=tdMuted,fill=white,inner sep=1.6pt] (o1) at (12.4*3.6,28) {};
+  \node[circle,fill=tdBlue,inner sep=1.8pt] (n3) at (16.4*3.6,16) {};
+  \node[circle,fill=tdRed,inner sep=1.8pt] (n1) at (24.4*3.6,28) {};
+  \draw[arr,tdBlue] (o3) -- (n3); \draw[arr,tdRed] (o1) -- (n1);
+  \node[anchor=west,align=left,text=tdBlue!80!black] at (n3.east) {\ \textbf{Annex III}: stand-alone\\ \ high-risk systems};
+  \node[anchor=west,align=left,text=tdRed!80!black] at (n1.east) {\ \textbf{Annex I}: AI in regulated\\ \ products, \textbf{incl.\ medical devices}};
+  \node[lbl,above=0.5mm of o3] {was 2 Aug 2026};
+  \node[lbl,above=0.5mm of o1] {was 2 Aug 2027};
+  \node[font=\scriptsize\bfseries,text=tdBlue!80!black,above=0.5mm of n3] {2 Dec 2027};
+  \node[font=\scriptsize\bfseries,text=tdRed!80!black,above=0.5mm of n1] {2 Aug 2028};
+  \fill[tdAmber] (4.3*3.6,0) circle (1.1mm);
+  \node[lbl,text width=38mm,anchor=south west,align=left] at (4.3*3.6+2,1) {2 Dec 2026: grace period ends for marking AI-generated content (systems already on the market)};
+\end{tikzpicture}
+\end{sfig}
+\begin{columns}[T]
+\column{0.31\textwidth}\begin{tikzpicture}\node[card=tdRed,text width=38mm,align=left]{\scriptsize\textbf{Not a carve-out.} Medical-device AI stays a high-risk system; it gets \textbf{two more years}.};\end{tikzpicture}
+\column{0.31\textwidth}\begin{tikzpicture}\node[card=tdBlue,text width=38mm,align=left]{\scriptsize\textbf{Devices keep their own rules.} MDR and IVDR conformity assessment applies today.};\end{tikzpicture}
+\column{0.31\textwidth}\begin{tikzpicture}\node[card=tdGreen,text width=38mm,align=left]{\scriptsize\textbf{Use the time.} The AI Act asks for data governance, human oversight, accuracy, robustness and cybersecurity.};\end{tikzpicture}
+\end{columns}
+\srcc{Regulation (EU) 2026/1744 amending Regulation (EU) 2024/1689: Official Journal 24 Jul 2026, in force 27 Jul 2026 (Lewis Silkin, 27 Jul 2026). Art.\ 50(2) grace period: Gibson Dunn, 27 May 2026. Annex I and Arts 9--15: Regulation (EU) 2024/1689.}{}
+\end{frame}
+
+\begin{frame}{Rules \,|\, FDA, UK and WHO: proportionate to risk, watched over the lifecycle}
+\chapstrip{0}
+\begin{columns}[T]
+\column{0.37\textwidth}
+{\scriptsize\bfseries\color{tdBlue} FDA, Aug 2026: discussion paper on generative AI devices}\par\vspace{1mm}
+\begin{sfig}[0.42]
+\begin{tikzpicture}[x=1mm,y=1mm,font=\tiny]
+  \foreach \cx/\cy/\v in {0/0/12,1/0/28,2/0/50, 0/1/24,1/1/44,2/1/68, 0/2/40,1/2/62,2/2/88}{
+    \fill[tdRed!\v] (\cx*13,\cy*10) rectangle (\cx*13+12,\cy*10+9);}
+  \foreach \cy/\t in {0/{information},1/{directs action},2/{takes action}}{\node[anchor=east,text width=15mm,align=right] at (-1,\cy*10+4.5) {\t};}
+  \foreach \cx/\t in {0/{low},1/{medium},2/{high}}{\node at (\cx*13+6,-3) {\t};}
+  \node[lbl] at (19,-8) {consequence if it fails};
+  \node[lbl,anchor=south west] at (-16,31) {GenAI activity level};
+\end{tikzpicture}
+\end{sfig}
+{\tiny Scrutiny rises with both axes; premarket: ``competency-based'' evaluation.}
+\column{0.29\textwidth}
+\begin{tikzpicture}[node distance=2mm]
+  \node[card=tdGreen,text width=40mm,align=left] (a) {\scriptsize\textbf{UK, 10 Sep and 6 Oct 2026.} A national commission made 44 recommendations; government accepted all. Devices to be \textbf{assessed and monitored throughout their working life}.};
+  \node[card=tdGreen,text width=40mm,align=left,below=of a] (b) {\scriptsize\textbf{Next in the UK:} MHRA draft guidance on managing model updates by December 2026; sandbox phase 3 on post-market monitoring.};
+\end{tikzpicture}
+\column{0.29\textwidth}
+\begin{tikzpicture}[node distance=2mm]
+  \node[card=tdPurple,text width=40mm,align=left] (a) {\scriptsize\textbf{WHO, 21 Sep 2026.} Ethics review of AI-related health research: committees need AI expertise; oversight across the whole research lifecycle.};
+  \node[card=tdPurple,text width=40mm,align=left,below=of a] (b) {\scriptsize\textbf{WHO Europe, 29 Oct 2026.} 53 states adopt an AI-in-health roadmap for 2026--2033: governance, regulation, data infrastructure, capacity.};
+\end{tikzpicture}
+\end{columns}
+{\scriptsize The common direction: \key{match scrutiny to risk}, and \key{keep checking after deployment}.}
+\srcc{FDA discussion paper on generative AI-enabled devices, Aug 2026, docket FDA-2026-N-7874 (Haynes Boone summary). UK: GOV.UK, 6 Oct 2026. WHO: ethics review and oversight report, 21 Sep 2026; WHO Europe, 29 Oct 2026. Heat map: schematic.}{}
+\end{frame}
+
+\begin{frame}{Rules \,|\, Vietnam: a first AI Law, with healthcare on a transition to 2027}
+\chapstrip{0}
+\centering
+\begin{sfig}[0.5]
+\begin{tikzpicture}[x=1mm,y=1mm,font=\scriptsize]
+  \draw[tdMuted,thick,->] (-3,0) -- (150,0);
+  \foreach \i/\d/\t/\c in {0/{10 Dec 2025}/{National Assembly passes Law No.\ 134/2025/QH15}/tdBlue,
+                          1/{1 Mar 2026}/{Law takes effect}/tdBlue,
+                          2/{1 May 2026}/{Decree 142/2026 implements the Law}/tdGreen,
+                          3/{15 Aug 2026}/{Decision 33/2026 lists 46 high-risk systems, 2 in healthcare}/tdAmber,
+                          4/{Sep 2027}/{transition ends for existing healthcare systems}/tdRed}{
+    \fill[\c] (\i*31+10,0) circle (1.5mm);
+    \node[card=\c,text width=27mm,minimum height=19mm,anchor=south,inner sep=3pt] at (\i*31+10,4) {{\bfseries\color{\c!70!black}\d}\\[2pt]\t};}
+\end{tikzpicture}
+\end{sfig}
+\vspace{3mm}
+\begin{columns}[T]
+\column{0.46\textwidth}\begin{tikzpicture}\node[card=tdBlue,text width=64mm,align=left]{\small\textbf{Risk-based and extraterritorial.} The Law covers research, development, provision and use of AI systems and includes regulatory sandboxes.};\end{tikzpicture}
+\column{0.46\textwidth}\begin{tikzpicture}\node[card=tdAmber,text width=64mm,align=left]{\small\textbf{For hospitals:} list the AI systems already in use, and plan for the end of the transition in September 2027. Other existing high-risk systems: 1 March 2027.};\end{tikzpicture}
+\end{columns}
+\srcc{Hogan Lovells, ``Vietnam's AI Law now in force'' (law number, passage 10 Dec 2025, effect 1 Mar 2026). Morrison Foerster, Vietnam AI regulation tracker (Decree No.\ 142/2026/ND-CP, effective 1 May 2026; Decision No.\ 33/2026/QD-TTg, effective 15 Aug 2026; transition periods). Summaries by law firms; the official texts govern.}{}
+\end{frame}
+
+\begin{frame}{Model \,|\, How sure, 2026: conformal methods meet clinical language models}
+\chapstrip{1}
+\begin{columns}[T]
+\column{0.5\textwidth}
+{\footnotesize\bfseries Medical Q\&A, English and Arabic: size of the 90\% prediction set}\par\vspace{1mm}
+\begin{sfig}[0.4]
+\begin{tikzpicture}[x=1mm,y=1mm,font=\tiny]
+  \draw[tdMuted] (0,0) -- (62,0);
+  \foreach \i/\v/\lab/\acc in {0/63/{Qwen\\English}/{0.56},1/78/{Qwen\\Arabic}/{0.43},2/86/{Jais\\English}/{0.37},3/89/{Jais\\Arabic}/{0.31}}{
+    \pgfmathsetmacro{\h}{\v*0.3}
+    \fill[tdBlue!\the\numexpr 100-\i*12\relax] (\i*15+2,0) rectangle (\i*15+12,\h);
+    \node[above] at (\i*15+7,\h) {\v\%};
+    \node[below,align=center] at (\i*15+7,0) {\lab};
+    \node[below,align=center,text=tdMuted] at (\i*15+7,-8) {acc.\ \acc};}
+  \node[lbl,anchor=west] at (0,37) {share of answer options in the set (smaller = more informative)};
+\end{tikzpicture}
+\end{sfig}
+{\scriptsize Coverage reached the target in \textbf{all 24 settings} (within 0.006), but the \bad{less accurate} the model, the \bad{larger} the set.}
+\column{0.47\textwidth}
+{\footnotesize\bfseries Clinical actions: certify, report, or refuse}\par\vspace{1mm}
+\begin{tikzpicture}[node distance=2mm]
+  \node[card=tdGreen,text width=58mm,align=left] (a) {\scriptsize\textbf{Certify} a claim when calibration data show harm is controlled};
+  \node[card=tdAmber,text width=58mm,align=left,below=of a] (b) {\scriptsize\textbf{Report} descriptively when the budget is too tight};
+  \node[card=tdRed,text width=58mm,align=left,below=of b] (c) {\scriptsize\textbf{Refuse} when subgroup evidence is insufficient};
+\end{tikzpicture}
+\vspace{1mm}
+
+{\scriptsize Severe-action errors fell from 4.68\% to \good{0.54\%} (COVID-19 radiographs). At a 5\% harm budget the rare squamous-cell-carcinoma claim was \bad{refused}.}
+\end{columns}
+{\scriptsize Same lesson as our small-cohort slide: \key{guarantees need data}; good systems say when they cannot certify.}
+\srcc{Preprints, Nov 2026. ``Calibration and Conformal Prediction for Medical Question Answering in Arabic and English'', arXiv:2611.16821 (MedMCQA, MedAraBench; two 7B open models; benchmarks are not parallel, so language effects are not isolated). Z.\ Li and L.\ Yu, ``Certify, Report, or Refuse: Harm-Constrained Conformal Prediction for Clinical Actions'', arXiv:2611.12662 (retrospective: COVID-19 radiographs, ISIC 2019, EyePACS to APTOS).}{}
+\end{frame}
+
+\begin{frame}{Collaborate \,|\, 2026: federated learning in a regulator-audited setting}
+\chapstrip{2}
+\begin{columns}[c]
+\column{0.47\textwidth}
+\begin{sfig}[0.5]
+\begin{tikzpicture}[x=1mm,y=1mm,font=\scriptsize]
+  \node[card=tdGreen,minimum width=24mm] (h) at (0,42) {\faHospital\\ Helsinki\\ 912 patients};
+  \node[card=tdGreen,minimum width=24mm] (t) at (36,42) {\faHospital\\ Turku\\ 689 patients};
+  \node[card=tdGreen,minimum width=24mm] (m) at (72,42) {\faHospital\\ Tampere\\ 639 patients};
+  \node[card=tdBlue,minimum width=96mm,text width=92mm] (s) at (36,16) {swarm learning: \textbf{only model parameters are merged}, with a ledger-based audit trail};
+  \draw[arr] (h) -- (h |- s.north); \draw[arr] (t) -- (t |- s.north); \draw[arr] (m) -- (m |- s.north);
+  \node[lbl,text width=96mm] at (36,0) {inside a Findata-certified secure environment; security review found 1 high, 2 medium, 2 low issues, all remediated};
+\end{tikzpicture}
+\end{sfig}
+\column{0.5\textwidth}
+{\scriptsize\bfseries Leukaemia survival model: log hazard ratio (higher = better risk separation)}\par\vspace{1mm}
+\begin{sfig}[0.36]
+\begin{tikzpicture}[x=1mm,y=1mm,font=\tiny]
+  \draw[tdMuted] (0,0) -- (64,0);
+  \foreach \i/\sw/\lo/\nm in {0/4.32/1.79/{Helsinki},1/5.90/2.91/{Turku},2/7.20/3.19/{Tampere}}{
+    \pgfmathsetmacro{\hs}{\sw*4.2}\pgfmathsetmacro{\hl}{\lo*4.2}
+    \fill[tdMuted!55] (\i*21+2,0) rectangle (\i*21+9,\hl); \node[above] at (\i*21+5.5,\hl) {\lo};
+    \fill[tdGreen] (\i*21+10,0) rectangle (\i*21+17,\hs); \node[above] at (\i*21+13.5,\hs) {\sw};
+    \node[below] at (\i*21+9.5,0) {\nm};}
+  \fill[tdMuted!55] (0,40) rectangle (4,43); \node[anchor=west] at (5,41.5) {local model};
+  \fill[tdGreen] (28,40) rectangle (32,43); \node[anchor=west] at (33,41.5) {swarm model};
+\end{tikzpicture}
+\end{sfig}
+{\scriptsize 2{,}240 patients; independent test sets. \bad{Scope:} shows the \emph{infrastructure} can pass a regulator's audit, not clinical utility; one use case; no pooled-data benchmark.}
+\end{columns}
+{\scriptsize Also in 2026: an open platform for \emph{repeatable} cross-border federated training, tested live on two sites (UK, Thailand) with synthetic chest X-rays.}
+\srcc{V.\ Nieminen et al., ``Federated learning in a regulator-audited secure processing environment: a multi-hospital deployment study'', medRxiv preprint, 21 Sep 2026. R.\ Garcia-Dias et al., ``Making Cross-Continental Federated Learning Repeatable with FLIP'', arXiv:2609.36001, 28 Sep 2026.}{}
+\end{frame}
+
+\begin{frame}{Data owner \,|\, 2026: forgetting must be fair, and checkable}
+\chapstrip{3}
+\begin{columns}[T]
+\column{0.47\textwidth}
+\begin{tikzpicture}\node[card=tdAmber,text width=66mm,align=left,inner sep=6pt]{{\bfseries Forgetting can reshape who is served well.}\\[3pt]{\footnotesize Standard unlearning methods can \textbf{amplify unfairness} across patient subgroups. A fair-unlearning method keeps forgetting, accuracy and equalised odds from interfering (multi-hospital COVID-19 screening, mortality and shock prediction). Real deletion requests arrive gradually, one patient at a time.}\\[3pt]{\tiny\color{tdMuted}Chen et al., Nature Communications, 2026}};\end{tikzpicture}
+\column{0.5\textwidth}
+\begin{tikzpicture}[node distance=2mm]
+  \node[font=\scriptsize\bfseries,anchor=west] (t) {Auditable Unlearning for LLMs (Nov 2026 preprint): four axes};
+  \node[pill=tdBlue,below=2mm of t.south west,anchor=north west,minimum width=27mm] (a) {forgetting};
+  \node[pill=tdGreen,right=2mm of a,minimum width=27mm] (b) {retained skill};
+  \node[pill=tdAmber,below=2mm of a,minimum width=27mm,anchor=north west] (c) {attack robustness};
+  \node[pill=tdRed,right=2mm of c,minimum width=27mm] (d) {\textbf{auditability}};
+\end{tikzpicture}
+\vspace{2mm}
+
+{\footnotesize Across \textbf{11 unlearning methods} on three benchmarks, \bad{none satisfied all four}. A two-stage layer on top of any method brought auditability and leakage to oracle parity.}
+\end{columns}
+\begin{center}\begin{tikzpicture}\node[card=tdBlue,text width=125mm]{\footnotesize Same concern as our VOUCH audit: \key{the data owner needs evidence of deletion, not a promise}.};\end{tikzpicture}\end{center}
+\srcc{Chen et al., ``Mitigating algorithmic unfairness arising from forgetfulness of medical records in clinical artificial intelligence'', Nature Communications 17 (2026), doi:10.1038/s41467-026-72601-7. P.\ Tiwary, A.\ Srivastava and P.\ A.\ P., ``Auditable Unlearning for LLMs'', arXiv:2611.05866, 4 Nov 2026 (TOFU, MUSE, RWKU; general-domain benchmarks, not patient data).}{}
+\end{frame}
+
+\begin{frame}{Assistant \,|\, Randomised trials: safe, but patient benefit not yet shown}
+\chapstrip{4}
+\begin{columns}[T]
+\column{0.5\textwidth}
+{\footnotesize\bfseries Kenya: 16 clinics, 9{,}691 patients}\par\vspace{1mm}
+\begin{sfig}[0.3]
+\begin{tikzpicture}[x=1mm,y=1mm,font=\tiny]
+  \draw[tdMuted] (0,0) -- (60,0);
+  \foreach \v in {0.4,0.6,0.8,1.0,1.2,1.4}{\draw[tdMuted] ({(\v-0.4)*60},0) -- ({(\v-0.4)*60},-1.2) node[below] {\v};}
+  \draw[tdRed,dashed] (36,-2) -- (36,16);
+  \draw[tdBlue,line width=1.4pt] ({(0.55-0.4)*60},8) -- ({(1.08-0.4)*60},8);
+  \fill[tdBlue] ({(0.77-0.4)*60},8) circle (1.5mm);
+  \node[above,text=tdBlue!80!black] at ({(0.77-0.4)*60},9.5) {0.77 (0.55--1.08)};
+  \node[lbl,anchor=west] at (2,15) {favours assistant};
+  \node[lbl,anchor=east] at (58,15) {favours control};
+  \node[lbl] at (30,-7) {adjusted odds ratio, 14-day treatment failure};
+\end{tikzpicture}
+\end{sfig}
+{\footnotesize Treatment failure: \textbf{2.2\%} with the assistant vs \textbf{2.0\%} in control. The authors: safe, no safety signal, any benefit \emph{probably modest}.}
+\column{0.47\textwidth}
+{\footnotesize\bfseries Chemotherapy care, one centre: ChatGPT Plus}\par\vspace{1mm}
+\begin{tikzpicture}[node distance=2mm]
+  \node[card=tdAmber,text width=58mm,align=left] (a) {\scriptsize Interim analysis, 56 patients: \textbf{quality of life did not favour} the assistant arm; enrolment stopped.};
+  \node[card=tdAmber,text width=58mm,align=left,below=of a] (b) {\scriptsize Toxicities recorded per patient: \textbf{5.4 vs 2.8}. Authors: ``cannot tell whether more toxicity was found or simply more was written down''.};
+  \node[card=tdGreen,text width=58mm,align=left,below=of b] (c) {\scriptsize Used output rated appropriate in 72\% of reports; 3 mild hallucinations, none moderate or severe.};
+\end{tikzpicture}
+\end{columns}
+\vspace{1mm}
+{\scriptsize \key{Lesson:} reassuring on safety; patient outcomes need larger, longer trials that test the whole system, not only the model.}
+\srcc{A.\ Agweyu et al., ``Generative AI-enabled clinical decision support system in primary care: a pragmatic, cluster-randomized trial'', Nature Medicine (2026), doi:10.1038/s41591-026-04503-6 (primary outcome: expert-adjudicated composite of treatment failure within 14 days; P = 0.13). ALLIANCE trial, ESMO Congress 2026, abstract LBA19 (ASCO AI in Oncology report, 4 Nov 2026); single centre, unblinded physicians, optional use, interim data.}{}
+\end{frame}
+
+\begin{frame}{Assistant \,|\, The evidence base is out of date before it is published}
+\chapstrip{4}
+\begin{columns}[c]
+\column{0.5\textwidth}
+\begin{tikzpicture}[node distance=3mm]
+  \node[card=tdBlue,text width=30mm,minimum height=17mm] (a) {{\Large\bfseries\color{tdBlue}11{,}628}\\[1pt]\scriptsize medical-LLM studies, 2023 to mid-2026: a \textbf{45-fold} rise};
+  \node[card=tdRed,text width=30mm,minimum height=17mm,right=of a] (b) {{\Large\bfseries\color{tdRed}2.5\%}\\[1pt]\scriptsize randomised, controlled or prospective designs};
+  \node[card=tdAmber,text width=30mm,minimum height=17mm,below=of a] (c) {{\Large\bfseries\color{tdAmber}62\%}\\[1pt]\scriptsize of randomised trials tested a model family \textbf{already discontinued}};
+  \node[card=tdPurple,text width=30mm,minimum height=17mm,right=of c] (d) {{\Large\bfseries\color{tdPurple}4.6}\\[1pt]\scriptsize quarters: median extra age of models in randomised trials};
+\end{tikzpicture}
+\column{0.47\textwidth}
+{\footnotesize\bfseries Evaluation lag: newest model named in a study to its publication}\par\vspace{1mm}
+\begin{sfig}[0.36]
+\begin{tikzpicture}[x=1mm,y=1mm,font=\tiny]
+  \draw[tdMuted] (0,0) -- (50,0);
+  \fill[tdMuted!60] (6,0) rectangle (20,5.3); \node[above] at (13,5.3) {1.33};
+  \fill[tdRed] (28,0) rectangle (42,24.3); \node[above] at (35,24.3) {6.08};
+  \node[below] at (13,0) {2023}; \node[below] at (35,0) {mid-2026};
+  \node[lbl,anchor=west] at (0,32) {quarters of lag};
+\end{tikzpicture}
+\end{sfig}
+{\footnotesize Moving to newer models offset only \textbf{56\%} of the drift.}
+\end{columns}
+\vspace{2mm}
+{\footnotesize \key{Implication:} evidence about one model snapshot decays quickly. Hospitals need \key{continuous local monitoring and version control}, not a one-off validation.}
+\srcc{R.\ Bin Tareaf, M.\ Al-Rajab and S.\ Loucif, ``The widening evaluation gap in medical large language model research 2023 to 2026'', arXiv:2609.11770, 10 Sep 2026 (PubMed records, Jan 2023 to Jun 2026, 14 clinical domains; preprint).}{}
+\end{frame}
+
+\begin{frame}{Assistant \,|\, Summaries fail by omission, and AI judges rarely notice}
+\chapstrip{4}
+\begin{columns}[T]
+\column{0.5\textwidth}
+{\footnotesize\bfseries Can an LLM judge find the error? (0.5 = chance)}\par\vspace{1mm}
+\begin{sfig}[0.34]
+\begin{tikzpicture}[x=1mm,y=1mm,font=\tiny]
+  \draw[tdMuted] (0,0) -- (66,0);
+  \foreach \v in {0.4,0.5,0.6,0.7,0.8,0.9,1.0}{\draw[tdMuted] ({(\v-0.4)*100*1.1},0) -- ({(\v-0.4)*100*1.1},-1.2) node[below] {\v};}
+  \draw[tdRed,dashed] (11,-1) -- (11,22) node[above,font=\tiny] {chance};
+  \fill[tdGreen] ({(0.79-0.4)*110},13) rectangle ({(0.94-0.4)*110},18);
+  \node[anchor=west] at ({(0.94-0.4)*110+1.5},15.5) {added or altered facts};
+  \fill[tdRed] ({(0.50-0.4)*110},4) rectangle ({(0.63-0.4)*110},9);
+  \node[anchor=west] at ({(0.63-0.4)*110+1.5},6.5) {\textbf{omitted} facts};
+\end{tikzpicture}
+\end{sfig}
+{\footnotesize Eight judge designs: 0.79--0.94 for added or altered content, \bad{0.50--0.63 for omissions}. Listing the facts the transcript establishes, then checking each one, repaired it.}
+\column{0.47\textwidth}
+\begin{tikzpicture}[node distance=2mm]
+  \node[card=tdBlue,text width=60mm,align=left] (a) {\scriptsize\textbf{Hospital summaries.} A salience model trained on pre-LLM clinician summaries flags missing high-salience sentences. On 25 admissions, clinicians confirmed \textbf{5.6 meaningful omissions per summary} (3.3 with a full LLM pipeline), at \$0.03--0.13 per summary.};
+  \node[card=tdRed,text width=60mm,align=left,below=of a] (b) {\scriptsize\textbf{Why it matters now.} ECRI ranked misuse of AI chatbots first among 2026 health technology hazards: wrong diagnoses, unnecessary tests, invented body parts.};
+\end{tikzpicture}
+\end{columns}
+\vspace{1mm}
+{\footnotesize Hallucination is only half the story: \key{what the assistant leaves out} must be measured too.}
+\srcc{S.\ Fox et al., ``LLM Judges Verify Presence, Not Absence'', arXiv:2608.31016, 31 Aug 2026 (500 note pairs; preprint). B.\ Lin et al., ``OmitEHR: Scalable Omission Detection in LLM-Generated Clinical Summaries'', arXiv:2611.19343, 14 Nov 2026 (5{,}000 admissions; preprint). ECRI, ``Misuse of AI chatbots tops annual list of health technology hazards'', 21 Jan 2026 (tested general-purpose chatbots).}{}
+\end{frame}
+
+\begin{frame}{Assistant \,|\, Agents widen the attack surface}
+\chapstrip{4}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\begin{sfig}[0.5]
+\begin{tikzpicture}[x=1mm,y=1mm,font=\scriptsize]
+  \node[card=tdPurple,minimum width=26mm,minimum height=26mm] (ag) at (40,22) {{\Large\faRobot}\\ clinical\\ agent};
+  \node[card=tdAmber,text width=26mm] (r) at (0,38) {\faFileMedical\ retrieved guideline};
+  \node[card=tdAmber,text width=26mm] (e) at (0,22) {\faNotesMedical\ chart note};
+  \node[card=tdAmber,text width=26mm] (m) at (0,6) {\faCommentDots\ patient message};
+  \node[card=tdBlue,text width=26mm] (o) at (80,38) {\faPills\ orders, messages};
+  \node[card=tdBlue,text width=26mm] (k) at (80,6) {\faBrain\ memory, other agents};
+  \draw[arr] (r) -- (ag); \draw[arr] (e) -- (ag); \draw[arr] (m) -- (ag);
+  \draw[arr] (ag) -- (o); \draw[<->,thick,tdMuted] (ag) -- (k);
+  \node[pill=tdRed] at (20,30) {injection};
+  \node[pill=tdRed] at (60,12) {poisoned memory};
+\end{tikzpicture}
+\end{sfig}
+\column{0.45\textwidth}
+\begin{tikzpicture}[node distance=2mm]
+  \node[card=tdRed,text width=55mm,align=left] (a) {\scriptsize Medical multi-agent systems: one injected passage succeeded in \textbf{up to 61\%} of cases.};
+  \node[card=tdGreen,text width=55mm,align=left,below=of a] (b) {\scriptsize A training-free check of each judgment against the \textbf{patient's findings alone} cut attack success on MedQA to \textbf{4--7\%}.};
+  \node[card=tdAmber,text width=55mm,align=left,below=of b] (c) {\scriptsize A benchmark of \textbf{9{,}697} instances: severe-harm and moderate-harm rates \emph{diverge}; results depend on where the attack sits (query or retrieved text).};
+\end{tikzpicture}
+\end{columns}
+\vspace{1mm}
+{\scriptsize OWASP Top 10 for Agentic Applications (Dec 2025) includes \textbf{goal hijack}, \textbf{tool misuse}, \textbf{memory and context poisoning} and \textbf{human-agent trust exploitation}.}
+\srcc{F.\ A.\ Sakib, Z.\ Zhu and O.\ Uzuner, ``The Model Knows Better: Defending Medical Multi-Agent Systems Against Prompt Injection'', arXiv:2610.22594, 15 Oct 2026 (preprint). J.\ Lee, H.\ Jang and K.\ S.\ Choi, ``MPIB: A Benchmark for Medical Prompt Injection Attacks and Clinical Safety in LLMs'', arXiv:2602.06268 (v2 Aug 2026; Findings of EMNLP 2026). OWASP GenAI Security Project, Top 10 for Agentic Applications, 9 Dec 2025. Diagram is a schematic.}{}
+\end{frame}
+
 \begin{frame}{An integrated view: evaluate all four properties at every stage}
 \footnotesize\renewcommand{\arraystretch}{1.08}
 \begin{tabularx}{\textwidth}{@{}>{\raggedright\bfseries}p{26mm}>{\centering}X>{\centering}X>{\centering}X>{\centering\arraybackslash}X@{}}
@@ -750,7 +1073,7 @@ Deployment and assistants & -- & -- & certified selective answers (CCRC) & trace
 \begin{tikzpicture}
   \node[card=tdBlue,text width=40mm,minimum height=42mm] (a) {{\Large\faDatabase}\\[2pt]\textbf{Real multi-site data}\\[3pt]{\scriptsize retrospective cohorts with site labels, subgroup variables and enough calibration records}};
   \node[card=tdGreen,text width=40mm,minimum height=42mm,right=5mm of a] (b) {{\Large\faUserMd}\\[2pt]\textbf{Clinician-in-the-loop}\\[3pt]{\scriptsize do sets and doubt scores change decisions? Is deferral workload acceptable?}};
-  \node[card=tdAmber,text width=40mm,minimum height=42mm,right=5mm of b] (c) {{\Large\faGavel}\\[2pt]\textbf{Governance}\\[3pt]{\scriptsize ethics approval, privacy budgets agreed with data owners, audit trails}};
+  \node[card=tdAmber,text width=40mm,minimum height=42mm,right=5mm of b] (c) {{\Large\faGavel}\\[2pt]\textbf{Governance}\\[3pt]{\scriptsize ethics approval, privacy budgets agreed with data owners, audit trails, post-deployment monitoring}};
 \end{tikzpicture}
 \end{sfig}
 \vspace{3mm}
@@ -764,6 +1087,7 @@ Deployment and assistants & -- & -- & certified selective answers (CCRC) & trace
 \item \key{Trust spans the lifecycle}: data, collaboration, disclosure and assistants all need evidence.
 \item \key{Privacy, fairness and uncertainty interact}: test them together, on small cohorts too.
 \item \key{Guarantees need data and honest scope}: report calibration size, and defer when you cannot certify.
+\item \key{Evidence must keep pace}: regulators now ask for lifecycle monitoring, and 2026 trials show safety but not yet patient benefit.
 \item \key{Most of our tools are not yet clinically validated}: that is the collaboration we are asking for.
 \end{enumerate}
 \end{frame}
