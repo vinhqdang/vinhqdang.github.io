@@ -1,0 +1,43 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+\input{../common/preamble}
+\addbibresource{own_extra.bib}
+\usepackage{listings}
+\usepackage{xurl}
+\setlength{\srccpad}{0.8mm}
+\talkfooter{AI for Cybersecurity 2026--2030}
+
+% ---- section strip (7 sections) ----
+\renewcommand{\chaplabels}{1/Landscape/tdRed,2/Today/tdAmber,3/Self-evolving/tdBlue,4/Audit agents/tdPurple,5/Tencent/tdGreen,6/Governance/tdMuted,7/Roadmap/tdInk}
+\newcommand{\sx}[1]{\chapstrip{#1}}
+
+% ---- helpers ----
+\newcommand{\fsrc}[1]{\par\vfill\begingroup\fontsize{5.0}{5.8}\selectfont\color{tdMuted}\setlength{\columnsep}{3mm}\raggedright\setlength{\parindent}{0pt}\begin{multicols}{3}#1\end{multicols}\vspace{3.5mm}\endgroup}
+\newcolumntype{Y}{>{\RaggedRight\arraybackslash}X}
+\newcolumntype{P}[1]{>{\RaggedRight\arraybackslash}p{#1}}
+\newcommand{\hbl}[6]{\fill[#4] (0,#1) rectangle (#2*#3,#1+4); \node[anchor=south west,font=\scriptsize] at (0,#1+4.5) {#5}; \node[anchor=west,font=\scriptsize\bfseries] at (#2*#3+1,#1+2) {#6};}
+\newcommand{\hbr}[6]{\fill[#4] (0,#1-2) rectangle (#2*#3,#1+2); \node[anchor=east,font=\scriptsize] at (-1,#1) {#5}; \node[anchor=west,font=\scriptsize] at (#2*#3+1,#1) {#6};}
+\newcommand{\stat}[4]{\begin{tikzpicture}\node[rounded corners=4pt,draw=#1!70!black,fill=#1!8,text width=#4,align=center,inner sep=4pt]{{\Large\bfseries\color{#1!75!black}#2}\\[1pt]{\scriptsize #3}};\end{tikzpicture}}
+\newcommand{\pillc}[2]{\tikz[baseline=(n.base)]\node[pill=#1,inner sep=2.5pt] (n) {#2};}
+\newcommand{\ev}[5]{\pgfmathsetmacro{\evx}{4+#1*10}\draw[#3!60,thick] (\evx,0) -- (\evx,#2); \fill[#3] (\evx,0) circle (0.9mm); \node[font=\scriptsize,text width=27mm,align=center,text=#3!60!black,anchor=#4] at (\evx,#2) {#5};}
+\tikzset{bx/.style={card=#1,text width=25mm,minimum height=15mm},cc/.style={card=#1,text width=30mm,minimum height=9.5mm,font=\scriptsize},mp/.style={card=#1,text width=26mm,minimum height=14mm,font=\scriptsize},st/.style={card=#1,text width=24mm,minimum height=13mm}}
+\lstset{basicstyle=\ttfamily\fontsize{6.4}{7.6}\selectfont,keywordstyle=\color{tdBlue},commentstyle=\color{tdMuted}\itshape,stringstyle=\color{tdGreen!70!black},
+  frame=single,rulecolor=\color{tdLine},backgroundcolor=\color{white},xleftmargin=0pt,xrightmargin=0pt,aboveskip=0pt,belowskip=0pt,columns=fullflexible,keepspaces=true,showstringspaces=false,breaklines=true,breakatwhitespace=true}
+\lstdefinelanguage{yamlx}{morekeywords={},sensitive=false,comment=[l]{\#},morestring=[b]",morestring=[b]'}
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.12}
+
+\title{AI for Cybersecurity in 2026, Towards 2030}
+\subtitle{Architectures, controls and a roadmap for security and engineering leaders}
+\author{Quang-Vinh Dang}
+\institute{British University Vietnam}
+\date{December 2026}
+
+\begin{document}
+\begin{frame}[plain]\titlepage\end{frame}
+
+\input{parts/p1}
+\input{parts/p2}
+\input{parts/p3}
+\input{parts/p4}
+
+\end{document}

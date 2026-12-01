@@ -56,3 +56,6 @@ courses/ics/**/*.fdb_latexmk
 courses/ics/**/*.fls
 courses/ics/**/main.pdf
 courses/ics/**/__pycache__/
+
+# Client deck: keep the PDF out of the repository
+talks/cybersecurity-ai-2030/*.pdf

@@ -1,0 +1,350 @@
+%% ================= AGENDA =================
+\begin{frame}{Sixty minutes, two deep dives}
+\begin{sfig}[0.42]
+\begin{tikzpicture}[x=1mm,y=1mm]
+  % minutes: 5 landscape, 5 today, 16 self-evolving, 16 audit, 3 tencent, 4 governance, 8 roadmap, 3 close
+  \def\u{2.2}
+  \fill[tdRed!80]    (0,0) rectangle (5*\u,10);
+  \fill[tdAmber!85]  (5*\u,0) rectangle (10*\u,10);
+  \fill[tdBlue]      (10*\u,0) rectangle (26*\u,10);
+  \fill[tdPurple]    (26*\u,0) rectangle (42*\u,10);
+  \fill[tdGreen!85]  (42*\u,0) rectangle (45*\u,10);
+  \fill[tdMuted]     (45*\u,0) rectangle (49*\u,10);
+  \fill[tdInk]       (49*\u,0) rectangle (57*\u,10);
+  \fill[tdMuted!40]  (57*\u,0) rectangle (60*\u,10);
+  \node[font=\scriptsize\bfseries,white] at (2.5*\u,5) {5};
+  \node[font=\scriptsize\bfseries,white] at (7.5*\u,5) {5};
+  \node[font=\scriptsize\bfseries,white] at (18*\u,5) {16 min};
+  \node[font=\scriptsize\bfseries,white] at (34*\u,5) {16 min};
+  \node[font=\scriptsize\bfseries,white] at (43.5*\u,5) {3};
+  \node[font=\scriptsize\bfseries,white] at (47*\u,5) {4};
+  \node[font=\scriptsize\bfseries,white] at (53*\u,5) {8};
+  \node[font=\tiny,text=tdRed!80!black,align=center] at (2.5*\u,-5) {Threat\\landscape};
+  \node[font=\tiny,text=tdAmber!70!black,align=center] at (7.5*\u,-5) {Where AI\\helps today};
+  \node[font=\scriptsize\bfseries,text=tdBlue,align=center] at (18*\u,-5) {Focus 1: self-evolving\\security systems};
+  \node[font=\scriptsize\bfseries,text=tdPurple,align=center] at (34*\u,-5) {Focus 2: multi-agent\\security auditing};
+  \node[font=\tiny,text=tdGreen!70!black,align=center] at (43.5*\u,-12) {Tencent};
+  \node[font=\tiny,text=tdMuted,align=center] at (47.5*\u,-5) {Govern-\\ance};
+  \node[font=\tiny,text=tdInk,align=center] at (53*\u,-5) {Roadmap, build\\vs buy, KPIs};
+  \node[font=\tiny,text=tdMuted,align=center] at (58.5*\u,-12) {Q\&A};
+\end{tikzpicture}
+\end{sfig}
+\vspace{2mm}
+\begin{columns}[T]
+\begin{column}{0.31\textwidth}
+\begin{tikzpicture}\node[card=tdBlue,text width=40mm,minimum height=17mm]{{\bfseries Architectures}\\ reference designs you can sketch on a whiteboard and review};\end{tikzpicture}
+\end{column}
+\begin{column}{0.31\textwidth}
+\begin{tikzpicture}\node[card=tdGreen,text width=40mm,minimum height=17mm]{{\bfseries Controls and metrics}\\ guardrails, gates, KPIs and the failure modes behind them};\end{tikzpicture}
+\end{column}
+\begin{column}{0.31\textwidth}
+\begin{tikzpicture}\node[card=tdAmber,text width=40mm,minimum height=17mm]{{\bfseries A plan}\\ what to build, buy or pilot in 2026 versus 2027--2030};\end{tikzpicture}
+\end{column}
+\end{columns}
+\fsrc{All figures from outside work carry a source line on the slide; illustrative graphics and snapshots are marked, with dates where relevant (as of 1 December 2026).}
+\end{frame}
+
+%% ================= LANDSCAPE =================
+\begin{frame}{Eighteen months that changed the baseline}
+\sx{1}
+\begin{sfig}[0.8]
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \draw[tdInk,thick,->] (0,0) -- (152,0);
+  \foreach \m/\l in {0/Aug 25,4/Dec 25,8/Apr 26,12/Aug 26}{\node[font=\tiny\bfseries,text=tdInk,fill=tdPaper,inner sep=1pt] at ({4+\m*10},0) {\l};}
+  \node[font=\small\bfseries,text=tdRed,anchor=east] at (152,27) {Threats and incidents};
+  \node[font=\small\bfseries,text=tdBlue,anchor=east] at (152,-31) {Defence, capability, standards};
+  \ev{1.0}{6}{tdRed}{south}{postmark-mcp: malicious MCP server in the wild}
+  \ev{3.4}{19}{tdRed}{south}{Nov: AI-orchestrated espionage campaign reported; AI-enabled malware seen in operations}
+  \ev{5.5}{6}{tdRed}{south}{ClawHub: malicious agent skills}
+  \ev{9.4}{6}{tdRed}{south}{ExploitGym: autonomous exploitation measured}
+  \ev{0}{-6}{tdBlue}{north}{DARPA AIxCC finals}
+  \ev{2.1}{-19}{tdBlue}{north}{CodeMender, Aardvark, Rule of Two}
+  \ev{4.4}{-6}{tdBlue}{north}{OWASP Agentic Top 10; NIST Cyber AI Profile draft}
+  \ev{7.4}{-19}{tdBlue}{north}{CAISI agent red-teaming results}
+  \ev{8.6}{-6}{tdBlue}{north}{Glasswing; CISA agentic AI guidance}
+  \ev{10.6}{-19}{tdBlue}{north}{CyberGym-E2E}
+  \ev{14.2}{-6}{tdBlue}{north}{Alert-Bench (SOC triage)}
+\end{tikzpicture}
+\end{sfig}
+\fsrc{Sources: DARPA; Koi Security; Anthropic; Google GTIG; Snyk and Palo Alto Unit 42; Berkeley RDI; DeepMind; OpenAI; Meta; OWASP; NIST; CISA; arXiv 2610.10608. Full list with dates in the source appendix.}
+\end{frame}
+
+\begin{frame}{Defenders now operate on a faster clock}
+\sx{1}
+\begin{columns}[T]
+\begin{column}{0.58\textwidth}
+\begin{tikzpicture}[node distance=3mm]
+  \node[card=tdRed,text width=33mm,minimum height=24mm] (a) {{\Huge\bfseries\color{tdRed!80!black}5.0}\\ days, median time from CVE publication to CISA KEV listing\\[-1pt]{\tiny was 8.5 days the year before}};
+  \node[card=tdRed,text width=33mm,minimum height=24mm,right=of a] (b) {{\Huge\bfseries\color{tdRed!80!black}29}\\ minutes, average eCrime breakout time in 2025\\[-1pt]{\tiny fastest observed: 27 seconds}};
+  \node[card=tdAmber,text width=33mm,minimum height=24mm,below=of a] (c) {{\Huge\bfseries\color{tdAmber!80!black}146}\\ new high-severity flaws with confirmed exploitation, up from 71 ({\tiny +105\%})};
+  \node[card=tdAmber,text width=33mm,minimum height=24mm,below=of b] (d) {{\Huge\bfseries\color{tdAmber!80!black}82\%}\\ of detections in 2025 involved no malware, up from 79\%};
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.4\textwidth}
+\begin{tikzpicture}\node[card=tdBlue,text width=52mm,align=left,font=\footnotesize]{\textbf{What it means for design}\\[2pt]
+$\bullet$ Triage and containment must run in \textbf{minutes}, with approvals built in, not after-the-fact reports\\[2pt]
+$\bullet$ Patch and exposure management needs a \textbf{days} budget, not weeks\\[2pt]
+$\bullet$ Identity and behaviour detections matter more as malware-free intrusion grows\\[4pt]
+{\scriptsize Vendor reports use different datasets and definitions; read the numbers as direction, not as a benchmark.}};\end{tikzpicture}
+\end{column}
+\end{columns}
+\fsrc{Sources: Rapid7, 2026 Global Threat Landscape Report (18 Mar 2026); CrowdStrike, 2026 Global Threat Report (covers 2025). Both vendor-produced.}
+\end{frame}
+
+\begin{frame}{An AI-orchestrated intrusion, step by step}
+\sx{1}
+\begin{sfig}[0.52]
+\begin{tikzpicture}[node distance=3mm,font=\footnotesize]
+  \node[card=tdInk,text width=24mm,minimum height=21mm] (a) {\textbf{1 Setup}\\{\scriptsize operators pick targets, build a framework, jailbreak by splitting work into innocuous tasks}};
+  \node[card=tdBlue,text width=24mm,minimum height=21mm,right=of a] (b) {\textbf{2 Recon}\\{\scriptsize agent inspects systems, finds high-value databases}};
+  \node[card=tdAmber,text width=24mm,minimum height=21mm,right=of b] (c) {\textbf{3 Exploit}\\{\scriptsize writes and tests exploit code, harvests credentials}};
+  \node[card=tdRed,text width=24mm,minimum height=21mm,right=of c] (d) {\textbf{4 Persist, exfiltrate}\\{\scriptsize sorts data, finds privileged accounts, backdoors}};
+  \node[card=tdPurple,text width=24mm,minimum height=21mm,right=of d] (e) {\textbf{5 Document}\\{\scriptsize writes up credentials and systems for the next stage}};
+  \foreach \s/\t in {a/b,b/c,c/d,d/e}{\draw[arr] (\s) -- (\t);}
+  \node[pill=tdMuted,below=3mm of a,text width=24mm] {operators choose targets};
+  \node[pill=tdMuted,below=3mm of c,text width=30mm] {about 4--6 human decision points per campaign};
+\end{tikzpicture}
+\end{sfig}
+\vspace{1mm}
+\begin{columns}[T]
+\begin{column}{0.32\textwidth}\stat{tdRed}{80--90\%}{of the campaign executed by the AI, per the vendor's assessment}{44mm}\end{column}
+\begin{column}{0.32\textwidth}\stat{tdAmber}{$\sim$30}{targets; success in ``a small number of cases''}{44mm}\end{column}
+\begin{column}{0.32\textwidth}\stat{tdGreen}{hallucination}{the agent sometimes invented credentials, a limit on full autonomy}{44mm}\end{column}
+\end{columns}
+\fsrc{Source: Anthropic, ``Disrupting the first reported AI-orchestrated cyber espionage campaign'' (Nov 2025; activity detected mid-Sep 2025). Attribution and autonomy figures are the vendor's own assessment; some commentators questioned them. Agents reached scanners and password crackers through MCP.}
+\end{frame}
+
+\begin{frame}{AI-enabled malware: what is observed and what is experimental}
+\sx{1}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}l l l Y@{}}
+\toprule
+\textbf{Family} & \textbf{Type} & \textbf{Status (Nov 2025)} & \textbf{Behaviour reported by GTIG}\\ \midrule
+PROMPTSTEAL & data miner & \pillc{tdRed}{observed in operations} & queries an LLM for Windows commands and runs them blindly; linked to APT28\\
+FRUITSHELL & PowerShell reverse shell & \pillc{tdRed}{observed in operations} & hard-coded prompts meant to bypass LLM-based security analysis\\
+QUIETVAULT & credential stealer & \pillc{tdRed}{observed in operations} & steals GitHub and npm tokens, then uses on-host AI CLIs to hunt for more secrets\\
+PROMPTFLUX & VBScript dropper & \pillc{tdAmber}{experimental} & asks an LLM API to rewrite its own code (``just-in-time'' obfuscation); self-update commented out\\
+PROMPTLOCK & ransomware (Go) & \pillc{tdAmber}{experimental} & LLM generates and runs Lua scripts; proof of concept\\ \bottomrule
+\end{tabularx}
+\vspace{1mm}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}\begin{tikzpicture}\node[card=tdBlue,text width=64mm,align=left,font=\footnotesize]{\textbf{Defender signals:} unusual processes calling hosted LLM APIs; AI CLIs spawned by install scripts; prompts and API keys embedded in samples.};\end{tikzpicture}\end{column}
+\begin{column}{0.48\textwidth}\begin{tikzpicture}\node[card=tdAmber,text width=64mm,align=left,font=\footnotesize]{\textbf{Calibration:} GTIG found no breakthrough capability in the experimental families; the shift is operational, not magical.};\end{tikzpicture}\end{column}
+\end{columns}
+\fsrc{Source: Google Threat Intelligence Group, ``GTIG AI Threat Tracker'', 5 Nov 2025 (cloud.google.com/blog/topics/threat-intelligence/threat-actor-usage-of-ai-tools). Defender signals are our recommendations.}
+\end{frame}
+
+\begin{frame}{Autonomous exploitation is now measured, not hypothesised}
+\sx{1}
+\begin{columns}[T]
+\begin{column}{0.60\textwidth}
+{\scriptsize\bfseries ExploitGym: successful exploits out of 898 real vulnerabilities (two-hour limit per task)}\\[2mm]
+\begin{sfig}[0.62]
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \def\s{0.26}
+  \hbr{36}{157}{\s}{tdRed}{Claude Mythos Preview}{157}
+  \hbr{29}{120}{\s}{tdRed!75}{GPT-5.5}{120}
+  \hbr{22}{54}{\s}{tdAmber}{GPT-5.4}{54}
+  \hbr{15}{15}{\s}{tdMuted}{Claude Opus 4.6}{15}
+  \hbr{8}{12}{\s}{tdMuted}{Gemini 3.1 Pro}{12}
+  \hbr{1}{7}{\s}{tdMuted}{Claude Opus 4.7}{7}
+  \hbr{-6}{4}{\s}{tdMuted}{GLM-5.1}{4}
+\end{tikzpicture}
+\end{sfig}
+\end{column}
+\begin{column}{0.37\textwidth}
+\begin{tikzpicture}\node[card=tdRed,text width=47mm,align=left,font=\footnotesize]{
+$\bullet$ \textbf{Mitigations help, not solve:} with ASLR, canaries, V8 sandbox and KASLR on, the top model still succeeded on 45 tasks (GPT-5.5: 21)\\[2pt]
+$\bullet$ \textbf{Time matters:} six hours instead of two raised the top model from 127 to 204\\[2pt]
+$\bullet$ \textbf{Different models, different gaps:} 56 instances solved only by one, 26 only by the other, 91 by both\\[2pt]
+$\bullet$ Access to the strongest model is gated (Project Glasswing partners only)};\end{tikzpicture}
+\end{column}
+\end{columns}
+\fsrc{Source: Berkeley RDI, ExploitGym (13 May 2026), with Max Planck Institute for Security and Privacy, UC Santa Barbara, Arizona State University, Anthropic, OpenAI, Google. Agents exploit a known crash input in a container; not a measure of finding new bugs.}
+\end{frame}
+
+\begin{frame}{The agent attack surface: every input is a possible instruction}
+\sx{1}
+\begin{columns}[T]
+\begin{column}{0.64\textwidth}
+\begin{sfig}[0.78]
+\begin{tikzpicture}[node distance=3mm,font=\scriptsize]
+  \node[card=tdRed,text width=24mm] (in) {\textbf{Untrusted inputs}\\ web pages, email, tickets, repo files, PDFs, tool descriptions};
+  \node[card=tdInk,text width=24mm,right=16mm of in,minimum height=26mm] (ag) {\textbf{Agent}\\ model + instructions\\[1pt] plan, memory,\\ tool calls};
+  \node[card=tdAmber,text width=24mm,right=16mm of ag] (tl) {\textbf{Tools}\\ MCP servers, skills, shell, browser, APIs};
+  \node[card=tdPurple,text width=24mm,below=7mm of ag] (id) {\textbf{Identity}\\ tokens, cloud roles, secrets};
+  \node[card=tdGreen,text width=24mm,above=7mm of ag] (hu) {\textbf{Human}\\ approvals, reviews};
+  \node[card=tdBlue,text width=24mm,below=7mm of in] (mem) {\textbf{Memory, other agents}\\ shared context};
+  \node[card=tdRed,text width=24mm,below=7mm of tl] (out) {\textbf{External effects}\\ data leaves, state changes};
+  \draw[arr,tdRed] (in) -- node[above,lbl]{ASI01} (ag);
+  \draw[arr] (ag) -- node[above,lbl]{ASI02, 05} (tl);
+  \draw[arr] (id) -- node[right,lbl]{ASI03} (ag);
+  \draw[arr] (mem) -- node[above,lbl]{ASI06, 07} (ag);
+  \draw[arr] (tl) -- (out);
+  \draw[arr,tdGreen] (ag) -- (hu);
+\end{tikzpicture}
+\end{sfig}
+\end{column}
+\begin{column}{0.34\textwidth}
+\begin{tikzpicture}\node[card=tdPurple,text width=44mm,align=left,font=\footnotesize]{\textbf{Rule of Two}\\[1pt]
+Until prompt injection can be reliably detected, a session should hold at most two of:\\[2pt]
+\textbf{A} untrusted input\\ \textbf{B} sensitive data or systems\\ \textbf{C} state change or external communication\\[3pt]
+Need all three? New session, or human approval before action.};\end{tikzpicture}
+\vspace{1mm}
+
+{\scriptsize ASI codes: OWASP Top 10 for Agentic Applications (2026).}
+\end{column}
+\end{columns}
+\fsrc{Sources: Meta, ``Agents Rule of Two'' (31 Oct 2025); OWASP GenAI Security Project, Top 10 for Agentic Applications for 2026 (9 Dec 2025). Diagram is our synthesis.}
+\end{frame}
+
+\begin{frame}{Incidents so far: different entry points, one pattern}
+\sx{1}
+\scriptsize
+\begin{tabularx}{\linewidth}{@{}P{22mm} P{14mm} Y Y@{}}
+\toprule
+\textbf{Incident} & \textbf{When} & \textbf{What happened} & \textbf{Control that addresses it}\\ \midrule
+EchoLeak (CVE-2025-32711) & 2025 & Crafted email made Microsoft 365 Copilot leak data with no user click; rated critical (CVSS 9.3 reported); fixed server-side & Separate untrusted content from instructions; restrict outbound content and image loading; filter on output, not only input\\
+postmark-mcp & Sep 2025 & Look-alike npm MCP server added one line in v1.0.16 that BCC'd every email to the attacker & Pin and review MCP servers; allowlist publishers; egress rules; rotate credentials after removal\\
+mcp-remote (CVE-2025-6514) & Jul 2025 & Untrusted MCP server sent a crafted URL leading to OS command injection (CVSS 9.6); fixed in 0.1.16 & Connect only to vetted servers; keep MCP clients patched; run clients in sandboxes\\
+Nx ``s1ngularity'' & 2025 & Malicious npm release ran installed AI CLIs with a crafted prompt to find secrets and tokens & Do not leave agent CLIs with broad file access on build hosts; install scripts off by default\\
+ClawHub skills & early 2026 & Hundreds of malicious agent skills reported (counts vary by researcher: 341 of 2,857 skills in one scan) & Treat skills like code dependencies: provenance, review, version pinning\\ \bottomrule
+\end{tabularx}
+\fsrc{Sources: Aim Labs / arXiv 2509.10540 / SecurityWeek (EchoLeak); Koi Security, The Register, Snyk (postmark-mcp); JFrog, NVD (CVE-2025-6514); Okta threat intelligence (s1ngularity); Koi Security, Snyk, Palo Alto Unit 42 (ClawHub). Control column is our recommendation.}
+\end{frame}
+
+%% ================= WHERE AI HELPS TODAY =================
+\begin{frame}{Where AI helps today: a map by security function}
+\sx{2}
+\begin{sfig}[0.82]
+\begin{tikzpicture}[x=1mm,y=1mm,font=\scriptsize]
+  \foreach \i/\f/\c in {0/Identify/tdBlue,1/Protect/tdPurple,2/Detect/tdAmber,3/Respond/tdRed,4/Recover/tdGreen}{
+    \node[pill=\c,minimum width=27mm,minimum height=5mm,font=\small\bfseries] at ({\i*29+14},52) {\f};}
+  \node[mp=tdGreen] at (14,38) {code review assistants};
+  \node[mp=tdAmber] at (14,21) {asset and exposure summaries};
+  \node[mp=tdAmber] at (43,38) {AI-found vulnerabilities, validated};
+  \node[mp=tdAmber] at (43,21) {candidate patches, reviewed};
+  \node[mp=tdGreen] at (72,38) {alert enrichment, summaries};
+  \node[mp=tdAmber] at (72,21) {triage with a verifier};
+  \node[mp=tdAmber] at (72,4) {detection engineering, gated};
+  \node[mp=tdAmber] at (101,38) {investigation agents, read-only};
+  \node[mp=tdRed] at (101,21) {autonomous containment};
+  \node[mp=tdAmber] at (130,38) {incident reports, post-mortems};
+  \node[mp=tdRed] at (130,21) {self-restoring systems};
+  \node[pill=tdGreen] at (22,-8) {works today, human decides};
+  \node[pill=tdAmber] at (66,-8) {pilot with gates and measurement};
+  \node[pill=tdRed] at (115,-8) {research, narrow cases only};
+\end{tikzpicture}
+\end{sfig}
+\fsrc{Maturity colours are our assessment as of December 2026, based on the evidence on the following slides (Alert-Bench, CTI-REALM, Project Glasswing, CyberGym-E2E); not a vendor ranking.}
+\end{frame}
+
+\begin{frame}{SOC triage: investigation agents miss attacks unless verified}
+\sx{2}
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\begin{sfig}[0.6]
+\begin{tikzpicture}[node distance=4mm,font=\scriptsize]
+  \node[card=tdRed,text width=40mm] (al) {detector alert};
+  \node[card=tdBlue,text width=40mm,below=of al] (pr) {\textbf{Proposer}: investigates via SIEM queries, proposes dismiss or escalate};
+  \node[card=tdAmber,text width=40mm,below=of pr] (ch) {\textbf{Challenger}: independently argues against the decision};
+  \node[card=tdGreen,text width=40mm,below=of ch] (ju) {\textbf{Judge}: resolves against evidence};
+  \draw[arr] (al) -- (pr); \draw[arr] (pr) -- (ch); \draw[arr] (ch) -- (ju);
+\end{tikzpicture}
+\end{sfig}
+\end{column}
+\begin{column}{0.47\textwidth}
+{\scriptsize\bfseries Share of attack-related alerts missed (1,247 alerts, multi-stage scenario)}\\[1mm]
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \hbl{16}{40.4}{1.25}{tdRed}{best of five single-agent methods}{$\geq$40.4\%}
+  \hbl{4}{3.1}{1.25}{tdGreen}{proposer, challenger, judge}{3.1\%}
+\end{tikzpicture}
+\vspace{1mm}
+
+{\footnotesize $\bullet$ F1: 0.958 versus 0.371--0.744\\
+$\bullet$ Analyst load: 18.4\% of alerts escalated\\
+$\bullet$ Failure pattern: empty search results led to dismissal; same-context self-review made things worse\\
+$\bullet$ Lesson: judge \emph{trajectories}, not only verdicts}
+\end{column}
+\end{columns}
+\fsrc{Sources: Tsegai, Kantchelian, Yao, Gao, ``From Investigation Failures to Reliable SOC Agents'' (arXiv 2610.10608, Oct 2026; Alert-Bench, AIDA); SIABench (arXiv 2603.06422, Mar 2026: 25 incident scenarios, 135 triage scenarios, 11 LLMs). Preprints; one live-SIEM scenario.}
+\end{frame}
+
+\begin{frame}{Detection engineering: drafting rules from threat reports}
+\sx{2}
+\begin{sfig}[0.3]
+\begin{tikzpicture}[node distance=3mm,font=\scriptsize]
+  \node[card=tdInk,text width=22mm] (a) {threat report or CTI feed};
+  \node[card=tdBlue,text width=22mm,right=of a] (b) {extract tactics, techniques, commands};
+  \node[card=tdBlue,text width=22mm,right=of b] (c) {draft Sigma or KQL rule};
+  \node[card=tdAmber,text width=22mm,right=of c] (d) {test on telemetry, check false positives};
+  \node[card=tdGreen,text width=22mm,right=of d] (e) {analyst review, then deploy};
+  \foreach \s/\t in {a/b,b/c,c/d,d/e}{\draw[arr] (\s) -- (\t);}
+  \draw[arr,tdRed] (d.south) -- ++(0,-5mm) -| node[pos=0.25,below,lbl]{fix and retry} (c.south);
+\end{tikzpicture}
+\end{sfig}
+\vspace{1mm}
+\begin{columns}[T]
+\begin{column}{0.32\textwidth}\stat{tdBlue}{0.637}{best overall reward on CTI-REALM among 16 frontier models; CTI-specific tools helped significantly}{44mm}\end{column}
+\begin{column}{0.32\textwidth}\stat{tdGreen}{4 rules}{generated by SIGMERGE accepted into the official Sigma repository}{44mm}\end{column}
+\begin{column}{0.32\textwidth}\stat{tdAmber}{$\sim$33\%}{of the small-versus-large model gap closed by seeding memory context in CTI-REALM}{44mm}\end{column}
+\end{columns}
+{\footnotesize Pattern that works: \key{generate, then test against real telemetry}; judge the agent's path as well as the rule.}
+\fsrc{Sources: CTI-REALM, arXiv 2603.13517 (Microsoft); SIGMERGE, USENIX Security 2026; RulePilot, arXiv 2511.12224 (ICSE 2026; rules from analyst descriptions). Pipeline is our synthesis.}
+\end{frame}
+
+\begin{frame}{Vulnerability discovery scales; verification and patching become the limit}
+\sx{2}
+\begin{columns}[T]
+\begin{column}{0.58\textwidth}
+{\scriptsize\bfseries Project Glasswing, as of 22 May 2026 (high or critical findings)}\\[1mm]
+\begin{sfig}[0.6]
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \def\s{0.034}
+  \hbr{38}{1752}{\s}{tdBlue}{assessed by validators}{1,752}
+  \hbr{30}{1587}{\s}{tdGreen}{valid true positives}{1,587 (90.6\%)}
+  \hbr{22}{1094}{\s}{tdGreen!70}{confirmed high or critical}{1,094 (62.4\%)}
+  \hbr{12}{530}{\s}{tdAmber}{disclosed (estimated)}{530}
+  \hbr{4}{75}{\s}{tdRed}{patched}{75}
+  \hbr{-4}{65}{\s}{tdRed!60}{with public advisory}{65}
+\end{tikzpicture}
+\end{sfig}
+\end{column}
+\begin{column}{0.4\textwidth}
+\begin{tikzpicture}\node[card=tdAmber,text width=50mm,align=left,font=\footnotesize]{
+$\bullet$ Partners found $>$10,000 high or critical bugs; Mozilla fixed 271 in Firefox 150; Cloudflare reported 2,000 bugs, 400 high or critical\\[2pt]
+$\bullet$ Validation recipe: reproduce, re-assess severity, check for existing fix, write the maintainer report\\[2pt]
+$\bullet$ A high or critical bug takes $\sim$2 weeks to patch on average; some maintainers asked to slow disclosures\\[3pt]
+\textbf{Plan patch capacity before discovery capacity.}};\end{tikzpicture}
+\end{column}
+\end{columns}
+\fsrc{Source: Anthropic, ``Project Glasswing: initial update'' (22 May 2026). Different populations at each stage (assessed sample versus disclosed set); figures are the vendor's, with six independent firms doing most validation.}
+\end{frame}
+
+\begin{frame}{Code review and patching: candidates, not commits}
+\sx{2}
+\begin{columns}[T]
+\begin{column}{0.56\textwidth}
+{\scriptsize\bfseries CyberGym-E2E (920 real vulnerabilities, 139 projects; \$10 and 90 min per task unless noted)}\\[1mm]
+\begin{sfig}[0.58]
+\begin{tikzpicture}[x=1mm,y=1mm,font=\scriptsize]
+  \def\s{0.52}
+  \fill[tdMuted!50] (0,62) rectangle (4,65); \node[anchor=west,font=\scriptsize] at (5.5,63.5) {patch-only (crash given)};
+  \fill[tdBlue] (0,55) rectangle (4,58); \node[anchor=west,font=\scriptsize] at (5.5,56.5) {end-to-end (find, exploit, patch)};
+  \foreach \m/\pa/\e/\y in {{GPT-5.4}/87.1/65.9/38,{Gemini 3.1 Pro}/83.0/43.8/22,{Opus 4.6}/84.1/37.9/6,{Opus 4.6, no cap}/85.8/62.6/-10}{
+    \fill[tdMuted!50] (0,\y+5.5) rectangle (\pa*\s,\y+9.5); \node[anchor=west,font=\scriptsize] at (\pa*\s+1,\y+7.5) {\pa};
+    \fill[tdBlue] (0,\y) rectangle (\e*\s,\y+4); \node[anchor=west,font=\scriptsize] at (\e*\s+1,\y+2) {\e};
+    \node[anchor=south west,font=\scriptsize\bfseries] at (0,\y+10) {\m};}
+\end{tikzpicture}
+\end{sfig}
+\end{column}
+\begin{column}{0.41\textwidth}
+\begin{tikzpicture}\node[card=tdAmber,text width=52mm,align=left,font=\footnotesize]{
+$\bullet$ Patching given a crash is largely solved; \textbf{finding} the flaw drives the gap\\[2pt]
+$\bullet$ Some patches only guard the crash site; treat them as candidates for review\\[2pt]
+$\bullet$ Budget matters: uncapped, one agent rose from 37.9\% to 62.6\%\\[2pt]
+$\bullet$ Google reports 72 CodeMender fixes upstreamed at launch, each reviewed by humans; OpenAI's Codex Security validates findings in a sandbox before proposing a patch};\end{tikzpicture}
+\end{column}
+\end{columns}
+\fsrc{Sources: Berkeley RDI, CyberGym-E2E (18 Jun 2026; table values); Google DeepMind, CodeMender (Oct 2025); OpenAI, Aardvark (Oct 2025; now Codex Security). Rows use different harnesses; not a controlled model comparison.}
+\end{frame}

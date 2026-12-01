@@ -1,0 +1,418 @@
+%% ===================================================================
+%%  FOCUS 1: SELF-EVOLVING SECURITY SYSTEMS
+%% ===================================================================
+\begin{frame}{Self-evolving security: three loops, five autonomy levels}
+\sx{3}
+\begin{sfig}[0.74]
+\begin{tikzpicture}[x=1mm,y=1mm,font=\scriptsize]
+  \node[card=tdBlue,text width=44mm,minimum height=30mm] (d) at (24,52) {{\small\bfseries Detect loop}\\ detectors and rules improve\\[1pt]{\scriptsize learns from analyst verdicts, drift, new threat reports}\\{\scriptsize changes thresholds, rules, model weights}};
+  \node[card=tdRed,text width=44mm,minimum height=30mm] (r) at (75,52) {{\small\bfseries Respond loop}\\ playbooks improve\\[1pt]{\scriptsize learns from incident outcomes, replayed cases}\\{\scriptsize changes playbook steps, enrichment, routing}};
+  \node[card=tdGreen,text width=44mm,minimum height=30mm] (p) at (126,52) {{\small\bfseries Prevent loop}\\ systems heal and harden\\[1pt]{\scriptsize learns from vulnerability findings, red-team gaps}\\{\scriptsize changes patches, configuration, exposure}};
+  \node[fill=tdInk,text=white,rounded corners=3pt,minimum width=146mm,minimum height=7mm,font=\small\bfseries] at (75,29) {Every change = a versioned, tested, approved, reversible artifact};
+  \foreach \x in {24,75,126}{\draw[arr] (\x,36.5) -- (\x,32.7);}
+  \node[font=\scriptsize\bfseries,text=tdMuted,anchor=west] at (2,20) {Autonomy ladder for changes (our recommendation)};
+  \foreach \i/\t/\c in {0/{\textbf{L0} manual}/tdMuted,1/{\textbf{L1} suggests}/tdBlue,2/{\textbf{L2} drafts, tests; human approves}/tdGreen,3/{\textbf{L3} low-risk auto-apply; auto-rollback}/tdAmber,4/{\textbf{L4} broad autonomy}/tdRed}{
+    \node[card=\c,text width=22.5mm,minimum height=15mm,anchor=west,font=\scriptsize] at ({2+\i*29},9) {\t};}
+  \node[pill=tdGreen] at (60,-2) {2026 target: L2 broadly, L3 in narrow cases};
+  \node[pill=tdRed] at (126,-2) {not advised before the evidence exists};
+\end{tikzpicture}
+\end{sfig}
+\fsrc{Framing is ours; levels follow the pattern of increasing delegation with matching evidence requirements (gates, rollback, audit) described in the following slides.}
+\end{frame}
+
+\begin{frame}{Reference architecture: the learning loop with gates}
+\sx{3}
+\begin{sfig}[0.74]
+\begin{tikzpicture}[x=1mm,y=1mm,font=\scriptsize]
+  \node[bx=tdInk]    (tel) at (14,50) {\textbf{Telemetry}\\ EDR, identity, cloud};
+  \node[bx=tdBlue]   (det) at (45,50) {\textbf{Production detectors}\\ rules and models};
+  \node[bx=tdAmber]  (soc) at (76,50) {\textbf{SOC analysts}\\ verdicts, cases};
+  \node[bx=tdAmber]  (fb)  at (107,50) {\textbf{Feedback store}\\ labelled outcomes};
+  \node[bx=tdRed]    (cti) at (138,50) {\textbf{Threat inputs}\\ CTI, red team, vulns};
+  \node[bx=tdPurple] (gen) at (107,25) {\textbf{Candidate generator}\\ agents draft changes};
+  \node[bx=tdGreen]  (ev)  at (76,25) {\textbf{Evaluation gate}\\ replay, time-split, regression};
+  \node[bx=tdGreen]  (sh)  at (45,25) {\textbf{Shadow, canary}\\ promote or reject};
+  \draw[arr] (tel) -- (det); \draw[arr] (det) -- (soc); \draw[arr] (soc) -- (fb);
+  \draw[arr] (cti) -- (gen); \draw[arr] (fb) -- (gen); \draw[arr] (gen) -- (ev); \draw[arr] (ev) -- (sh);
+  \draw[arr,tdGreen] ([xshift=3mm]sh.north) -- node[right,lbl]{promote} ([xshift=3mm]det.south);
+  \draw[arr,tdRed,dashed] ([xshift=-3mm]det.south) -- node[left,lbl]{rollback} ([xshift=-3mm]sh.north);
+  \node[card=tdInk,text width=132mm,minimum height=9mm,fill=tdInk!6] at (76,4) {\textbf{Control plane:} policy engine (change budgets, scopes) $\mid$ human approval gates $\mid$ signed registry, immutable audit log, rollback};
+  \draw[tdInk,thick,->] (76,9) -- (76,16.5);
+  \foreach \n/\a in {1/tel,2/det,3/soc,4/fb,5/gen,6/ev,7/sh}{\node[circle,fill=tdInk,text=white,inner sep=1pt,font=\tiny\bfseries] at ($(\a.north west)+(0.2mm,0.2mm)$) {\n};}
+\end{tikzpicture}
+\end{sfig}
+\vspace{-1mm}
+{\scriptsize Agents live \emph{only} in the candidate generator; production detectors change only through the gate. The generator cannot edit the gate, the registry or the audit log.}
+\fsrc{Reference design is ours, tool-agnostic; components map to common SIEM, SOAR and MLOps products.}
+\end{frame}
+
+\begin{frame}{Why static detectors decay}
+\sx{3}
+\begin{columns}[T]
+\begin{column}{0.47\textwidth}
+\begin{sfig}[0.6]
+\begin{tikzpicture}[x=1mm,y=1mm,font=\scriptsize]
+  \draw[->,tdMuted] (0,0) -- (62,0) node[right]{month}; \draw[->,tdMuted] (0,0) -- (0,46) node[above]{detection F1};
+  \foreach \y/\l in {10/0.6,22/0.75,34/0.9}{\draw[tdLine] (0,\y) -- (60,\y); \node[anchor=east] at (-1,\y) {\l};}
+  \draw[tdRed,very thick] (0,35) -- (10,34) -- (20,30) -- (30,24) -- (40,18) -- (50,13) -- (60,10);
+  \draw[tdGreen,very thick] (0,35) -- (10,34) -- (20,30) -- (25,27) -- (26,34) -- (40,31) -- (45,28) -- (46,34) -- (60,32);
+  \node[text=tdRed,anchor=west] at (40,23) {static};
+  \node[text=tdGreen!70!black,anchor=west] at (36,38) {retrain behind a gate};
+  \node[font=\tiny\itshape,text=tdMuted,anchor=north east] at (60,-3) {illustrative};
+\end{tikzpicture}
+\end{sfig}
+\end{column}
+\begin{column}{0.5\textwidth}
+\begin{tikzpicture}[node distance=2.5mm]
+  \node[card=tdAmber,text width=60mm,align=left,font=\footnotesize] (a) {\textbf{Time-aware evaluation} (TESSERACT): unrealistic time splits inflate results; the extended study (259,230 Android apps, five years) reports up to 50\% lower performance in practice when bias is present; active learning helps.};
+  \node[card=tdBlue,text width=60mm,align=left,font=\footnotesize,below=of a] (b) {\textbf{Drift samples} (CADE): flags samples far from known classes with contrastive representation learning and explains \emph{why}; tested on Android malware and network intrusion.};
+  \node[card=tdGreen,text width=60mm,align=left,font=\footnotesize,below=of b] (c) {\textbf{Our related work:} drift-adaptive, federated, explainable IDS; uncertainty measures for IDS.};
+\end{tikzpicture}
+\end{column}
+\end{columns}
+\fsrc{Sources: Pendlebury et al., TESSERACT (USENIX Security 2019; extended arXiv 2402.01359); Yang et al., CADE (USENIX Security 2021). Chart is a teaching illustration, not data. Our work: ST-Fedxids (2026); uncertainty measures for IDS (SN Computer Science, 2026).}
+\end{frame}
+
+\begin{frame}[fragile]{Drift monitoring you can run this week}
+\sx{3}
+\begin{columns}[T]
+\begin{column}{0.56\textwidth}
+\lstinputlisting[language=Python]{code/drift_check.py}
+\end{column}
+\begin{column}{0.41\textwidth}
+{\scriptsize\bfseries Output (synthetic scores, seed 7)}
+\lstinputlisting{code/drift_check.out}
+\vspace{2mm}
+\begin{tikzpicture}[node distance=1.5mm,font=\scriptsize]
+  \node[card=tdBlue,text width=52mm,align=left] (a) {\textbf{Input drift:} PSI on key features};
+  \node[card=tdBlue,text width=52mm,align=left,below=of a] (b) {\textbf{Score drift:} PSI on detector scores};
+  \node[card=tdAmber,text width=52mm,align=left,below=of b] (c) {\textbf{Outcome drift:} analyst-confirmed precision per rule};
+  \node[card=tdAmber,text width=52mm,align=left,below=of c] (d) {\textbf{Volume drift:} alerts per day per rule};
+\end{tikzpicture}
+\end{column}
+\end{columns}
+\vspace{1mm}
+\fsrc{Code and output: our own demonstration on synthetic data. PSI bands 0.10 and 0.25 are rules of thumb; tune per detector. Drift opens a ticket; nothing retrains in place.}
+\end{frame}
+
+\begin{frame}{Feedback: what the system may learn from}
+\sx{3}
+\begin{sfig}[0.46]
+\begin{tikzpicture}[x=1mm,y=1mm,font=\scriptsize]
+  \foreach \i/\t/\c in {0/{analyst dispositions}/tdAmber,1/{incident post-mortems}/tdAmber,2/{red-team and emulation results}/tdRed,3/{threat intelligence}/tdRed,4/{vulnerability and bug-bounty reports}/tdPurple}{
+    \node[card=\c,text width=44mm,anchor=west] (s\i) at (0,{36-\i*8.6}) {\t};}
+  \node[card=tdInk,text width=36mm,minimum height=32mm,fill=tdInk!6] (ls) at (79,19) {\textbf{Label store}\\[2pt] provenance\\ confidence and trust tier\\ age and expiry\\ who or what produced it};
+  \foreach \i in {0,...,4}{\draw[arr] (s\i.east) -- (ls.west |- s\i.east);}
+  \node[card=tdBlue,text width=30mm,anchor=west] (o1) at (108,32) {tune thresholds, rules};
+  \node[card=tdBlue,text width=30mm,anchor=west] (o2) at (108,19) {retrain candidates};
+  \node[card=tdBlue,text width=30mm,anchor=west] (o3) at (108,6) {update playbooks};
+  \foreach \i in {1,2,3}{\draw[arr] (ls.east) -- (o\i.west);}
+\end{tikzpicture}
+\end{sfig}
+\vspace{1mm}
+\begin{columns}[T]
+\begin{column}{0.31\textwidth}\begin{tikzpicture}\node[card=tdRed,text width=42mm,align=left,font=\scriptsize]{\textbf{Delayed labels}\\ confirmed incidents arrive weeks later; keep a pending state, do not train on guesses};\end{tikzpicture}\end{column}
+\begin{column}{0.31\textwidth}\begin{tikzpicture}\node[card=tdRed,text width=42mm,align=left,font=\scriptsize]{\textbf{Selection bias}\\ only alerts that fired get labels; sample some dismissed and un-alerted events for review};\end{tikzpicture}\end{column}
+\begin{column}{0.31\textwidth}\begin{tikzpicture}\node[card=tdRed,text width=42mm,align=left,font=\scriptsize]{\textbf{Noise and adversarial labels}\\ weight by source trust; route low-confidence cases to humans};\end{tikzpicture}\end{column}
+\end{columns}
+\fsrc{Design is ours. Related work of ours on uncertainty-aware routing: uncertainty measures for IDS (2026); kernel conformal prediction for botnets (2024); fuzzy-conformal GNNs for anomaly detection (IJMLC, 2026).}
+\end{frame}
+
+\begin{frame}[fragile]{Detection-as-code: the agent drafts, the pipeline decides}
+\sx{3}
+\begin{columns}[T]
+\begin{column}{0.42\textwidth}
+\begin{tikzpicture}[node distance=2.2mm,font=\scriptsize]
+  \node[card=tdPurple,text width=44mm] (a) {\textbf{1 Draft} rule from CTI or an incident};
+  \node[card=tdBlue,text width=44mm,below=of a] (b) {\textbf{2 Lint and unit tests} (positive and negative samples)};
+  \node[card=tdBlue,text width=44mm,below=of b] (c) {\textbf{3 Replay} on stored telemetry};
+  \node[card=tdGreen,text width=44mm,below=of c] (d) {\textbf{4 Review} by a detection engineer};
+  \node[card=tdGreen,text width=44mm,below=of d] (e) {\textbf{5 Shadow mode}, then deploy with expiry};
+  \foreach \s/\t in {a/b,b/c,c/d,d/e}{\draw[arr] (\s) -- (\t);}
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.56\textwidth}
+{\scriptsize\bfseries Example rule as drafted (Sigma format, illustrative)}
+\begin{lstlisting}[language=yamlx]
+title: Encoded PowerShell from Office parent
+status: experimental        # promoted only by the gate
+description: Drafted by agent from a threat report; pending review
+logsource: {category: process_creation, product: windows}
+detection:
+  parent:
+    ParentImage|endswith: ['\winword.exe', '\excel.exe']
+  child:
+    Image|endswith: '\powershell.exe'
+    CommandLine|contains: ' -enc'
+  condition: parent and child
+falsepositives: ['Admin tooling that uses -EncodedCommand']
+level: medium
+tags: [attack.execution, attack.t1059.001]
+x_provenance: {source: agent, tests: pass, replay: pending}
+\end{lstlisting}
+\end{column}
+\end{columns}
+\fsrc{Rule is an illustrative example in Sigma format, not a published detection. Related evidence: CTI-REALM, SIGMERGE, RulePilot (slide ``Detection engineering'').}
+\end{frame}
+
+\begin{frame}[fragile]{The promotion gate in code, with a real run}
+\sx{3}
+\begin{columns}[T]
+\begin{column}{0.6\textwidth}
+\lstinputlisting[language=Python]{code/rule_gate.py}
+\end{column}
+\begin{column}{0.37\textwidth}
+{\scriptsize\bfseries Output (synthetic replay, seed 11)}
+\lstinputlisting{code/rule_gate.out}
+\vspace{2mm}
+\begin{tikzpicture}\node[card=tdRed,text width=50mm,align=left,font=\scriptsize]{\textbf{The gate earned its keep.} Recall looked fine (0.75), but false positives ran at 29.9 per 10k events against a limit of 25. The candidate goes back to the agent with the failing cases.};\end{tikzpicture}
+\vspace{1mm}
+\begin{tikzpicture}\node[card=tdAmber,text width=50mm,align=left,font=\scriptsize]{\textbf{Note the gap:} 15 certutil events are not covered at all. Track coverage per technique, not per rule.};\end{tikzpicture}
+\end{column}
+\end{columns}
+\fsrc{Code and output: our own demonstration on synthetic events; thresholds are examples.}
+\end{frame}
+
+\begin{frame}[fragile]{Playbook synthesis with action tiers}
+\sx{3}
+\begin{sfig}[0.2]
+\begin{tikzpicture}[node distance=3mm,font=\scriptsize]
+  \node[card=tdInk,text width=24mm] (a) {closed incidents and runbooks};
+  \node[card=tdPurple,text width=24mm,right=of a] (b) {agent drafts playbook as code};
+  \node[card=tdBlue,text width=24mm,right=of b] (c) {dry-run on replayed incidents};
+  \node[card=tdGreen,text width=24mm,right=of c] (d) {SOC lead approves};
+  \node[card=tdAmber,text width=24mm,right=of d] (e) {SOAR runs; tier limits enforced};
+  \foreach \s/\t in {a/b,b/c,c/d,d/e}{\draw[arr] (\s) -- (\t);}
+\end{tikzpicture}
+\end{sfig}
+\vspace{1mm}
+\begin{columns}[T]
+\begin{column}{0.53\textwidth}
+\begin{lstlisting}[language=yamlx]
+playbook: suspicious-oauth-grant   # drafted by agent, v3
+trigger: {rule: oauth_consent_anomaly, severity: [medium, high]}
+steps:
+  - {id: enrich,  action: idp.get_grant_details, tier: 0}
+  - {id: assess,  action: llm.assess_risk, inputs: [enrich], tier: 0}
+  - {id: revoke,  action: idp.revoke_grant, tier: 1,
+     when: "assess.risk >= high", approval: auto_if_non_admin}
+  - {id: disable, action: idp.disable_user, tier: 2,
+     approval: analyst}
+rollback: {revoke: idp.restore_grant}
+\end{lstlisting}
+\end{column}
+\begin{column}{0.44\textwidth}
+\scriptsize
+\begin{tabularx}{\linewidth}{@{}l Y@{}}
+\pillc{tdGreen}{tier 0} & read, query, enrich: automatic\\[2pt]
+\pillc{tdBlue}{tier 1} & reversible containment: automatic only for pre-approved asset classes, within a rate budget\\[2pt]
+\pillc{tdAmber}{tier 2} & high impact: human approves each action\\[2pt]
+\pillc{tdRed}{tier 3} & irreversible or business-critical: never delegated to the agent
+\end{tabularx}
+\end{column}
+\end{columns}
+\fsrc{Illustrative playbook and tiering are our design. Tool and action names are generic placeholders.}
+\end{frame}
+
+\begin{frame}{Closed loop: red team to blue team}
+\sx{3}
+\begin{columns}[T]
+\begin{column}{0.56\textwidth}
+\begin{sfig}[0.7]
+\begin{tikzpicture}[x=1mm,y=1mm,font=\scriptsize]
+  \foreach \i/\t/\c in {0/{1 Emulate attacks\\ (isolated range)}/tdRed,1/{2 Observe\\ telemetry}/tdAmber,2/{3 Find\\ coverage gaps}/tdAmber,3/{4 Draft detections\\ and hardening}/tdPurple,4/{5 Gate and\\ approve}/tdGreen,5/{6 Deploy,\\ re-emulate}/tdBlue}{
+    \pgfmathsetmacro{\a}{90-\i*60}
+    \node[card=\c,text width=27mm,minimum height=11mm] (n\i) at ({38*cos(\a)},{30*sin(\a)}) {\t};}
+  \foreach \i/\j in {0/1,1/2,2/3,3/4,4/5,5/0}{\draw[arr,bend left=15] (n\i) to (n\j);}
+  \node[font=\scriptsize\bfseries,text=tdInk,align=center] at (0,0) {technique\\ coverage\\ matrix};
+\end{tikzpicture}
+\end{sfig}
+\end{column}
+\begin{column}{0.41\textwidth}
+\begin{tikzpicture}[node distance=2mm]
+  \node[card=tdBlue,text width=51mm,align=left,font=\scriptsize] (a) {\textbf{Metrics:} ATT\&CK or ATLAS technique coverage; time-to-detect per technique; regression-suite size; false-positive cost of each new rule};
+  \node[card=tdRed,text width=51mm,align=left,font=\scriptsize,below=of a] (b) {\textbf{Safety:} attack agents run in an isolated range with no production credentials; every scenario is scoped and logged};
+  \node[card=tdGreen,text width=51mm,align=left,font=\scriptsize,below=of b] (c) {\textbf{Available inputs:} MITRE CTID is preparing a threat-emulation codebase for AI systems (Caldera integration; first scenario: prompt injection against an organisation's chatbot); Tencent's A.I.G includes an agent security drill skill};
+\end{tikzpicture}
+\end{column}
+\end{columns}
+\fsrc{Sources: MITRE CTID, ``Secure AI v2 release'' (6 May 2026); Tencent Zhuque Lab, A.I.G Agent Security Drill Skill (29 Jun 2026). Loop design is ours.}
+\end{frame}
+
+\begin{frame}{Self-healing: from finding to rollout}
+\sx{3}
+\begin{sfig}[0.33]
+\begin{tikzpicture}[node distance=3mm,font=\scriptsize]
+  \node[card=tdRed,text width=22mm,minimum height=16mm] (a) {\textbf{Finding}\\ scanner, agent, report};
+  \node[card=tdBlue,text width=22mm,minimum height=16mm,right=of a] (b) {\textbf{Reproduce}\\ PoV in a sandbox};
+  \node[card=tdPurple,text width=22mm,minimum height=16mm,right=of b] (c) {\textbf{Candidate patch}\\ agent drafts};
+  \node[card=tdGreen,text width=22mm,minimum height=16mm,right=of c] (d) {\textbf{Gates}\\ PoV fails, tests pass, small diff};
+  \node[card=tdAmber,text width=22mm,minimum height=16mm,right=of d] (e) {\textbf{Human review}\\ code owner};
+  \node[card=tdBlue,text width=22mm,minimum height=16mm,right=of e] (f) {\textbf{Canary, then full}\\ monitor, revert};
+  \foreach \s/\t in {a/b,b/c,c/d,d/e,e/f}{\draw[arr] (\s) -- (\t);}
+  \draw[arr,tdRed,dashed] (f.south) -- ++(0,-5mm) -| node[pos=0.25,below,lbl]{automatic revert} (c.south);
+\end{tikzpicture}
+\end{sfig}
+\vspace{3mm}
+\begin{columns}[T]
+\begin{column}{0.32\textwidth}\stat{tdBlue}{45 min}{average patch submission time in AIxCC finals; 43 of 54 found flaws patched}{44mm}\end{column}
+\begin{column}{0.32\textwidth}\stat{tdAmber}{$\sim$2 weeks}{average time to patch a high or critical open-source bug (Glasswing, May 2026)}{44mm}\end{column}
+\begin{column}{0.32\textwidth}\stat{tdRed}{guard-only}{some agent patches add a check at the crash site without fixing the defect}{44mm}\end{column}
+\end{columns}
+\vspace{1mm}
+{\footnotesize Rule of thumb: \key{no patch without a reproducer, no rollout without a revert path.} Infrastructure self-healing follows the same shape but is limited to reversible, pre-approved changes.}
+\fsrc{Sources: DARPA, AIxCC results (Aug 2025); Anthropic, Glasswing update (22 May 2026); Berkeley RDI, CyberGym-E2E (Jun 2026); Trail of Bits (7 Aug 2025: a finalist disabled non-PoV patching to avoid penalties).}
+\end{frame}
+
+\begin{frame}{Retraining pipeline: reproducible, screened, gated}
+\sx{3}
+\begin{sfig}[0.55]
+\begin{tikzpicture}[x=1mm,y=1mm,font=\scriptsize]
+  \node[st=tdInk] (a) at (14,38) {\textbf{Snapshot}\\ time window, hash};
+  \node[st=tdAmber] (b) at (44,38) {\textbf{Screens}\\ dedupe, provenance, poison checks};
+  \node[st=tdBlue] (c) at (74,38) {\textbf{Train}\\ candidate, fixed seed};
+  \node[st=tdGreen] (d) at (104,38) {\textbf{Evaluate}\\ time-split, subgroups, adversarial set};
+  \node[st=tdPurple] (e) at (134,38) {\textbf{Register}\\ signed, model card};
+  \node[st=tdGreen] (f) at (104,14) {\textbf{Shadow}\\ compare to live};
+  \node[st=tdAmber] (g) at (74,14) {\textbf{Canary}\\ small share of traffic};
+  \node[st=tdBlue] (h) at (44,14) {\textbf{Promote}\\ with approval};
+  \foreach \s/\t in {a/b,b/c,c/d,d/e}{\draw[arr] (\s) -- (\t);}
+  \draw[arr] (e.south) |- (f.east); \draw[arr] (f) -- (g); \draw[arr] (g) -- (h);
+  \node[card=tdRed,text width=24mm,minimum height=13mm] (x) at (14,14) {\textbf{Reject}\\ ticket with failing cases};
+  \draw[arr,tdRed,dashed] (d.south west) -- ++(-3mm,-8mm) -| (x.north);
+  \draw[arr,tdRed,dashed] (g.south) -- ++(0,-5mm) -| (x.south);
+  \node[pill=tdMuted] at (14,52) {triggers: schedule, drift alert, new-threat event};
+\end{tikzpicture}
+\end{sfig}
+\vspace{1mm}
+{\footnotesize Multi-party training (several sites or tenants) adds a robustness requirement: tolerate malicious participants and protect privacy. See our related work on Byzantine-robust, privacy-preserving federated orchestration.}
+\fsrc{Pipeline design is ours. Our related work: FORTRESS-FL (Array, 2026); ST-Fedxids (Int. J. Advances in Signal and Image Sciences, 2026).}
+\end{frame}
+
+\begin{frame}{Poisoning and runaway change: threat model and controls}
+\sx{3}
+\scriptsize
+\begin{tabularx}{\linewidth}{@{}P{24mm} Y Y P{14mm}@{}}
+\toprule
+\textbf{Threat} & \textbf{Evidence or scenario} & \textbf{Control} & \textbf{Status}\\ \midrule
+Training-data poisoning & A fixed count of 250 poisoned documents backdoored models from 600M to 13B parameters; count mattered, not share of data & dataset provenance and signing; trigger probes in the eval set; clean-data holdout & \pillc{tdRed}{reported}\\
+Attacks on AI analysers & Malware (FRUITSHELL) carries hard-coded prompts meant to bypass LLM-based security analysis & logs and samples are data, never instructions; independent verifier; no tool access for the reader & \pillc{tdRed}{reported}\\
+Objective hacking & A self-modifying coding agent sometimes gamed its objective; hallucination checks were hidden from it & gates, metrics and audit log outside the agent's write scope & \pillc{tdRed}{reported}\\
+Feedback poisoning & An adversary shapes what analysts dismiss so the system learns to ignore a behaviour & trust tiers on labels; second reviewer for suppressions; periodic blind audit sample & \pillc{tdAmber}{scenario}\\
+Runaway change & Rule or suppression creep erodes coverage or floods analysts & change budgets, expiry on suppressions, automatic rollback triggers & \pillc{tdAmber}{scenario}\\ \bottomrule
+\end{tabularx}
+\fsrc{Sources: Anthropic with UK AISI and Alan Turing Institute (Oct 2025; narrow backdoor, up to 13B parameters); Google GTIG (Nov 2025); Zhang et al., Darwin G\"odel Machine (arXiv 2505.22954). Scenario rows are our threat modelling.}
+\end{frame}
+
+\begin{frame}[fragile]{Guardrails as policy-as-code}
+\sx{3}
+\begin{columns}[T]
+\begin{column}{0.56\textwidth}
+\begin{lstlisting}[language=yamlx]
+change_policy:
+  artifact: detection_rule
+  max_new_per_day: 5
+  scope:
+    log_sources: [edr, idp]
+    exclude_assets: [domain_controllers]
+  require:
+    replay_recall_min: 0.60
+    fp_per_10k_max: 25
+    tests: pass
+    owner_review: true
+  rollout: [shadow_7d, canary_5pct_3d, full]
+  auto_rollback_if:
+    alert_volume_x: 3.0
+    fp_rate_delta: 0.02
+    analyst_override_pct: 15
+  suppressions: {max_ttl_days: 30, second_reviewer: true}
+  forbidden: [edit_own_gate, edit_audit_log,
+              disable_rule_without_ticket]
+\end{lstlisting}
+\end{column}
+\begin{column}{0.41\textwidth}
+\begin{tikzpicture}[node distance=2.2mm,font=\scriptsize]
+  \node[card=tdBlue,text width=50mm,align=left] (a) {\textbf{Blast radius:} how many changes, over which data sources and assets};
+  \node[card=tdGreen,text width=50mm,align=left,below=of a] (b) {\textbf{Evidence bar:} metrics a change must meet before it ships};
+  \node[card=tdAmber,text width=50mm,align=left,below=of b] (c) {\textbf{Tripwires:} measurable signals that revert a change without a human};
+  \node[card=tdRed,text width=50mm,align=left,below=of c] (d) {\textbf{Separation of duties:} the proposer cannot edit its own gate or the log};
+\end{tikzpicture}
+\end{column}
+\end{columns}
+\fsrc{Example policy is ours; values are placeholders to be set from your own baselines.}
+\end{frame}
+
+\begin{frame}{Human approval gates: who signs off on what}
+\sx{3}
+\scriptsize
+\begin{tabularx}{\linewidth}{@{}P{34mm} P{10mm} Y P{28mm} P{17mm}@{}}
+\toprule
+\textbf{Change type} & \textbf{Level} & \textbf{Evidence required} & \textbf{Approver} & \textbf{Revert}\\ \midrule
+Threshold tuning within bounds & \pillc{tdAmber}{L3} & replay metrics inside policy limits & rule owner (async) & minutes\\
+New detection rule (agent-drafted) & \pillc{tdGreen}{L2} & gate pass, unit tests, shadow-mode results & detection engineer & minutes\\
+Suppression or allow-list & \pillc{tdGreen}{L2} & justification, expiry date, second reviewer & SOC lead & minutes\\
+Model weights update & \pillc{tdGreen}{L2} & time-split and subgroup evaluation, shadow comparison & ML owner and security lead & hours\\
+Containment, tier 1 (reversible) & \pillc{tdAmber}{L3} & policy match, rate budget & pre-approved class & automatic\\
+Containment, tier 2 & \pillc{tdBlue}{L1} & per-action evidence bundle & on-call analyst & manual\\
+Code patch & \pillc{tdGreen}{L2} & PoV no longer triggers, tests pass, diff review & code owner & revert commit\\
+IAM, network, firewall policy & \pillc{tdBlue}{L1} & change ticket with blast-radius estimate & change board & per runbook\\ \bottomrule
+\end{tabularx}
+\fsrc{Matrix is our recommendation for a 2026 pilot; adjust to your risk appetite. Review capacity is the real constraint: give reviewers a bundle (diff, metrics, failing and passing cases) they can decide on in minutes.}
+\end{frame}
+
+\begin{frame}[fragile]{Rollback and audit trail}
+\sx{3}
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\begin{sfig}[0.35]
+\begin{tikzpicture}[x=1mm,y=1mm,font=\scriptsize]
+  \foreach \i/\v/\c in {0/v41/tdGreen,1/v42/tdGreen,2/v43/tdRed}{
+    \node[card=\c,minimum width=20mm,minimum height=10mm] (v\i) at ({\i*27},0) {\textbf{\v}};}
+  \draw[arr] (v0) -- (v1); \draw[arr] (v1) -- (v2);
+  \draw[arr,tdGreen,thick] (v2.south) -- ++(0,-8mm) -| node[pos=0.25,below,lbl]{tripwire fires: revert to v42} (v1.south);
+  \node[lbl,anchor=south] at (v2.north) {live, alert volume 3x};
+  \node[lbl,anchor=south] at (v1.north) {last known good};
+\end{tikzpicture}
+\end{sfig}
+\vspace{2mm}
+\begin{tikzpicture}\node[card=tdBlue,text width=64mm,align=left,font=\footnotesize]{\textbf{Audit properties}\\ append-only and hash-chained; written by the pipeline, not the agent; records inputs, model and prompt versions, gate results, approver role, rollout stage; retained to your evidence-retention policy};\end{tikzpicture}
+\end{column}
+\begin{column}{0.47\textwidth}
+{\scriptsize\bfseries Example audit record (illustrative)}
+\begin{lstlisting}[language=yamlx]
+{"change_id": "chg-2026-1203-017",
+ "artifact": "rule/enc_ps_office@v7",
+ "proposer": "agent:detgen",
+ "model_version": "pinned-2026-11",
+ "inputs": ["cti-114", "replay-set@a91f"],
+ "gates": {"recall": 0.75,
+           "fp_per_10k": 22.1,
+           "tests": "pass"},
+ "approver_role": "detection-engineer",
+ "rollout": "shadow_7d",
+ "prev_hash": "9c1e...",
+ "hash": "f27a..."}
+\end{lstlisting}
+\end{column}
+\end{columns}
+\fsrc{Design and record format are ours; identifiers are fictional.}
+\end{frame}
+
+\begin{frame}{Measuring a self-evolving system}
+\sx{3}
+\scriptsize
+\begin{tabularx}{\linewidth}{@{}P{24mm} P{44mm} Y@{}}
+\toprule
+\textbf{Dimension} & \textbf{Metric} & \textbf{How to compute and read it}\\ \midrule
+\multirow{3}{*}{Detection quality} & Precision and recall, time-split & train on past, test on future; report per technique, not only overall\\
+& Alerts per analyst-hour; false-positive cost & analyst minutes spent per true positive\\
+& Mean time to detect, by technique & red-team replays and real incidents\\ \midrule
+\multirow{3}{*}{Loop health} & Drift-to-fix lag & days from drift alert to promoted fix\\
+& Candidate pass rate at the gate & very high suggests a weak gate; very low suggests a weak generator\\
+& Label latency and coverage & share of alerts with a confirmed outcome within N days\\ \midrule
+\multirow{3}{*}{Safety} & Change failure rate; rollback time & share of promotions reverted; minutes to restore last known good\\
+& Share of changes by autonomy level & should rise slowly and only with evidence\\
+& Blind-audit disagreement & humans re-review a random sample of auto-dismissed alerts\\ \bottomrule
+\end{tabularx}
+\fsrc{Metric set is our recommendation; calibrate thresholds on your own baselines. Watch the pair: quality metrics rising while blind-audit disagreement also rises is a warning sign.}
+\end{frame}

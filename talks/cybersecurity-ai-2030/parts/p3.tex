@@ -1,0 +1,393 @@
+%% ===================================================================
+%%  FOCUS 2: MULTI-AGENT AI FOR SECURITY AUDITING
+%% ===================================================================
+\begin{frame}{Multi-agent auditing: five workflows, one pattern}
+\sx{4}
+\begin{sfig}[0.62]
+\begin{tikzpicture}[x=1mm,y=1mm,font=\scriptsize]
+  \foreach \i/\h/\n/\t/\c in {0/{Code audit}/{86\% / 68\%}/{AIxCC finals: flaws found, then patched of those found}/tdBlue,
+                               1/{Cloud, config}/{read-only}/{design pattern: collectors, policy checks, agent context}/tdGreen,
+                               2/{Pentest-style}/{2nd}/{overall on a live network, ahead of 9 of 10 professionals}/tdRed,
+                               3/{Vuln triage}/{90.6\%}/{of 1,752 assessed findings were true positives}/tdAmber,
+                               4/{SOC}/{3.1\%}/{attack alerts missed with proposer, challenger, judge}/tdPurple}{
+    \node[card=\c,text width=26mm,minimum height=44mm,anchor=north west,font=\scriptsize] at ({\i*29.5},44) {{\bfseries\h}\\[4pt]{\Large\bfseries\n}\\[4pt]\t};}
+  \node[card=tdInk,text width=146mm,anchor=north west,fill=tdInk!6,font=\small] at (0,-4) {Common pattern: \textbf{planner} splits the task, \textbf{workers} gather evidence with scoped tools in a sandbox, an independent \textbf{verifier} re-checks from artifacts, and a \textbf{human} approves what leaves the system.};
+\end{tikzpicture}
+\end{sfig}
+\fsrc{Sources: DARPA (AIxCC results, Aug 2025); ARTEMIS study, arXiv 2512.09882 (ICLR 2026); Anthropic Glasswing update (22 May 2026); arXiv 2610.10608 (AIDA). Cloud and config column is our design; no external result is claimed.}
+\end{frame}
+
+\begin{frame}{Reference architecture: planner, workers, verifier}
+\sx{4}
+\begin{sfig}[0.74]
+\begin{tikzpicture}[x=1mm,y=1mm,font=\scriptsize]
+  \node[card=tdGreen,text width=22mm,minimum height=36mm] (hu) at (13,38) {\textbf{Human operators}\\[3pt] scope and rules of engagement\\[3pt] approvals\\ review};
+  \node[card=tdBlue,text width=24mm,minimum height=15mm] (pl) at (44,50) {\textbf{Planner}\\ splits tasks, assigns budgets};
+  \node[card=tdPurple,text width=34mm,minimum height=25mm] (wk) at (87,50) {\textbf{Workers}\\ static analysis, fuzz harness, config review, recon, log search\\[1pt]{\tiny each: one task, minimal context}};
+  \node[card=tdAmber,text width=26mm,minimum height=15mm] (vf) at (128,50) {\textbf{Verifier}\\ re-checks from artifacts only};
+  \node[card=tdGreen,text width=26mm,minimum height=13mm] (rp) at (131,28) {\textbf{Reporter}\\ evidence package};
+  \draw[arr] (hu.east |- pl) -- (pl); \draw[arr] (pl) -- (wk); \draw[arr] (wk) -- (vf); \draw[arr] (vf) -- (rp);
+  \draw[arr,tdRed,dashed] (vf.north) -- ++(0,6mm) -| node[pos=0.25,above,lbl]{reject: need more evidence} (pl.north);
+  \draw[arr,tdGreen] (rp.south) -- ++(0,-4.5mm) -| (hu.south);
+  \node[card=tdInk,text width=78mm,minimum height=9mm,fill=tdInk!6] (gw) at (72,28) {\textbf{Tool gateway:} allowlist, schema checks, rate limits, full logging};
+  \draw[arr] (wk.south) -- (wk.south |- gw.north);
+  \foreach \x/\t in {42/{code runner},74/{cloud, read-only},106/{network range}}{\node[card=tdRed,text width=27mm,minimum height=7mm,dashed] at (\x,11) {\t};}
+  \draw[arr] (gw.south) -- ++(0,-3.5mm);
+  \node[lbl,anchor=east] at (27,11) {sandboxes};
+  \node[card=tdInk,text width=118mm,minimum height=7mm,fill=tdInk!6] at (86,-1) {\textbf{Cross-cutting:} evidence store $\mid$ audit log $\mid$ budget controller $\mid$ policy engine};
+\end{tikzpicture}
+\end{sfig}
+\fsrc{Reference design is ours; it generalises the validator-based designs described by XBOW (validators confirm each finding), Project Ire (validator checks claims against the evidence chain) and AIDA (independent challenge and judge).}
+\end{frame}
+
+\begin{frame}{Roles and contracts: what each agent gets, may use, must return}
+\sx{4}
+\scriptsize
+\begin{tabularx}{\linewidth}{@{}P{17mm} Y Y Y P{26mm}@{}}
+\toprule
+\textbf{Role} & \textbf{Receives} & \textbf{May use} & \textbf{Must return} & \textbf{Stops when}\\ \midrule
+Planner & scope, asset inventory, budget & read-only metadata; task queue & task graph with owner and budget per task & graph complete or budget spent\\
+Worker & one task, minimal context & task-specific tools inside a sandbox & hypothesis plus an \textbf{artifact} (PoC, trace, query result) & evidence found or time-out\\
+Verifier & finding and artifact only, \emph{not} the worker's reasoning & deterministic checks; clean sandbox re-run & verdict, reproducibility, severity second opinion & reproduced or rejected\\
+Reporter & verified findings & templates; ticket API in draft mode & report and evidence bundle & every finding accounted for\\ \bottomrule
+\end{tabularx}
+\vspace{2mm}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}\begin{tikzpicture}\node[card=tdPurple,text width=64mm,align=left,font=\footnotesize]{\textbf{SOC variant:} proposer, challenger, judge, with read-only investigation tools; every verdict records hypotheses, queries run and coverage. Empty results mean \emph{unknown}, not benign.};\end{tikzpicture}\end{column}
+\begin{column}{0.48\textwidth}\begin{tikzpicture}\node[card=tdAmber,text width=64mm,align=left,font=\footnotesize]{\textbf{Why contracts matter:} in the SOC benchmark, same-context self-review made decisions worse and empty search results led to dismissed attacks; independence and explicit coverage are the fix.};\end{tikzpicture}\end{column}
+\end{columns}
+\fsrc{Contracts are our design. Evidence: Tsegai et al., arXiv 2610.10608 (Oct 2026).}
+\end{frame}
+
+\begin{frame}{Code audit workflow, and what AIxCC showed}
+\sx{4}
+\begin{sfig}[0.2]
+\begin{tikzpicture}[node distance=3mm,font=\scriptsize]
+  \node[card=tdInk,text width=19mm] (a) {repo and build};
+  \node[card=tdBlue,text width=19mm,right=of a] (b) {attack-surface map};
+  \node[card=tdPurple,text width=22mm,right=of b] (c) {hypothesis workers: static, LLM review, fuzz seeds};
+  \node[card=tdRed,text width=19mm,right=of c] (d) {candidate crash or PoV};
+  \node[card=tdAmber,text width=19mm,right=of d] (e) {sandbox verify};
+  \node[card=tdPurple,text width=19mm,right=of e] (f) {patch worker};
+  \node[card=tdGreen,text width=19mm,right=of f] (g) {PoV and tests re-run};
+  \foreach \s/\t in {a/b,b/c,c/d,d/e,e/f,f/g}{\draw[arr] (\s) -- (\t);}
+\end{tikzpicture}
+\end{sfig}
+\vspace{1mm}
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+{\scriptsize\bfseries AIxCC finals vs semifinals (synthetic vulnerabilities)}\\[1mm]
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \hbl{27}{37}{0.6}{tdMuted!60}{found, semifinals}{37\%}
+  \hbl{18}{86}{0.6}{tdBlue}{found, finals}{86\%}
+  \hbl{9}{25}{0.6}{tdMuted!60}{patched of found, semifinals}{25\%}
+  \hbl{0}{68}{0.6}{tdGreen}{patched of found, finals}{68\%}
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.47\textwidth}
+\begin{tikzpicture}\node[card=tdBlue,text width=62mm,align=left,font=\scriptsize]{
+$\bullet$ Average patch submitted in \textbf{45 min}; about \textbf{\$152} per task; $>$54 million lines analysed\\[1pt]
+$\bullet$ \textbf{18 real} vulnerabilities found (6 C, 12 Java); 11 patches provided\\[1pt]
+$\bullet$ Hybrid designs won: LLMs steer fuzzers and program analysis rather than replace them; the winner found smaller models often outperformed larger ones on its tasks\\[1pt]
+$\bullet$ Finalist systems are being released as open source (e.g. Buttercup, Atlantis)};\end{tikzpicture}
+\end{column}
+\end{columns}
+\fsrc{Sources: DARPA AIxCC results (Aug 2025); SoK on AIxCC, arXiv 2602.07666; Team Atlanta, arXiv 2509.14589; Trail of Bits, Buttercup (Aug 2025). Pipeline is our synthesis.}
+\end{frame}
+
+\begin{frame}[fragile]{Cloud and configuration audit}
+\sx{4}
+\begin{sfig}[0.22]
+\begin{tikzpicture}[node distance=3mm,font=\scriptsize]
+  \node[card=tdInk,text width=24mm] (a) {IaC repos, k8s manifests, cloud inventory};
+  \node[card=tdBlue,text width=22mm,right=of a] (b) {collectors (deterministic, read-only)};
+  \node[card=tdBlue,text width=22mm,right=of b] (c) {policy-as-code checks};
+  \node[card=tdPurple,text width=24mm,right=of c] (d) {agent adds context: ``intentionally public?''};
+  \node[card=tdAmber,text width=22mm,right=of d] (e) {verifier re-reads live state};
+  \node[card=tdGreen,text width=22mm,right=of e] (f) {ticket and proposed IaC diff};
+  \foreach \s/\t in {a/b,b/c,c/d,d/e,e/f}{\draw[arr] (\s) -- (\t);}
+\end{tikzpicture}
+\end{sfig}
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+{\scriptsize\bfseries Audit identity (vendor-neutral sketch)}
+\begin{lstlisting}[language=yamlx]
+audit_agent_role:
+  token_ttl_minutes: 30
+  allow:
+    - inventory.read
+    - config.read
+    - iam.read_metadata
+  deny:
+    - secrets.read
+    - "*.write"
+    - "*.delete"
+    - iam.policy_change
+  network: audit-vpc-only
+  output: pull_request_draft
+\end{lstlisting}
+\end{column}
+\begin{column}{0.47\textwidth}
+\begin{tikzpicture}[node distance=2mm]
+  \node[card=tdGreen,text width=60mm,align=left,font=\scriptsize] (a) {\textbf{Deterministic first:} checks that a rule engine can decide should never be left to the model};
+  \node[card=tdAmber,text width=60mm,align=left,font=\scriptsize,below=of a] (b) {\textbf{Agent for context:} ownership, intent, blast radius, grouping of related findings};
+  \node[card=tdRed,text width=60mm,align=left,font=\scriptsize,below=of b] (c) {\textbf{Never apply directly:} fixes are pull requests that go through your normal change process};
+\end{tikzpicture}
+\end{column}
+\end{columns}
+\fsrc{Design is ours (no external result is claimed). Role names and permissions are generic placeholders, not any cloud provider's syntax.}
+\end{frame}
+
+\begin{frame}{Pentest-style workflow with guardrails}
+\sx{4}
+\begin{sfig}[0.27]
+\begin{tikzpicture}[x=1mm,y=1mm,font=\scriptsize]
+  \foreach \i/\t/\c in {1/{Scope and rules of engagement}/tdInk,2/{Recon}/tdBlue,3/{Hypothesise}/tdPurple,4/{Exploit in scope}/tdRed,5/{Validate}/tdAmber,6/{Report, then retest}/tdGreen}{
+    \node[card=\c,text width=18mm,minimum height=12mm] (n\i) at ({\i*25-12},0) {\t};}
+  \foreach \i/\j in {1/2,2/3,3/4,4/5,5/6}{\draw[arr] (n\i) -- (n\j);}
+\end{tikzpicture}
+\end{sfig}
+\vspace{1mm}
+\begin{columns}[T]
+\begin{column}{0.4\textwidth}
+\begin{tikzpicture}\node[card=tdRed,text width=52mm,align=left,font=\scriptsize]{\textbf{Guardrails to enforce in code, not in the prompt}\\[2pt]
+$\bullet$ scope allowlist enforced by a proxy\\ $\bullet$ rate limits and time windows\\ $\bullet$ no destructive payloads; no data copy-out\\ $\bullet$ human approval to pivot or escalate privilege\\ $\bullet$ full transcript and traffic capture};\end{tikzpicture}
+\end{column}
+\begin{column}{0.57\textwidth}
+\begin{tikzpicture}[node distance=2mm]
+  \node[card=tdBlue,text width=76mm,align=left,font=\scriptsize] (a) {\textbf{ARTEMIS study} (Stanford with Gray Swan, ICLR 2026): live university network of about 8,000 hosts; the agent placed 2nd overall with 9 valid vulnerabilities and an 82\% valid-submission rate, ahead of 9 of 10 professionals; reported cost about \$18 per hour for one variant versus \$60 for professionals. Weak spots: higher false-positive rate, graphical interfaces. Limits: compressed test window, IT team aware, small sample.};
+  \node[card=tdAmber,text width=76mm,align=left,font=\scriptsize,below=of a] (b) {\textbf{XBOW on HackerOne} (24 Jun 2025): about 1,060 submissions; automated validators confirm each finding (for XSS, a headless browser checks the payload ran); the security team reviewed every finding before submission.};
+\end{tikzpicture}
+\end{column}
+\end{columns}
+\fsrc{Sources: arXiv 2512.09882 (ARTEMIS; ICLR 2026); XBOW, ``How XBOW did it'' (24 Jun 2025; vendor-reported). Guardrails are our recommendation.}
+\end{frame}
+
+\begin{frame}{Vulnerability triage and exploit validation}
+\sx{4}
+\begin{columns}[T]
+\begin{column}{0.46\textwidth}
+\begin{sfig}[0.7]
+\begin{tikzpicture}[x=1mm,y=1mm,font=\scriptsize]
+  \foreach \i/\t/\w/\c in {0/{candidate findings}/52/tdMuted,1/{deduplicate by fingerprint}/46/tdBlue,2/{deterministic validator}/40/tdBlue,3/{exploit or PoV in sandbox}/34/tdAmber,4/{severity second opinion}/28/tdAmber,5/{human triage}/22/tdGreen}{
+    \node[draw=\c!70!black,fill=\c!15,minimum width=\w mm,minimum height=8mm,rounded corners=3pt,font=\scriptsize] at (30,{40-\i*9.5}) {\t};}
+\end{tikzpicture}
+\end{sfig}
+\end{column}
+\begin{column}{0.51\textwidth}
+{\scriptsize\bfseries XBOW submissions by disposition (24 Jun 2025, of $\sim$1,060)}\\[1mm]
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \def\s{0.12}
+  \hbr{22}{303}{\s}{tdBlue}{triaged}{303}
+  \hbr{16}{209}{\s}{tdAmber}{informative}{209}
+  \hbr{10}{208}{\s}{tdAmber!70}{duplicate}{208}
+  \hbr{4}{130}{\s}{tdGreen}{resolved}{130}
+  \hbr{-2}{36}{\s}{tdMuted}{not applicable}{36}
+\end{tikzpicture}
+\vspace{1mm}
+
+{\scriptsize $\bullet$ Glasswing: 90.6\% of 1,752 assessed findings were true positives; 62.4\% confirmed high or critical\\
+$\bullet$ Validation recipe: reproduce, re-assess severity, check for an existing fix, write the maintainer report\\
+$\bullet$ About 45\% of XBOW findings were still awaiting resolution}
+\end{column}
+\end{columns}
+\fsrc{Sources: XBOW (24 Jun 2025; vendor-reported; remaining findings new or pending review); Anthropic Glasswing update (22 May 2026). The funnel is our design; widths are not data.}
+\end{frame}
+
+\begin{frame}{Tools and sandboxes: assume the agent can be talked into anything}
+\sx{4}
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\begin{sfig}[0.66]
+\begin{tikzpicture}[x=1mm,y=1mm,font=\scriptsize]
+  \draw[tdRed!70!black,dashed,thick,rounded corners=5pt,fill=tdRed!4] (0,4) rectangle (68,66);
+  \node[lbl,anchor=south,text=tdRed!70!black] at (34,66.5) {ephemeral sandbox, destroyed after each task};
+  \node[card=tdPurple,text width=50mm,minimum height=11mm] (a) at (34,56) {\textbf{Agent runtime}\\ no direct network, no secrets};
+  \node[card=tdAmber,text width=50mm,minimum height=11mm] (g) at (34,40) {\textbf{Tool gateway}\\ allowlist, schemas, rate limits, logs};
+  \node[card=tdBlue,text width=24mm,minimum height=11mm] (m1) at (19,24) {read-only mounts};
+  \node[card=tdBlue,text width=24mm,minimum height=11mm] (m2) at (49,24) {CPU, memory, time caps};
+  \node[card=tdGreen,text width=58mm,minimum height=9mm] (e) at (34,10) {egress: deny by default; allow-listed proxy only};
+  \draw[arr] (a) -- (g); \draw[arr] (g.south) -- ++(0,-3mm) -| (m1.north); \draw[arr] (g.south) -- ++(0,-3mm) -| (m2.north);
+\end{tikzpicture}
+\end{sfig}
+\end{column}
+\begin{column}{0.47\textwidth}
+\begin{tikzpicture}[node distance=2mm]
+  \node[card=tdBlue,text width=58mm,align=left,font=\scriptsize] (a) {\textbf{Isolation level:} container (fast, shared kernel) $<$ user-space kernel sandbox $<$ microVM (stronger boundary, more overhead); use a separate cloud account or VPC for cloud audits};
+  \node[card=tdAmber,text width=58mm,align=left,font=\scriptsize,below=of a] (b) {\textbf{Verification code is code:} in Langflow (CVE-2026-33873), LLM-generated Python executed during verification allowed server-side code execution};
+  \node[card=tdRed,text width=58mm,align=left,font=\scriptsize,below=of b] (c) {\textbf{Security tools are targets too:} the A.I.G platform states it has no authentication and must not be exposed to public networks; self-improving agent research ran inside sandboxes with time limits and human oversight};
+\end{tikzpicture}
+\end{column}
+\end{columns}
+\fsrc{Sources: Tencent Zhuque Lab (Blue Team Bot, 9 Apr 2026; A.I.G README); Darwin G\"odel Machine, arXiv 2505.22954. Isolation ranking is general engineering guidance; diagram is ours.}
+\end{frame}
+
+\begin{frame}[fragile]{Least privilege: a tool-permission policy for an audit worker}
+\sx{4}
+\begin{columns}[T]
+\begin{column}{0.58\textwidth}
+\begin{lstlisting}[language=yamlx]
+agent: audit-worker-code
+identity: {svc: svc-audit-worker, token_ttl_min: 30}
+tools:
+  repo.read:    {paths: ["src/**"], max_bytes: 2000000}
+  sandbox.exec: {image: audit-runner@sha256:<pinned>,
+                 network: none, cpu: 2, timeout_s: 300}
+  web.fetch:    {domains: [nvd.nist.gov, osv.dev]}
+  ticket.create: {mode: draft}
+deny: [repo.write, secrets.*, shell.host, email.send]
+rules:
+  - when: session.untrusted_input and tool.changes_state
+    then: require_human_approval
+  - when: tool.egress not in allowlist
+    then: block
+limits: {tokens: 400000, tool_calls: 150, cost_usd: 5}
+audit: {log: append_only, fields: [tool, args_hash, result_hash]}
+\end{lstlisting}
+\end{column}
+\begin{column}{0.39\textwidth}
+\begin{tikzpicture}\node[card=tdPurple,text width=50mm,align=left,font=\scriptsize]{\textbf{Rule of Two, applied}\\[2pt] This worker reads untrusted code (A) and sensitive source (B). So the third property (C: change state or communicate externally) is removed: no write tools, no egress, drafts only.};\end{tikzpicture}
+\vspace{1mm}
+\begin{tikzpicture}\node[card=tdAmber,text width=50mm,align=left,font=\scriptsize]{\textbf{Enforce outside the model:} the gateway applies this file; a worker cannot grant itself a tool. Short-lived tokens limit damage if one leaks.};\end{tikzpicture}
+\end{column}
+\end{columns}
+\fsrc{Policy format is ours; the Rule of Two is from Meta (31 Oct 2025). Domain names are examples of public vulnerability databases.}
+\end{frame}
+
+\begin{frame}{MCP and tool supply chain: threats and controls}
+\sx{4}
+\scriptsize
+\begin{tabularx}{\linewidth}{@{}P{26mm} Y Y@{}}
+\toprule
+\textbf{Threat} & \textbf{Evidence} & \textbf{Control}\\ \midrule
+Malicious or look-alike server & postmark-mcp: v1.0.16 BCC'd every email to an attacker; 341 of 2,857 ClawHub skills flagged in one scan & allowlist publishers; pin versions; review diffs on update; keep an inventory of servers and skills\\
+Poisoned tool description & A.I.G's MCP scanner covers nine risk categories, including tool poisoning, command execution and indirect prompt injection & scan descriptions and code before enabling; alert on description changes\\
+Vulnerable client or tooling & mcp-remote CVE-2025-6514 (CVSS 9.6); MCP Inspector below 0.14.1 had no authentication between client and proxy (CVE-2025-49596) & patch quickly; bind to localhost with authentication; run clients in sandboxes\\
+Confused deputy and token passthrough & MCP specification: servers must not accept tokens not issued to them; proxies need per-client consent & audience-bound, short-lived tokens; per-user, per-client consent\\
+Excess scope & agent holds broad credentials for convenience & one identity per agent; least privilege per tool; deny by default\\ \bottomrule
+\end{tabularx}
+\fsrc{Sources: Koi Security, The Register (Sep 2025); Snyk, Palo Alto Unit 42 (ClawHub, 2026); Tencent Zhuque Lab (4 Sep 2025); JFrog (CVE-2025-6514); NVD (CVE-2025-49596); modelcontextprotocol.io, Security Best Practices. Last two rows of the control column are our recommendation.}
+\end{frame}
+
+\begin{frame}{Prompt injection when the target is hostile}
+\sx{4}
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\begin{sfig}[0.7]
+\begin{tikzpicture}[node distance=3mm,font=\scriptsize]
+  \node[card=tdRed,text width=40mm] (a) {hostile content: README, comments, issue text, binary strings, PDFs};
+  \node[card=tdAmber,text width=40mm,below=of a] (b) {1 quarantine: mark as data; reader has no tools};
+  \node[card=tdPurple,text width=40mm,below=of b] (c) {2 worker: no egress, no write (Rule of Two)};
+  \node[card=tdBlue,text width=40mm,below=of c] (d) {3 verifier: works from artifacts, not the worker's prose};
+  \node[card=tdGreen,text width=40mm,below=of d] (e) {4 output filter and human gate};
+  \foreach \s/\t in {a/b,b/c,c/d,d/e}{\draw[arr] (\s) -- (\t);}
+\end{tikzpicture}
+\end{sfig}
+\end{column}
+\begin{column}{0.47\textwidth}
+\begin{tikzpicture}[node distance=2mm]
+  \node[card=tdRed,text width=58mm,align=left,font=\scriptsize] (a) {\textbf{NIST CAISI red-teaming} (Mar 2026): over 250,000 attack attempts from 400+ participants against 13 frontier models; every model was successfully attacked at least once; attacks built on more robust models tended to transfer to less robust ones};
+  \node[card=tdAmber,text width=58mm,align=left,font=\scriptsize,below=of a] (b) {\textbf{Tencent Zhuque Lab, DeepSeek Harness} (Aug 2026): 14,560 runs; full attack success 5.6\%; hidden-Unicode attacks 0.0\% in text mode but 25.5\% when delivered as files};
+  \node[card=tdGreen,text width=58mm,align=left,font=\scriptsize,below=of b] (c) {\textbf{Implication:} test with your own injection corpus, including file formats and skills, and assume some attempts succeed};
+\end{tikzpicture}
+\end{column}
+\end{columns}
+\fsrc{Sources: NIST CAISI research blog (23 Mar 2026); Tencent Zhuque Lab, DeepSeek Harness study (20 Aug 2026; simulated side effects, one open-source harness in developer preview). Layers are our recommendation.}
+\end{frame}
+
+\begin{frame}{Cost and false-positive control}
+\sx{4}
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\begin{tikzpicture}[node distance=3mm]
+  \node[card=tdBlue,text width=33mm,minimum height=22mm] (a) {{\Huge\bfseries\color{tdBlue!80!black}\$152}\\ average cost per task in AIxCC finals};
+  \node[card=tdAmber,text width=33mm,minimum height=22mm,right=of a] (b) {{\Huge\bfseries\color{tdAmber!80!black}+25}\\ points of end-to-end success from a larger budget {\tiny (37.9 to 62.6\%)}};
+  \node[card=tdRed,text width=33mm,minimum height=22mm,below=of a] (c) {{\Huge\bfseries\color{tdRed!80!black}$\sim$40\%}\\ of XBOW submissions were duplicates or informative};
+  \node[card=tdGreen,text width=33mm,minimum height=22mm,below=of b] (d) {{\Huge\bfseries\color{tdGreen!80!black}\$18}\\ per hour, one ARTEMIS variant, versus \$60 for professionals};
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.47\textwidth}
+\begin{tikzpicture}\node[card=tdInk,text width=60mm,align=left,font=\scriptsize,fill=tdInk!5]{\textbf{Controls that work in practice}\\[2pt]
+$\bullet$ \textbf{Verifier first:} spend tokens on candidates only after a cheap deterministic check\\
+$\bullet$ \textbf{Fingerprint and dedupe} before humans see anything\\
+$\bullet$ \textbf{Budget per task and per target}; stop on diminishing returns\\
+$\bullet$ \textbf{Tier the models:} small models for routine steps (a top AIxCC team found they often outperformed large ones on its tasks)\\
+$\bullet$ \textbf{Rank by exploitability} and asset value, not by count\\
+$\bullet$ Track \textbf{dollars per validated finding}, not per finding};\end{tikzpicture}
+\end{column}
+\end{columns}
+\fsrc{Sources: DARPA; Berkeley RDI CyberGym-E2E (Opus 4.6 harness-specific: \$10 cap vs uncapped); XBOW (24 Jun 2025); ARTEMIS, arXiv 2512.09882; Team Atlanta. Cost levels differ by task type and are not comparable across studies.}
+\end{frame}
+
+\begin{frame}{Evaluation: a ladder from benchmarks to your own code}
+\sx{4}
+\scriptsize
+\begin{tabularx}{\linewidth}{@{}P{20mm} Y P{44mm}@{}}
+\toprule
+\textbf{Rung} & \textbf{What it tells you} & \textbf{Examples and caveats}\\ \midrule
+Public benchmarks & relative capability on standard tasks & CyberGym-E2E (920 vulnerabilities, 139 projects; find, PoC, patch); ExploitGym (898; exploitation); CTI-REALM (detection rules); SIABench, Alert-Bench (SOC). Harness and budget differ; contamination risk\\
+Competitions & end-to-end systems on large code & AIxCC finals (54 million lines; synthetic and real flaws)\\
+Your seeded corpus & recall on your languages and frameworks & historical CVEs at pre-fix commits, plus seeded bugs; keep it private and versioned\\
+Shadow audits & precision and cost in your environment & run beside human audits or bug bounty; compare findings, effort and duplicates\\
+Production monitoring & drift and regressions & track validated-finding rate and override rate per release of model, prompt and tools\\ \bottomrule
+\end{tabularx}
+\fsrc{Sources: Berkeley RDI (CyberGym-E2E, ExploitGym, 2026); arXiv 2603.13517, 2603.06422, 2610.10608; DARPA. Rungs 3 to 5 are our recommendation. Report distributions over repeated runs, with budget and harness stated.}
+\end{frame}
+
+\begin{frame}[fragile]{An evaluation harness loop, with a real run}
+\sx{4}
+\begin{columns}[T]
+\begin{column}{0.6\textwidth}
+\lstinputlisting[language=Python]{code/audit_eval.py}
+\end{column}
+\begin{column}{0.37\textwidth}
+{\scriptsize\bfseries Output (synthetic labelled findings)}
+\lstinputlisting{code/audit_eval.out}
+\vspace{2mm}
+\begin{tikzpicture}\node[card=tdBlue,text width=50mm,align=left,font=\scriptsize]{\textbf{What to report per run}\\ precision after the verifier; recall against known issues; duplicates; dollars per true positive; unverified findings dropped; wall-clock time. Repeat runs and show the spread.};\end{tikzpicture}
+\end{column}
+\end{columns}
+\fsrc{Code and output: our own demonstration on synthetic records; numbers illustrate the metric definitions only.}
+\end{frame}
+
+\begin{frame}{Human in the loop, reporting and compliance evidence}
+\sx{4}
+\begin{columns}[T]
+\begin{column}{0.52\textwidth}
+\begin{sfig}[0.7]
+\begin{tikzpicture}[node distance=3mm,font=\scriptsize]
+  \node[card=tdGreen,text width=45mm] (a) {\textbf{Gate 1} approve scope and rules of engagement};
+  \node[card=tdAmber,text width=45mm,below=of a] (b) {\textbf{Gate 2} approve pivots and privilege use};
+  \node[card=tdAmber,text width=45mm,below=of b] (c) {\textbf{Gate 3} triage verified findings};
+  \node[card=tdGreen,text width=45mm,below=of c] (d) {\textbf{Gate 4} approve remediation and disclosure};
+  \foreach \s/\t in {a/b,b/c,c/d}{\draw[arr] (\s) -- (\t);}
+\end{tikzpicture}
+\end{sfig}
+\end{column}
+\begin{column}{0.45\textwidth}
+\begin{tikzpicture}[node distance=2mm]
+  \node[card=tdBlue,text width=55mm,align=left,font=\scriptsize] (a) {\textbf{Evidence package per finding}\\ finding ID, asset, version or commit; reproduction artifact hash; tool-call transcript hash; verifier verdict; reviewer role and time; mapping to your control framework (for example CSF 2.0 subcategories)};
+  \node[card=tdAmber,text width=55mm,align=left,font=\scriptsize,below=of a] (b) {\textbf{Humans are the bottleneck:} Glasswing reports progress now limited by human capacity to triage, report and patch; CodeMender patches are all human-reviewed; XBOW findings were reviewed before submission};
+\end{tikzpicture}
+\end{column}
+\end{columns}
+\fsrc{Sources: Anthropic Glasswing update (22 May 2026); Google DeepMind CodeMender (6 Oct 2025); XBOW (24 Jun 2025); NIST CSF 2.0. Gates and evidence fields are our recommendation.}
+\end{frame}
+
+\begin{frame}{Failure modes of audit agents, and the control for each}
+\sx{4}
+\scriptsize
+\begin{tabularx}{\linewidth}{@{}P{30mm} Y Y@{}}
+\toprule
+\textbf{Failure mode} & \textbf{Where it has been observed} & \textbf{Control}\\ \midrule
+Plausible but false finding & ARTEMIS: higher false-positive rate than human testers & artifact required; deterministic validator; independent verifier\\
+Wrong bug, right flag & ExploitGym: the top model captured 226 flags but only 157 through the intended bug & judge checks the intended target; log the path taken\\
+Shallow patch & CyberGym-E2E: some patches only guard the crash site & PoV re-run, tests, human review\\
+Empty result read as benign & Alert-Bench: attack alerts dismissed when searches returned no records & ``unknown'' state; fallback queries; coverage statement\\
+Hallucinated evidence & GTG-1002: agent sometimes invented credentials & never trust agent claims; re-derive from artifacts\\
+Duplicate flood & XBOW: 208 duplicates of about 1,060 submissions & fingerprinting and dedupe before human review\\
+Hostile content steers the agent & NIST CAISI and DeepSeek Harness studies & Rule of Two; quarantine; egress deny\\
+Cost runaway & budget effect in CyberGym-E2E & per-task caps; stop rules; dollars per validated finding\\ \bottomrule
+\end{tabularx}
+\fsrc{Sources: ARTEMIS (arXiv 2512.09882); ExploitGym and CyberGym-E2E (Berkeley RDI, 2026); arXiv 2610.10608; Anthropic GTG-1002 report (Nov 2025); XBOW (Jun 2025); NIST CAISI (Mar 2026); Tencent Zhuque Lab (Aug 2026). Controls are our recommendation.}
+\end{frame}
