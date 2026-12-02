@@ -28,6 +28,20 @@
 \xsrc{Sources: CrowdStrike, 2026 Global Threat Report (covers 2025); Rapid7, 2026 Global Threat Landscape Report (18 Mar 2026); both vendor-reported. Berkeley RDI, ExploitGym (13 May 2026): two-hour limit per flaw, crash input given.}
 \end{frame}
 
+\begin{frame}[t]{In November, AI helped find a critical Java flaw in about an hour}
+\vspace{3mm}
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \begin{scope}[shift={(0,0)}]\xstat{tdRed}{1 hour}{to find the flaw with an AI coding assistant, per the finders}{40mm}{44mm}\end{scope}
+  \begin{scope}[shift={(46.5,0)}]\xstat{tdAmber}{under \$200}{total AI cost reported, including a first working exploit}{40mm}{44mm}\end{scope}
+  \begin{scope}[shift={(93,0)}]\xstat{tdBlue}{17 Nov}{patch released and CISA urges immediate patching}{40mm}{44mm}\end{scope}
+\end{tikzpicture}
+\end{center}
+\vspace{-1mm}
+{\XM \textbf{Java4Shell} (CVE-2026-114938): memory corruption in a Java runtime component. Attackers can use AI the same way, so patch speed is now the contest.}
+\xsrc{Sources: CISA, 17 Nov 2026; BleepingComputer, 17 Nov 2026 (time, cost and CVSS 4.0 score of 9.2 are from the finder, Calif; Oracle: CVSS 3.1 8.1); The Hacker News, 18 Nov 2026.}
+\end{frame}
+
 %% ===== 4. WHERE AI PAYS OFF =====
 \begin{frame}[t]{AI already pays off in helping analysts, not yet in acting alone}
 \vspace{2mm}
@@ -40,6 +54,7 @@
     \node[rounded corners=5pt,draw=\c!60,fill=\c!7,text width=40mm,minimum height=44mm,align=center,font=\XM\selectfont,anchor=north west,inner sep=5pt] at ({\i*46.5},-10) {\t};}
 \end{tikzpicture}
 \end{center}
+\par\vspace{1mm}{\fontsize{12}{14.4}\selectfont\color{tdBlue}\textbf{From our research:} our work on uncertainty measures for intrusion detection (SN Computer Science, 2026) targets attacks that a detector would otherwise miss.}
 \xsrc{Maturity ratings are the speaker's assessment as of 1 December 2026, from SOC triage, detection-rule, Project Glasswing and CyberGym-E2E results; not a vendor ranking.}
 \end{frame}
 
@@ -81,6 +96,7 @@
   \begin{scope}[shift={(76,0)}]\xstat{tdAmber}{up to 50\%}{lower performance in real use than unrealistic tests suggest (malware detection)}{57mm}{50mm}\end{scope}
 \end{tikzpicture}
 \end{center}
+\par\vspace{-5.5mm}{\fontsize{11}{13}\selectfont\color{tdBlue}\textbf{From our research:} ST-Fedxids (2026) adapts detection to drift; our uncertainty measures (SN Computer Science, 2026) cut missed rare-class attacks by up to 50\%.}
 \xsrc{Source: Pendlebury et al., TESSERACT (USENIX Security 2019; extended study arXiv 2402.01359: 259,230 Android apps over five years, up to 50\% lower performance when evaluation bias is present). Chart is a teaching illustration.}
 \end{frame}
 
@@ -150,6 +166,7 @@
     \draw[->,very thick,tdMuted] (r\i.east) -- (c\i.west);}
 \end{tikzpicture}
 \end{center}
+\par\vspace{1mm}{\fontsize{12}{14.4}\selectfont\color{tdBlue}\textbf{From our research:} CAPS (Artificial Intelligence and Applications, 2026) scores how weaknesses in an LLM deployment stack combine into attack paths.}
 \xsrc{Test result: all 13 frontier models were successfully attacked at least once, in over 250,000 attempts (NIST CAISI, 23 Mar 2026). Controls follow the Rule of Two (Meta, 31 Oct 2025) and the speaker's own design.}
 \end{frame}
 
@@ -230,7 +247,7 @@
     70/0/41/tdAmber/{Confidence you can trust}/{Utilizing Uncertainty Measures to Improve the Performance of Intrusion Detection Systems. \textit{SN Computer Science}, 2026\\[1mm] Kernel Methods for Conformal Prediction to Detect Botnets. \textit{Lecture Notes in Networks and Systems}, 2024},
     0/-43/20/tdPurple/{Securing LLM deployments}/{CAPS: Compositional Attack Path Scoring for LLM Deployment Stacks. \textit{Artificial Intelligence and Applications}, 2026},
     70/-43/20/tdGreen/{Safe shared learning}/{FORTRESS-FL: Byzantine-robust and privacy-preserving federated orchestration for next-generation networks. \textit{Array}, 2026}}{
-    \node[rounded corners=5pt,draw=\c!60,fill=\c!6,text width=63mm,minimum height=\hh mm,align=left,inner sep=4pt,anchor=north west] at (\x,\y) {{\fontsize{13}{15}\selectfont\bfseries\color{\c!80!black}\h}\\[1mm]{\fontsize{9}{10.4}\selectfont\color{tdInk}\p}};}
+    \node[rounded corners=5pt,draw=\c!60,fill=\c!6,text width=63mm,minimum height=\hh mm,align=left,inner sep=4pt,anchor=north west] at (\x,\y) {{\fontsize{13}{15}\selectfont\bfseries\color{\c!80!black}\h}\\[1mm]{\fontsize{9.5}{11}\selectfont\color{tdInk}\p}};}
 \end{tikzpicture}
 \end{center}
 \xsrc{Speaker's own papers only; co-authors as listed in the publication record (vinhqdang.github.io/publications).}
