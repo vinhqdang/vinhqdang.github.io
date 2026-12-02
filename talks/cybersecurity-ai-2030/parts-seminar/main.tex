@@ -10,7 +10,6 @@
     \node[circle,fill=\c,text=white,minimum size=10mm,inner sep=0,font=\fontsize{18}{20}\selectfont\bfseries] at (6,{-\i*19}) {\the\numexpr\i+1\relax};
     \node[anchor=north west,text width=122mm,font=\fontsize{17}{19}\selectfont\bfseries,text=\c!80!black] at (14,{-\i*19+6}) {\h};
     \node[anchor=north west,text width=122mm,font=\fontsize{11.5}{13.5}\selectfont,text=tdMuted] at (14,{-\i*19-1}) {\t};}
-  \node[rounded corners=5pt,fill=tdInk!6,draw=tdInk!30,text width=130mm,align=left,inner sep=5pt,font=\fontsize{11.5}{13.5}\selectfont,anchor=north west] at (0,-45) {For each topic: the technique, a reference architecture, named components with licences, a short install, a worked example with real output, and failure modes with controls.};
 \end{tikzpicture}
 \end{center}
 \end{frame}
@@ -52,7 +51,7 @@
   \node[rounded corners=5pt,fill=tdInk!6,draw=tdInk!30,text width=130mm,align=left,inner sep=5pt,font=\XF,anchor=north west] at (0,-40) {\textbf{Design rule:} the learning step may use an LLM; every step after it is deterministic code or a person.};
 \end{tikzpicture}
 \end{center}
-\xsrc{Framing is the speaker's own; it follows the MLOps and detection-as-code pattern used by the components on the next slides.}
+\xsrc{Framing is our own; it follows the MLOps and detection-as-code pattern used by the components on the next slides.}
 \end{frame}
 
 %% ===== 5. TECHNIQUES =====
@@ -116,7 +115,7 @@ Shuffle & SOAR: playbooks as workflows & AGPL-3.0; apps MIT & active, commits 18
   \node[rounded corners=4pt,fill=tdInk!6,draw=tdInk!30,text width=133mm,align=center,inner sep=3pt,font=\fontsize{9.5}{11}\selectfont] at (70,-45) {\textbf{Control plane:} Git repository for rules, signed releases, human approval, immutable audit log};
 \end{tikzpicture}
 \end{center}
-\xsrc{Reference design is the speaker's own and tool-agnostic; the named components are examples. The drafter can open a merge request but cannot edit the gate, the repository settings or the log.}
+\xsrc{Reference design is our own and tool-agnostic; the named components are examples. The drafter can open a merge request but cannot edit the gate, the repository settings or the log.}
 \end{frame}
 
 %% ===== 8. DEPLOY =====
@@ -202,7 +201,7 @@ detection:
   \node[rounded corners=5pt,fill=tdInk!6,draw=tdInk!30,text width=130mm,align=left,inner sep=5pt,font=\XM,anchor=north west] at (0,-47) {The drafter may propose; it may not edit the gate, the thresholds, the repository settings or the log.};
 \end{tikzpicture}
 \end{center}
-\xsrc{Control design: the speaker's own. OWASP lists memory poisoning (ASI06) and rogue agents (ASI10) as agentic risks (OWASP GenAI Security Project, 9 Dec 2025).}
+\xsrc{Control design: our own. OWASP lists memory poisoning (ASI06) and rogue agents (ASI10) as agentic risks (OWASP GenAI Security Project, 9 Dec 2025).}
 \end{frame}
 
 %% ===== 11. EVALUATION AND DRIFT =====
@@ -262,7 +261,7 @@ detection:
   \node[font=\XM,text=tdRed!80!black,fill=tdPaper,inner sep=1pt] at (53,-47) {not proven: back to the team};
 \end{tikzpicture}
 \end{center}
-\xsrc{Design is the speaker's own; it generalises the validator designs of XBOW, Microsoft Project Ire and AIDA (arXiv 2610.10608).}
+\xsrc{Design is our own; it generalises the validator designs of XBOW, Microsoft Project Ire and AIDA (arXiv 2610.10608).}
 \end{frame}
 
 %% ===== 14. TECHNIQUES =====
@@ -323,7 +322,7 @@ MCP Python SDK & protocol that connects agents to tools & MIT & 2.3.0 (2 Oct)\\ 
   \node[font=\fontsize{9}{10.5}\selectfont,text=tdMuted,anchor=east] at (33,-39) {sandboxes};
 \end{tikzpicture}
 \end{center}
-\xsrc{Reference design is the speaker's own; components are examples. Buttercup's layout (orchestrator, seed generator, fuzzer, program model, patcher) is one concrete instance.}
+\xsrc{Reference design is our own; components are examples. Buttercup's layout (orchestrator, seed generator, fuzzer, program model, patcher) is one concrete instance.}
 \end{frame}
 
 %% ===== 17. DEPLOY =====
@@ -415,7 +414,7 @@ sandbox: {fs: ro, egress: deny}
 \end{tikzpicture}
 \end{column}
 \end{columns}
-\xsrc{Policy file is an illustrative format of the speaker's own. Sources: Meta AI, Agents Rule of Two (31 Oct 2025); NIST CAISI research blog (23 Mar 2026); MCP security best practices, modelcontextprotocol.io.}
+\xsrc{Policy file is an illustrative format of our own. Sources: Meta AI, Agents Rule of Two (31 Oct 2025); NIST CAISI research blog (23 Mar 2026); MCP security best practices, modelcontextprotocol.io.}
 \end{frame}
 
 %% ===== 20. FAILURE MODES =====
