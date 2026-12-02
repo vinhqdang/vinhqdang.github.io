@@ -41,11 +41,11 @@ Message: the speed gap is measured, not hypothetical.
 - 5 days: median time from a flaw going public to the CISA known-exploited list (Rapid7, vendor-reported).
 - One AI model turned 157 of 898 real flaws into working exploits within a two-hour limit each (Berkeley RDI, ExploitGym; a known crash was given, so this is exploitation, not discovery).
 
-## 3b. In November, AI helped find a critical Java flaw in about an hour (1.5 min)
-Message: the same AI tools work for attackers and defenders, so patch speed decides who wins.
-- Java4Shell (CVE-2026-114938): memory corruption in a Java runtime component; CISA urged immediate patching on 17 Nov 2026 and patches were released the same day.
-- The finders, Calif, say an AI coding assistant helped them find it in about an hour, for under $200 in total (their account; vendor-reported).
-- Ask the room: how fast can your team patch a runtime flaw across every server? (Exploit attempts were seen within a day; none confirmed successful.)
+## 3b. Response firms are at capacity after a surge in October breaches (1.5 min)
+Message: the pressure on defenders is real, and people alone will not absorb it.
+- A Reuters survey of 16 response, technology and insurance firms (30 Nov 2026): most saw breaches rise in October, many by 30 to 100 percent; Sygnia saw three times, Cisco more than double its 2026 average.
+- The UK prime minister told a parliamentary committee that an attack on the welfare department was enabled by AI tools (TechCrunch, 30 Nov).
+- Be balanced: the survey did not measure AI involvement; Rapid7 saw severe incidents level, and Sophos and Huntress saw flat counts.
 Cut 1.5 minutes from slide 3, 4 or 9 to keep the total at 25 minutes.
 
 ## 4. AI already pays off in helping analysts, not yet in acting alone (1.5 min)
