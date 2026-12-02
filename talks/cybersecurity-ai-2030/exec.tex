@@ -17,6 +17,8 @@
   {{\fontsize{32}{35}\selectfont\bfseries\color{#1!80!black}#2}\\[1.5mm]{\XM\color{tdInk}#3}};}
 \tikzset{xc/.style={rounded corners=5pt,draw=#1!65!black,fill=#1!10,align=center,inner sep=4pt,font=\XM},xc/.default=tdBlue}
 
+\newcommand{\ourwork}[1]{\par\vspace{1mm}\noindent\begin{tikzpicture}\node[rounded corners=4pt,draw=tdBlue!60,fill=tdBlue!6,text width=\dimexpr\linewidth-10pt\relax,inner sep=4pt,font=\fontsize{9.6}{11.4}\selectfont,align=left]{\textbf{\color{tdBlue}Our research.} #1};\end{tikzpicture}}
+
 % ---- appendix helpers (shared with the technical deck) ----
 \renewcommand{\chaplabels}{1/Landscape/tdRed,2/Today/tdAmber,3/Self-evolving/tdBlue,4/Audit agents/tdPurple,5/Tencent/tdGreen,6/Governance/tdMuted,7/Roadmap/tdInk}
 \newcommand{\sx}[1]{}
