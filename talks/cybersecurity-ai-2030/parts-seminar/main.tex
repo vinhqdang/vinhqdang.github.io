@@ -119,44 +119,24 @@ Shuffle & SOAR: playbooks as workflows & AGPL-3.0; apps MIT & active, commits 18
 \end{frame}
 
 %% ===== 8. DEPLOY =====
-\begin{frame}[fragile,t]{Deploying it: a SIEM on one host and a rule toolchain in Python}
-\vspace{-1mm}
-\begin{columns}[T]
-\begin{column}{0.56\textwidth}
-{\fontsize{9.5}{11}\selectfont\bfseries Wazuh all-in-one (documented quickstart)}
-\begin{lstlisting}[style=big,basicstyle=\ttfamily\fontsize{6.9}{8.3}\selectfont]
-curl -sO \
-  https://packages.wazuh.com/4.14/wazuh-install.sh
-sudo bash ./wazuh-install.sh -a
-\end{lstlisting}
-{\fontsize{8.8}{10.3}\selectfont 4 vCPU, 8 GiB RAM, 50 GB for 25 agents with 90 days of alerts. Dashboard over HTTPS.}\\[2mm]
-{\fontsize{9.5}{11}\selectfont\bfseries Caldera (README, from source)}
-\begin{lstlisting}[style=big,basicstyle=\ttfamily\fontsize{6.9}{8.3}\selectfont]
-git clone --recursive \
-  https://github.com/apache/caldera.git
-cd caldera
-pip3 install -r requirements.txt
-python3 server.py --insecure --build
-\end{lstlisting}
-{\fontsize{8.8}{10.3}\selectfont Listens on port 8888. The README notes default credentials: change them.}
-\end{column}
-\begin{column}{0.42\textwidth}
-{\fontsize{9.5}{11}\selectfont\bfseries Rule toolchain (run for this deck)}
-\begin{lstlisting}[style=big,basicstyle=\ttfamily\fontsize{6.9}{8.3}\selectfont]
-python -m venv v
-. v/bin/activate
-pip install sigma-cli \
-  pysigma-backend-sqlite
-sigma plugin install \
-  splunk elasticsearch
-sigma check rules/
-sigma convert -t splunk \
-  -p splunk_windows rules/
-\end{lstlisting}
-{\fontsize{8.8}{10.3}\selectfont \texttt{sigma check} validates; \texttt{sigma convert} emits the SIEM query. Run both in CI on every merge request.}
-\end{column}
-\end{columns}
-\xsrc{Sources: Wazuh quickstart (v4.14); Caldera README. Sigma commands run with sigma-cli 4.1.0 and pySigma 2.2.0, except \texttt{sigma plugin install}. Wazuh and Caldera lines are from the documentation, not run here.}
+\begin{frame}[t]{One host runs the SIEM, and rules reach it only through a checked pipeline}
+\vspace{0mm}
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \node[dn=tdRed,text width=34mm] (ca) at (16,10) {Caldera server\\attack tests};
+  \node[dn=tdInk,text width=30mm] (ag) at (16,-18) {Monitored hosts\\Wazuh agents};
+  \node[dn=tdBlue,text width=48mm] (wz) at (70,-18) {{\bfseries Wazuh server, one host}\\manager, indexer, dashboard\\4 vCPU, 8 GiB, 50 GB};
+  \node[dn=tdGreen,text width=26mm] (an) at (121,-18) {Analysts\\verdicts};
+  \node[dn=tdAmber,text width=30mm] (rp) at (16,-48) {Rules in git\\LLM drafts here};
+  \node[dn=tdPurple,text width=48mm] (ci) at (70,-48) {CI gate\\check, convert, replay};
+  \draw[->,thick] (ag) -- (wz);
+  \draw[->,thick] (wz) -- node[above,dl]{HTTPS} (an);
+  \draw[->,thick] (rp) -- (ci);
+  \draw[->,thick] (ci) -- node[right,dl]{merge} (wz);
+  \draw[->,thick,dashed,draw=tdRed!70] (ca) -- node[right,dl]{tests} (ag);
+\end{tikzpicture}
+\end{center}
+\xsrc{Sources: Wazuh quickstart (v4.14); Caldera README; sigma-cli 4.1.0, pySigma 2.2.0. Commands in the appendix.}
 \end{frame}
 
 %% ===== 9. WORKED EXAMPLE SIGMA =====
@@ -326,41 +306,20 @@ MCP Python SDK & protocol that connects agents to tools & MIT & 2.3.0 (2 Oct)\\ 
 \end{frame}
 
 %% ===== 17. DEPLOY =====
-\begin{frame}[fragile,t]{Deploying it: a scanner installs in minutes, a full CRS needs a large host}
-\vspace{-1mm}
-\begin{columns}[T]
-\begin{column}{0.52\textwidth}
-{\fontsize{9.5}{11}\selectfont\bfseries Scanner (installed and run for this deck)}
-\begin{lstlisting}[style=big]
-pip install semgrep
-semgrep scan --config p/python \
-  --metrics=off --json vuln_app.py
-\end{lstlisting}
-{\fontsize{9.5}{11}\selectfont\bfseries AI-stack scanners (A.I.G README)}
-\begin{lstlisting}[style=big]
-pip install aig-mcp-scan aig-skill-scan
-export LLM_API_KEY="..."
-aig-mcp-scan --repo ./mcp-server \
-  -o result.sarif.json
-\end{lstlisting}
-{\fontsize{8.8}{10.3}\selectfont Packages install and start (aig-mcp-scan 0.2.0); the scan itself needs an LLM key and was not run.}
-\end{column}
-\begin{column}{0.46\textwidth}
-{\fontsize{9.5}{11}\selectfont\bfseries Buttercup (README, local)}
-\begin{lstlisting}[style=big,basicstyle=\ttfamily\fontsize{6.8}{8.2}\selectfont]
-git clone --recurse-submodules \
-  https://github.com/trailofbits/buttercup.git
-cd buttercup
-make setup-local
-make deploy
-make send-libpng-task
-make web-ui     # localhost:31323
-make undeploy   # stops LLM spend
-\end{lstlisting}
-{\fontsize{8.8}{10.3}\selectfont Needs 8 cores, 16 GB RAM, 100 GB disk, Docker and at least one LLM API key. Targets OSS-Fuzz-compatible C or Java projects.}
-\end{column}
-\end{columns}
-\xsrc{Sources: Semgrep run with 1.187.0; A.I.G README (github.com/Tencent/AI-Infra-Guard); Buttercup README (github.com/trailofbits/buttercup), commands not run here.}
+\begin{frame}[t]{Resource needs range from one small virtual machine to a dedicated host}
+\vspace{1mm}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[xbar,width=12.5cm,height=6.2cm,bar width=10pt,ytick={1,2,3},yticklabels={A.I.G platform,Wazuh (25 agents),Buttercup},xmin=0,xmax=115,xlabel={GB},legend style={at={(0.97,0.4)},anchor=east,font=\small},tick label style={font=\small},label style={font=\small},nodes near coords,every node near coord/.append style={font=\scriptsize},ymin=0.4,ymax=3.6,axis lines=left]
+\addplot[fill=tdBlue!70,draw=tdBlue!80!black] coordinates {(4,1) (8,2) (16,3)};
+\addplot[fill=tdAmber!80,draw=tdAmber!80!black] coordinates {(10,1) (50,2) (100,3)};
+\legend{RAM,Disk}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\vspace{-2mm}
+{\XM Scanners run as packages in CI. Buttercup also needs 8 cores, Docker and an LLM API key.}
+\xsrc{Sources: Wazuh quickstart (25 agents, 90 days); A.I.G README; Buttercup README. Project sizing figures, not measured here.}
 \end{frame}
 
 %% ===== 18. WORKED EXAMPLE =====
@@ -506,33 +465,29 @@ Cost runaway & budget effect in CyberGym-E2E & caps per task; report dollars per
 \end{frame}
 
 %% ===== 25. INSTALL AND REAL OUTPUT =====
-\begin{frame}[fragile,t]{Installing A.I.G: Docker for the platform, pip for each scanner}
-\vspace{-1mm}
-\begin{columns}[T]
-\begin{column}{0.47\textwidth}
-{\fontsize{9.5}{11}\selectfont\bfseries Platform (README)}
-\begin{lstlisting}[style=big,basicstyle=\ttfamily\fontsize{6.8}{8.2}\selectfont]
-git clone \
-  https://github.com/Tencent/AI-Infra-Guard.git
-cd AI-Infra-Guard
-docker-compose -f \
-  docker-compose.images.yml up -d
-# web UI: http://localhost:8088
-\end{lstlisting}
-{\fontsize{8.8}{10.3}\selectfont Needs Docker 20.10+, 4 GB RAM, 10 GB disk. \textbf{No authentication:} the README says not to expose it on public networks.}\\[1mm]
-{\fontsize{9.5}{11}\selectfont\bfseries Standalone scanners}
-\begin{lstlisting}[style=big,basicstyle=\ttfamily\fontsize{7.8}{9.3}\selectfont]
-pip install aig-infra-scan aig-mcp-scan \
-            aig-skill-scan
-\end{lstlisting}
-\end{column}
-\begin{column}{0.51\textwidth}
-{\fontsize{9.5}{11}\selectfont\bfseries Real output of \texttt{aig-infra-scan scan}}
-\lstinputlisting[style=big,basicstyle=\ttfamily\fontsize{6.6}{7.9}\selectfont]{code/aig_infra_scan.out}
-{\fontsize{8.8}{10.3}\selectfont Target: a plain local web server. No AI component fingerprinted, so no CVE is reported: the scanner stays quiet when nothing matches.}
-\end{column}
-\end{columns}
-\xsrc{Sources: A.I.G README. pip packages installed and infra scanner run (aig-infra-scan 0.1.0, engine v4.6.7), 2 Dec 2026; log prefixes and table removed. Docker commands from the README, not run here (no container runtime).}
+\begin{frame}[t]{A.I.G runs as a container stack on a private network}
+\vspace{0mm}
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \draw[rounded corners=6pt,draw=tdGreen!60,fill=tdGreen!5,thick] (0,6) rectangle (84,-56);
+  \node[font=\fontsize{13}{15}\selectfont\bfseries,text=tdGreen!80!black,anchor=north west] at (2,5) {Private network};
+  \draw[rounded corners=5pt,draw=tdBlue!60,fill=white] (3,-3) rectangle (81,-27);
+  \node[dl,anchor=north west,text=tdBlue!80!black] at (5,-3.5) {Docker host: 4 GB RAM, 10 GB disk};
+  \node[dn=tdBlue,text width=20mm] (ui) at (16,-18) {Web UI\\:8088};
+  \node[dn=tdBlue,text width=20mm] (api) at (42,-18) {REST API\\scheduler};
+  \node[dn=tdBlue,text width=20mm] (en) at (68,-18) {Engine\\rules, agents};
+  \node[dn=tdPurple,text width=20mm] (sc) at (16,-45) {Scanners\\packages};
+  \node[dn=tdAmber,text width=20mm] (ci) at (42,-45) {CI jobs\\SARIF};
+  \draw[->,thick] (ui) -- (api); \draw[->,thick] (api) -- (en);
+  \draw[->,thick] (sc.north) -- (ui.south); \draw[->,thick] (ci.north) -- (api.south);
+  \node[dn=tdInk,text width=34mm] (tg) at (118,-4) {Targets\\MCP servers, skills, agents};
+  \node[dn=tdRed,text width=34mm] (llm) at (118,-32) {LLM API\\outside the network};
+  \draw[->,thick] (81,-14) -| (tg.south) ;
+  \draw[->,thick] (81,-22) -| (llm.north);
+  \node[dl,text=tdRed!80!black,text width=40mm] at (118,-52) {No built-in authentication: keep off public networks};
+\end{tikzpicture}
+\end{center}
+\xsrc{Sources: A.I.G README (github.com/Tencent/AI-Infra-Guard). Commands in the appendix.}
 \end{frame}
 
 %% ===== 26. BLUE TEAM BOT =====

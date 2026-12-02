@@ -8,6 +8,53 @@
 \vfill
 \end{frame}
 
+\begin{frame}[fragile]{Install commands (reference)}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+{\scriptsize\textbf{Wazuh all-in-one (quickstart)}}
+\begin{lstlisting}[basicstyle=\ttfamily\fontsize{6.2}{7.4}\selectfont]
+curl -sO https://packages.wazuh.com/4.14/wazuh-install.sh
+sudo bash ./wazuh-install.sh -a
+\end{lstlisting}
+{\scriptsize\textbf{Rule toolchain (run for this deck)}}
+\begin{lstlisting}[basicstyle=\ttfamily\fontsize{6.2}{7.4}\selectfont]
+python -m venv v && . v/bin/activate
+pip install sigma-cli pysigma-backend-sqlite
+sigma plugin install splunk elasticsearch
+sigma check rules/
+sigma convert -t splunk -p splunk_windows rules/
+\end{lstlisting}
+{\scriptsize\textbf{Caldera (README)}}
+\begin{lstlisting}[basicstyle=\ttfamily\fontsize{6.2}{7.4}\selectfont]
+git clone --recursive https://github.com/apache/caldera.git
+cd caldera && pip3 install -r requirements.txt
+python3 server.py --insecure --build
+\end{lstlisting}
+\end{column}
+\begin{column}{0.48\textwidth}
+{\scriptsize\textbf{Scanner (run for this deck)}}
+\begin{lstlisting}[basicstyle=\ttfamily\fontsize{6.2}{7.4}\selectfont]
+pip install semgrep
+semgrep scan --config p/python --metrics=off --json vuln_app.py
+\end{lstlisting}
+{\scriptsize\textbf{A.I.G (README)}}
+\begin{lstlisting}[basicstyle=\ttfamily\fontsize{6.2}{7.4}\selectfont]
+git clone https://github.com/Tencent/AI-Infra-Guard.git
+cd AI-Infra-Guard
+docker-compose -f docker-compose.images.yml up -d
+pip install aig-infra-scan aig-mcp-scan aig-skill-scan
+\end{lstlisting}
+{\scriptsize\textbf{Buttercup (README, local)}}
+\begin{lstlisting}[basicstyle=\ttfamily\fontsize{6.2}{7.4}\selectfont]
+git clone --recurse-submodules https://github.com/trailofbits/buttercup.git
+cd buttercup && make setup-local && make deploy
+make undeploy   # stops LLM spend
+\end{lstlisting}
+\end{column}
+\end{columns}
+{\tiny Commands marked "run for this deck" were executed; the others are from the project documentation and were not run here (no container runtime).}
+\end{frame}
+
 \begin{frame}{Human approval gates: who signs off on what}
 \scriptsize
 \begin{tabularx}{\linewidth}{@{}P{34mm} P{10mm} Y P{28mm} P{17mm}@{}}
