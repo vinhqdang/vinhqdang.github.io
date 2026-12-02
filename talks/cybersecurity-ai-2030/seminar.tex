@@ -1,0 +1,55 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+\input{../common/preamble}
+\addbibresource{own_extra.bib}
+\usepackage{listings}
+\usepackage{xurl}
+\setlength{\srccpad}{0.8mm}
+\setbeamertemplate{footline}{\hfill\tiny\color{tdMuted}AI for Cybersecurity 2026--2030 \,|\, Technical seminar\hspace{1.6em}\insertframenumber/\insertmainframenumber\hspace{0.8em}\vspace{4pt}}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+
+% ---- executive-deck helpers: large type, one idea per slide ----
+\newcommand{\XF}{\fontsize{15}{18}\selectfont}
+\newcommand{\XL}{\fontsize{18}{21.5}\selectfont}
+\newcommand{\XM}{\fontsize{13}{15.5}\selectfont}
+\newcommand{\xsrc}[1]{\par\vfill\noindent\begin{minipage}{0.74\linewidth}\fontsize{7}{8.2}\selectfont\color{tdMuted}#1\end{minipage}\vspace{3mm}}
+% big-number card: \xstat{colour}{number}{label}{width}{height}
+\newcommand{\xstat}[5]{\node[rounded corners=5pt,draw=#1!60,fill=#1!7,text width=#4,minimum height=#5,align=center,inner sep=5pt,anchor=north west]
+  {{\fontsize{28}{31}\selectfont\bfseries\color{#1!80!black}#2}\\[1.5mm]{\XM\color{tdInk}#3}};}
+\tikzset{xc/.style={rounded corners=5pt,draw=#1!65!black,fill=#1!10,align=center,inner sep=4pt,font=\XM},xc/.default=tdBlue}
+
+\newcommand{\ourwork}[1]{\par\vspace{1mm}\noindent\begin{tikzpicture}\node[rounded corners=4pt,draw=tdBlue!60,fill=tdBlue!6,text width=\dimexpr\linewidth-10pt\relax,inner sep=4pt,font=\fontsize{9.6}{11.4}\selectfont,align=left]{\textbf{\color{tdBlue}Our research.} #1};\end{tikzpicture}}
+
+% ---- appendix helpers (shared with the technical deck) ----
+\renewcommand{\chaplabels}{1/Landscape/tdRed,2/Today/tdAmber,3/Self-evolving/tdBlue,4/Audit agents/tdPurple,5/Tencent/tdGreen,6/Governance/tdMuted,7/Roadmap/tdInk}
+\definecolor{tdTeal}{HTML}{0E7C86}
+\tikzset{ab/.style={rounded corners=4pt,draw=#1!65!black,fill=#1!10,align=center,inner sep=3pt,text width=29mm,minimum height=15mm}}
+\newcommand{\sx}[1]{}
+\newcommand{\fsrc}[1]{\par\vfill\begingroup\fontsize{5.0}{5.8}\selectfont\color{tdMuted}\setlength{\columnsep}{3mm}\raggedright\setlength{\parindent}{0pt}\begin{multicols}{3}#1\end{multicols}\vspace{3.5mm}\endgroup}
+\newcolumntype{Y}{>{\RaggedRight\arraybackslash}X}
+\newcolumntype{P}[1]{>{\RaggedRight\arraybackslash}p{#1}}
+\newcommand{\hbl}[6]{\fill[#4] (0,#1) rectangle (#2*#3,#1+4); \node[anchor=south west,font=\scriptsize] at (0,#1+4.5) {#5}; \node[anchor=west,font=\scriptsize\bfseries] at (#2*#3+1,#1+2) {#6};}
+\newcommand{\hbr}[6]{\fill[#4] (0,#1-2) rectangle (#2*#3,#1+2); \node[anchor=east,font=\scriptsize] at (-1,#1) {#5}; \node[anchor=west,font=\scriptsize] at (#2*#3+1,#1) {#6};}
+\newcommand{\stat}[4]{\begin{tikzpicture}\node[rounded corners=4pt,draw=#1!70!black,fill=#1!8,text width=#4,align=center,inner sep=4pt]{{\Large\bfseries\color{#1!75!black}#2}\\[1pt]{\scriptsize #3}};\end{tikzpicture}}
+\newcommand{\pillc}[2]{\tikz[baseline=(n.base)]\node[pill=#1,inner sep=2.5pt] (n) {#2};}
+\newcommand{\ev}[5]{\pgfmathsetmacro{\evx}{4+#1*10}\draw[#3!60,thick] (\evx,0) -- (\evx,#2); \fill[#3] (\evx,0) circle (0.9mm); \node[font=\scriptsize,text width=27mm,align=center,text=#3!60!black,anchor=#4] at (\evx,#2) {#5};}
+\tikzset{bx/.style={card=#1,text width=25mm,minimum height=15mm},cc/.style={card=#1,text width=30mm,minimum height=9.5mm,font=\scriptsize},mp/.style={card=#1,text width=26mm,minimum height=14mm,font=\scriptsize},st/.style={card=#1,text width=24mm,minimum height=13mm}}
+\lstdefinestyle{big}{basicstyle=\ttfamily\fontsize{8.6}{10.2}\selectfont}
+\lstset{basicstyle=\ttfamily\fontsize{6.4}{7.6}\selectfont,keywordstyle=\color{tdBlue},commentstyle=\color{tdMuted}\itshape,stringstyle=\color{tdGreen!70!black},
+  frame=single,rulecolor=\color{tdLine},backgroundcolor=\color{white},xleftmargin=0pt,xrightmargin=0pt,aboveskip=0pt,belowskip=0pt,columns=fullflexible,keepspaces=true,showstringspaces=false,breaklines=true,breakatwhitespace=true}
+\lstdefinelanguage{yamlx}{morekeywords={},sensitive=false,comment=[l]{\#},morestring=[b]",morestring=[b]'}
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.12}
+
+\title{AI for Cybersecurity in 2026}
+\subtitle{Technical seminar: self-evolving security systems and multi-agent AI for security auditing}
+\author{Quang-Vinh Dang}
+\date{December 2026}
+
+\begin{document}
+\begin{frame}[plain]\titlepage\end{frame}
+
+\input{parts-seminar/main}
+
+\input{parts-seminar/appendix}
+
+\end{document}

@@ -1,0 +1,116 @@
+\appendix
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+\setbeamertemplate{footline}{\hfill\tiny\color{tdMuted}Appendix, not presented\hspace{1.6em}\insertframenumber\hspace{0.8em}\vspace{4pt}}
+\begin{frame}[plain]
+\vfill\centering
+{\fontsize{26}{30}\selectfont\bfseries Appendix}\\[4mm]
+{\XF\color{tdMuted}Controls, code files, sources.}
+\vfill
+\end{frame}
+
+\begin{frame}{Human approval gates: who signs off on what}
+\scriptsize
+\begin{tabularx}{\linewidth}{@{}P{34mm} P{10mm} Y P{28mm} P{17mm}@{}}
+\toprule
+\textbf{Change type} & \textbf{Level} & \textbf{Evidence required} & \textbf{Approver} & \textbf{Revert}\\ \midrule
+Threshold tuning within bounds & \pillc{tdAmber}{L3} & replay metrics inside policy limits & rule owner (async) & minutes\\
+New detection rule (agent-drafted) & \pillc{tdGreen}{L2} & gate pass, unit tests, shadow-mode results & detection engineer & minutes\\
+Suppression or allow-list & \pillc{tdGreen}{L2} & justification, expiry date, second reviewer & SOC lead & minutes\\
+Model weights update & \pillc{tdGreen}{L2} & time-split and subgroup evaluation, shadow comparison & ML owner and security lead & hours\\
+Containment, tier 1 (reversible) & \pillc{tdAmber}{L3} & policy match, rate budget & pre-approved class & automatic\\
+Containment, tier 2 & \pillc{tdBlue}{L1} & per-action evidence bundle & on-call analyst & manual\\
+Code patch & \pillc{tdGreen}{L2} & PoV no longer triggers, tests pass, diff review & code owner & revert commit\\
+IAM, network, firewall policy & \pillc{tdBlue}{L1} & change ticket with blast-radius estimate & change board & per runbook\\ \bottomrule
+\end{tabularx}
+\xsrc{Matrix is the speaker's recommendation; adjust to your risk appetite. Review capacity is the real constraint: give reviewers a bundle (diff, metrics, failing and passing cases) they can decide on in minutes.}
+\end{frame}
+
+\begin{frame}{OWASP Agentic Top 10, mapped to the controls in this deck}
+\scriptsize
+\begin{tabularx}{\linewidth}{@{}P{9mm} P{44mm} Y@{}}
+\toprule
+\textbf{ID} & \textbf{Risk} & \textbf{Control used here}\\ \midrule
+ASI01 & Agent Goal Hijack & Rule of Two; quarantine of untrusted content; human gates\\
+ASI02 & Tool Misuse & tool-permission policy; gateway with schema checks and rate limits\\
+ASI03 & Identity and Privilege Abuse & one identity per agent; short-lived, audience-bound tokens\\
+ASI04 & Agentic Supply Chain Vulnerabilities & MCP and skill allowlist, pinning, scanning, inventory\\
+ASI05 & Unexpected Code Execution & ephemeral sandboxes; no host shell; egress deny by default\\
+ASI06 & Memory and Context Poisoning & label trust tiers; memory expiry; poisoning screens before retraining\\
+ASI07 & Insecure Inter-Agent Communication & typed contracts between roles; verifier sees artifacts only\\
+ASI08 & Cascading Failures & budgets, change limits, tripwires, automatic rollback\\
+ASI09 & Human-Agent Trust Exploitation & evidence packages; blind audit samples; approvals with diffs and metrics\\
+ASI10 & Rogue Agents & agent inventory with owners; kill switch; append-only audit log\\ \bottomrule
+\end{tabularx}
+\xsrc{Source for IDs and names: OWASP GenAI Security Project, Top 10 for Agentic Applications for 2026 (9 Dec 2025). The control mapping is our own and is not part of the OWASP document.}
+\end{frame}
+
+\begin{frame}{Code and data files used for the worked examples}
+\fontsize{9.5}{12}\selectfont
+\begin{tabularx}{\linewidth}{@{}P{42mm} Y@{}}
+\toprule
+\textbf{File} & \textbf{What it does}\\ \midrule
+\texttt{sigma\_gate.py}, \texttt{.out} & pySigma: validate, convert to SQLite, Splunk and Lucene; replay gate\\
+\texttt{sigma\_cli.out} & \texttt{sigma check} and \texttt{sigma convert} output\\
+\texttt{evidently\_drift.py}, \texttt{.out} & Evidently PSI drift report on synthetic scores\\
+\texttt{audit\_verify.py}, \texttt{.out} & Semgrep scan, PoC verifier, golden-set recall\\
+\texttt{vuln\_app.py} & intentionally vulnerable toy target (4 planted bugs)\\
+\texttt{aig\_infra\_scan.out} & start-up and scan output of aig-infra-scan 0.1.0\\ \bottomrule
+\end{tabularx}
+\vspace{2mm}
+{\fontsize{8.5}{10}\selectfont\color{tdMuted} All files are in the \texttt{code/} folder of this talk. Test data are synthetic; thresholds are examples.}
+\end{frame}
+
+\begin{frame}{Sources (1/2): self-evolving systems and the Tencent thread}
+\fontsize{6.3}{7.4}\selectfont\color{tdInk}
+\begin{multicols}{2}
+\textbf{Motivation}\\
+Reuters survey of 16 firms, via CNBC (30 Nov 2026); TechCrunch via Yahoo (30 Nov 2026)\\[2pt]
+\textbf{Components (verified 1--2 Dec 2026)}\\
+Wazuh: \url{github.com/wazuh/wazuh}; quickstart \url{documentation.wazuh.com/current/quickstart.html}\\
+Suricata: \url{github.com/OISF/suricata}\\
+pySigma: \url{pypi.org/project/pysigma/}; sigma-cli: \url{pypi.org/project/sigma-cli/}\\
+SigmaHQ rules: \url{github.com/SigmaHQ/sigma}\\
+Caldera: \url{github.com/apache/caldera}\\
+Atomic Red Team: \url{github.com/redcanaryco/atomic-red-team}\\
+Evidently: \url{pypi.org/project/evidently/}\\
+MLflow: \url{pypi.org/project/mlflow/}\\
+Shuffle: \url{github.com/Shuffle/Shuffle}\\[2pt]
+\textbf{Evaluation and risks}\\
+Pendlebury et al., TESSERACT, USENIX Security 2019; arXiv 2402.01359\\
+OWASP GenAI Security Project, Top 10 for Agentic Applications (9 Dec 2025)\\[2pt]
+\columnbreak
+\textbf{Tencent Zhuque Lab}\\
+A.I.G repository: \url{github.com/Tencent/AI-Infra-Guard} (README, releases, docs/architecture\_evolution.md)\\
+Agent Security Drill Skill (29 Jun 2026): \url{matrix.tencent.com/en/2026/06/29/agent-security-drill-skill}\\
+33 zero-day vulnerabilities (9 Apr 2026): \url{matrix.tencent.com/en/2026/04/09/discovering-33-zero-day-vulnerabilities-a-glimpse-into-the-second-half-of-security-attack-and-defense}\\
+DeepSeek Harness injection study (20 Aug 2026): \url{matrix.tencent.com/en/2026/08/20/deepseek-harness-agent-injection-risk}\\[2pt]
+\textbf{Speaker's own papers}\\
+\url{vinhqdang.github.io/publications}; DOIs: 10.1007/s42979-026-04923-8 (uncertainty); 10.1016/j.array.2026.100680 (FORTRESS-FL); 10.1007/978-981-92-8230-2\_34 (ICONIP); 10.47852/bonviewAIA620210609 (CAPS); 10.4108/airo.12969 (XHBot)
+\end{multicols}
+\end{frame}
+
+\begin{frame}{Sources (2/2): audit agents}
+\fontsize{6.3}{7.4}\selectfont\color{tdInk}
+\begin{multicols}{2}
+\textbf{Components (verified 1--2 Dec 2026)}\\
+Semgrep: \url{pypi.org/project/semgrep/}\\
+CodeQL: \url{github.com/github/codeql}; CLI: \url{github.com/github/codeql-cli-binaries/releases}\\
+OSS-Fuzz: \url{github.com/google/oss-fuzz}\\
+Buttercup: \url{github.com/trailofbits/buttercup}\\
+Trivy: \url{github.com/aquasecurity/trivy}\\
+Prowler: \url{pypi.org/project/prowler/}\\
+MCP Python SDK: \url{pypi.org/project/mcp/}; \url{modelcontextprotocol.io}\\[2pt]
+\textbf{Benchmarks and studies}\\
+Wang et al., CyberGym: arXiv 2506.02548 (ICLR 2026); \url{rdi.berkeley.edu/blog/cybergym/}\\
+ExploitGym and CyberGym-E2E, Berkeley RDI (2026)\\
+ARTEMIS: arXiv 2512.09882\\
+Tsegai et al.: arXiv 2610.10608\\
+\columnbreak
+NIST CAISI research blog (23 Mar 2026)\\
+Meta AI, Agents Rule of Two (31 Oct 2025)\\
+XBOW (Jun 2025); Microsoft Project Ire\\
+MCP security best practices: \url{modelcontextprotocol.io}\\[2pt]
+\textbf{Notes}\\
+Versions and dates are as of 1--2 December 2026. Vendor-reported figures are labelled as such on the slides. Components not verified against an official repository or registry were left out.
+\end{multicols}
+\end{frame}

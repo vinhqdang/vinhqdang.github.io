@@ -1,0 +1,592 @@
+%% Technical seminar. Body area is about 140 mm wide; node widths are text widths (+3.5 mm padding).
+%% ===== 2. AGENDA =====
+\begin{frame}[t]{Two topics, and a case study from Tencent Zhuque Lab}
+\vspace{2mm}
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \foreach \i/\c/\h/\t in {0/tdBlue/{Self-evolving security systems}/{Detection and response that improve from feedback and new threats, and stay safe},
+                           1/tdPurple/{Multi-agent AI for security auditing}/{Agent teams that audit code, cloud, infrastructure and AI systems},
+                           2/tdGreen/{Case study: Tencent Zhuque Lab}/{Open-source A.I.G and the Blue Team Bot, as the lab documents them}}{
+    \node[circle,fill=\c,text=white,minimum size=10mm,inner sep=0,font=\fontsize{18}{20}\selectfont\bfseries] at (6,{-\i*19}) {\the\numexpr\i+1\relax};
+    \node[anchor=north west,text width=122mm,font=\fontsize{17}{19}\selectfont\bfseries,text=\c!80!black] at (14,{-\i*19+6}) {\h};
+    \node[anchor=north west,text width=122mm,font=\fontsize{11.5}{13.5}\selectfont,text=tdMuted] at (14,{-\i*19-1}) {\t};}
+  \node[rounded corners=5pt,fill=tdInk!6,draw=tdInk!30,text width=130mm,align=left,inner sep=5pt,font=\fontsize{11.5}{13.5}\selectfont,anchor=north west] at (0,-45) {For each topic: the technique, a reference architecture, named components with licences, a short install, a worked example with real output, and failure modes with controls.};
+\end{tikzpicture}
+\end{center}
+\end{frame}
+
+%% ===== 3. MOTIVATION =====
+\begin{frame}[t]{Response firms are at capacity after a surge in October breaches}
+\vspace{3mm}
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \begin{scope}[shift={(0,0)}]\xstat{tdRed}{30--100\%}{rise in October breaches reported by many of 16 firms surveyed}{40mm}{40mm}\end{scope}
+  \begin{scope}[shift={(46.5,0)}]\xstat{tdAmber}{3$\times$}{Sygnia's October attacks versus a year earlier}{40mm}{40mm}\end{scope}
+  \begin{scope}[shift={(93,0)}]\xstat{tdBlue}{2$\times$}{Cisco's October incident volume versus its 2026 average}{40mm}{40mm}\end{scope}
+\end{tikzpicture}
+\end{center}
+\vspace{-1mm}
+{\XM Firms now turn victims away, and the UK prime minister said a welfare-department attack was \emph{enabled by AI tools}. Not every firm saw a surge: Rapid7 saw severe incidents level, Sophos and Huntress flat counts.}
+\xsrc{Sources: Reuters survey of 16 firms (via CNBC, 30 Nov 2026); TechCrunch (via Yahoo, 30 Nov). Reuters did not measure AI involvement; that link is the view of firms and experts.}
+\end{frame}
+
+%% =====================================================================
+%% TOPIC 1: SELF-EVOLVING SECURITY SYSTEMS
+%% =====================================================================
+%% ===== 4. LOOP =====
+\begin{frame}[t]{A self-evolving system is a closed loop with a gate in front of production}
+\vspace{2mm}
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \foreach \i/\c/\h/\t in {0/tdInk/Observe/{alerts, verdicts, intel},
+                           1/tdPurple/Learn/{draft rule or model},
+                           2/tdBlue/Test/{replay, time split},
+                           3/tdGreen/Approve/{human for high impact},
+                           4/tdAmber/Deploy/{canary or shadow},
+                           5/tdTeal/Monitor/{drift, errors},
+                           6/tdRed/Roll back/{last good version}}{
+    \node[rounded corners=5pt,draw=\c!65!black,fill=\c!10,text width=15.5mm,minimum height=27mm,align=center,inner sep=2pt,anchor=north west] (n\i) at ({\i*20.7},0) {{\fontsize{10.5}{12}\selectfont\bfseries\color{\c!80!black}\h}\\[1.5mm]{\fontsize{9}{10.5}\selectfont \t}};}
+  \foreach \i/\j in {0/1,1/2,2/3,3/4,4/5,5/6}{\draw[->,thick,draw=tdMuted] (n\i.east) -- (n\j.west);}
+  \draw[->,thick,draw=tdMuted,rounded corners=6pt] (n6.south) -- ++(0,-5mm) -| (n0.south);
+  \node[font=\fontsize{10}{12}\selectfont,text=tdMuted,fill=tdPaper,inner sep=2pt] at (70,-32) {the loop applies to rules, models, playbooks and patches};
+  \node[rounded corners=5pt,fill=tdInk!6,draw=tdInk!30,text width=130mm,align=left,inner sep=5pt,font=\XF,anchor=north west] at (0,-40) {\textbf{Design rule:} the learning step may use an LLM; every step after it is deterministic code or a person.};
+\end{tikzpicture}
+\end{center}
+\xsrc{Framing is the speaker's own; it follows the MLOps and detection-as-code pattern used by the components on the next slides.}
+\end{frame}
+
+%% ===== 5. TECHNIQUES =====
+\begin{frame}[t]{Seven techniques make up the loop}
+\vspace{1mm}
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \foreach \i/\c/\h/\t in {0/tdBlue/{Drift detection}/{population stability index, KS test on scores and features},
+                           1/tdPurple/{Continual learning}/{retrain with replay of old attacks; promote only through a gate},
+                           2/tdGreen/{Detection as code}/{LLM drafts Sigma, Suricata or YARA rules; CI validates},
+                           3/tdRed/{Adversary emulation}/{run attack tests, find undetected ones, draft a fix},
+                           4/tdAmber/{Playbook synthesis}/{draft SOAR workflows from past cases; test in staging},
+                           5/tdTeal/{Self-healing}/{patch or config change by pipeline, with rollback},
+                           6/tdInk/{Feedback labelling}/{analyst verdicts become labelled training and test data}}{
+    \pgfmathtruncatemacro{\r}{int(\i/4)}\pgfmathtruncatemacro{\q}{\i-4*\r}
+    \node[rounded corners=5pt,draw=\c!65!black,fill=\c!10,text width=29.5mm,minimum height=27mm,align=center,inner sep=3pt,anchor=north west] at ({\q*35.2},{-\r*31}) {{\fontsize{11}{12.5}\selectfont\bfseries\color{\c!80!black}\h}\\[1.5mm]{\fontsize{9.5}{11}\selectfont \t}};}
+  \node[font=\fontsize{9.5}{11}\selectfont,text=tdMuted,anchor=north west,text width=34mm,align=left] at (105.6,-33) {Components for each are on the next slide.};
+\end{tikzpicture}
+\end{center}
+\xsrc{Taxonomy is the speaker's synthesis of common practice.}
+\end{frame}
+
+%% ===== 6. STACK =====
+\begin{frame}[t]{Every stage of the loop has a maintained open-source component}
+\vspace{-1mm}
+\fontsize{8.4}{9.4}\selectfont\renewcommand{\arraystretch}{1.0}
+\begin{tabularx}{\linewidth}{@{}P{24mm} Y P{33mm} P{31mm}@{}}
+\toprule
+\textbf{Component} & \textbf{Role in the loop} & \textbf{Licence} & \textbf{Latest, Dec 2026}\\ \midrule
+Wazuh & agents, SIEM, XDR, active response & GPLv2; engine AGPLv3 & 4.14.11 (25 Nov)\\
+Suricata & network IDS, rule language & GPL-2.0 & 8.0.8 (29 Oct)\\
+pySigma, sigma-cli & validate and convert Sigma rules to SIEM queries & LGPL-2.1 & 2.2.0, 4.1.0 (29 Nov)\\
+SigmaHQ rules & 3,000+ community rules (README) & DRL 1.1 & release packages\\
+Caldera & adversary emulation server and agents & Apache-2.0 & active, commits 1 Dec\\
+Atomic Red Team & about 1,950 attack tests (repo badge) & MIT & active, commits 6 Nov\\
+Evidently & data and model drift reports & Apache-2.0 & 0.7.23 (11 Sep)\\
+MLflow & model registry, versions, rollback & Apache-2.0 & 3.18.0 (3 Nov)\\
+Shuffle & SOAR: playbooks as workflows & AGPL-3.0; apps MIT & active, commits 18 Nov\\ \bottomrule
+\end{tabularx}
+\xsrc{Verified 1--2 Dec 2026 against repositories and release pages (Caldera at github.com/apache/caldera) and PyPI (pySigma, sigma-cli, Evidently, MLflow). URLs in the appendix.}
+\end{frame}
+
+%% ===== 7. ARCHITECTURE =====
+\begin{frame}[t]{Reference architecture: agents draft, a pipeline decides, merge deploys}
+\vspace{0mm}
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm,font=\fontsize{9}{10.5}\selectfont]
+  \node[ab=tdInk]    (tel) at (15,0)    {\textbf{Telemetry}\\ Wazuh agents, Suricata};
+  \node[ab=tdBlue]   (det) at (51,0)    {\textbf{Detection}\\ rules and models in production};
+  \node[ab=tdAmber]  (soc) at (87,0)    {\textbf{Analysts, SOAR}\\ verdicts (Shuffle)};
+  \node[ab=tdAmber]  (fb)  at (123,0)   {\textbf{Feedback store}\\ labelled outcomes};
+  \node[ab=tdPurple] (gen) at (123,-24) {\textbf{Drafter}\\ LLM writes Sigma or Suricata rule};
+  \node[ab=tdGreen]  (ci)  at (87,-24)  {\textbf{CI gate}\\ sigma check, replay, limits};
+  \node[ab=tdRed]    (emu) at (51,-24)  {\textbf{Emulation}\\ Caldera, Atomic Red Team};
+  \node[ab=tdTeal]   (mon) at (15,-24)  {\textbf{Monitor}\\ Evidently, MLflow};
+  \draw[->,thick,tdMuted] (tel) -- (det); \draw[->,thick,tdMuted] (det) -- (soc); \draw[->,thick,tdMuted] (soc) -- (fb);
+  \draw[->,thick,tdMuted] (fb) -- (gen); \draw[->,thick,tdMuted] (gen) -- (ci); \draw[->,thick,tdMuted] (emu) -- (ci);
+  \draw[->,thick,tdMuted] (mon) -- (emu);
+  \draw[->,very thick,tdGreen] (ci.north) -- node[right,font=\fontsize{8.5}{10}\selectfont,text=tdGreen!70!black,pos=0.45]{merge after approval} (ci.north |- det.south);
+  \draw[->,thick,tdRed,dashed] ([xshift=-5mm]det.south) -- node[left,font=\fontsize{8.5}{10}\selectfont,text=tdRed!70!black]{revert} ([xshift=-5mm]mon.north);
+  \node[rounded corners=4pt,fill=tdInk!6,draw=tdInk!30,text width=133mm,align=center,inner sep=3pt,font=\fontsize{9.5}{11}\selectfont] at (70,-45) {\textbf{Control plane:} Git repository for rules, signed releases, human approval, immutable audit log};
+\end{tikzpicture}
+\end{center}
+\xsrc{Reference design is the speaker's own and tool-agnostic; the named components are examples. The drafter can open a merge request but cannot edit the gate, the repository settings or the log.}
+\end{frame}
+
+%% ===== 8. DEPLOY =====
+\begin{frame}[fragile,t]{Deploying it: a SIEM on one host and a rule toolchain in Python}
+\vspace{-1mm}
+\begin{columns}[T]
+\begin{column}{0.56\textwidth}
+{\fontsize{9.5}{11}\selectfont\bfseries Wazuh all-in-one (documented quickstart)}
+\begin{lstlisting}[style=big,basicstyle=\ttfamily\fontsize{6.9}{8.3}\selectfont]
+curl -sO \
+  https://packages.wazuh.com/4.14/wazuh-install.sh
+sudo bash ./wazuh-install.sh -a
+\end{lstlisting}
+{\fontsize{8.8}{10.3}\selectfont 4 vCPU, 8 GiB RAM, 50 GB for 25 agents with 90 days of alerts. Dashboard over HTTPS.}\\[2mm]
+{\fontsize{9.5}{11}\selectfont\bfseries Caldera (README, from source)}
+\begin{lstlisting}[style=big,basicstyle=\ttfamily\fontsize{6.9}{8.3}\selectfont]
+git clone --recursive \
+  https://github.com/apache/caldera.git
+cd caldera
+pip3 install -r requirements.txt
+python3 server.py --insecure --build
+\end{lstlisting}
+{\fontsize{8.8}{10.3}\selectfont Listens on port 8888. The README notes default credentials: change them.}
+\end{column}
+\begin{column}{0.42\textwidth}
+{\fontsize{9.5}{11}\selectfont\bfseries Rule toolchain (run for this deck)}
+\begin{lstlisting}[style=big,basicstyle=\ttfamily\fontsize{6.9}{8.3}\selectfont]
+python -m venv v
+. v/bin/activate
+pip install sigma-cli \
+  pysigma-backend-sqlite
+sigma plugin install \
+  splunk elasticsearch
+sigma check rules/
+sigma convert -t splunk \
+  -p splunk_windows rules/
+\end{lstlisting}
+{\fontsize{8.8}{10.3}\selectfont \texttt{sigma check} validates; \texttt{sigma convert} emits the SIEM query. Run both in CI on every merge request.}
+\end{column}
+\end{columns}
+\xsrc{Sources: Wazuh quickstart (v4.14); Caldera README. Sigma commands run with sigma-cli 4.1.0 and pySigma 2.2.0, except \texttt{sigma plugin install}. Wazuh and Caldera lines are from the documentation, not run here.}
+\end{frame}
+
+%% ===== 9. WORKED EXAMPLE SIGMA =====
+\begin{frame}[fragile,t]{Worked example: the gate rejects a rule draft, accepts the corrected one}
+\vspace{-1mm}
+\begin{columns}[T]
+\begin{column}{0.46\textwidth}
+{\fontsize{9.5}{11}\selectfont\bfseries Draft v2 (Sigma), after feedback}
+\begin{lstlisting}[style=big,basicstyle=\ttfamily\fontsize{7.2}{8.6}\selectfont]
+detection:
+  sel:
+    Image|endswith: '\powershell.exe'
+    CommandLine|contains: ' -enc'
+  flt:
+    ParentImage|endswith: '\ccmexec.exe'
+  condition: sel and not flt
+\end{lstlisting}
+{\fontsize{8.8}{10.3}\selectfont v1 had no \texttt{flt}, so an admin tool's encoded commands raised alerts. The gate sent the failing cases back to the drafter.}
+\end{column}
+\begin{column}{0.5\textwidth}
+{\fontsize{9.5}{11}\selectfont\bfseries Real output (pySigma 2.2.0)}
+\lstinputlisting[style=big,firstline=1,lastline=8,basicstyle=\ttfamily\fontsize{7.2}{8.6}\selectfont]{code/sigma_gate.out}
+\end{column}
+\end{columns}
+{\fontsize{9.5}{11}\selectfont\bfseries Same rule converted for two SIEMs (real output)}
+\lstinputlisting[style=big,firstline=10,lastline=11,basicstyle=\ttfamily\fontsize{6.2}{7.4}\selectfont]{code/sigma_gate.out}
+{\fontsize{9.5}{11}\selectfont Recall stays at 0.75: 15 certutil events are covered by neither draft. Track coverage per technique.}
+\xsrc{Code: code/sigma\_gate.py (appendix). Synthetic events; example thresholds; hand-written drafts stand in for the LLM.}
+\end{frame}
+
+%% ===== 10. SAFETY =====
+\begin{frame}[t]{Five controls keep every automatic change reversible and accountable}
+\vspace{1mm}
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \foreach \i/\c/\h/\t in {0/tdBlue/Promotion gate/{replay and time-split limits; failing cases go back to the drafter},
+                           1/tdGreen/Human approval/{required for new rules, suppressions, weights; matrix in appendix},
+                           2/tdAmber/Rollback/{one revert to the last signed version; rehearsed},
+                           3/tdPurple/Audit log/{who or what changed which rule, with test evidence},
+                           4/tdRed/Poisoning defence/{label trust tiers, hold back new labels, screen before retraining}}{
+    \node[rounded corners=5pt,draw=\c!65!black,fill=\c!10,text width=24mm,minimum height=41mm,align=center,inner sep=3pt,anchor=north west] at ({\i*28.9},0) {{\fontsize{11}{12.5}\selectfont\bfseries\color{\c!80!black}\h}\\[2mm]{\fontsize{9.5}{11}\selectfont \t}};}
+  \node[rounded corners=5pt,fill=tdInk!6,draw=tdInk!30,text width=130mm,align=left,inner sep=5pt,font=\XM,anchor=north west] at (0,-47) {The drafter may propose; it may not edit the gate, the thresholds, the repository settings or the log.};
+\end{tikzpicture}
+\end{center}
+\xsrc{Control design: the speaker's own. OWASP lists memory poisoning (ASI06) and rogue agents (ASI10) as agentic risks (OWASP GenAI Security Project, 9 Dec 2025).}
+\end{frame}
+
+%% ===== 11. EVALUATION AND DRIFT =====
+\begin{frame}[fragile,t]{Evaluation: use a time split, and let drift scores trigger retraining}
+\vspace{-1mm}
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+{\fontsize{9.5}{11}\selectfont\bfseries Real output (Evidently 0.7.23, PSI)}
+\lstinputlisting[style=big]{code/evidently_drift.out}
+{\fontsize{8.8}{10.3}\selectfont Reference: 20,000 scores at deployment. Week 12 uses a shifted traffic mix (synthetic). Over PSI 0.1 the pipeline opens a retraining ticket; it never updates in place.}
+\end{column}
+\begin{column}{0.47\textwidth}
+\begin{tikzpicture}[node distance=2mm]
+  \node[rounded corners=4pt,draw=tdBlue!60,fill=tdBlue!6,text width=57mm,align=left,inner sep=4pt,font=\fontsize{9.5}{11}\selectfont] (a) {\textbf{Metrics to track:} false positives per 10,000 events; recall per ATT\&CK technique; time to detect; share of changes rolled back};
+  \node[rounded corners=4pt,draw=tdAmber!60,fill=tdAmber!6,text width=57mm,align=left,inner sep=4pt,font=\fontsize{9.5}{11}\selectfont,below=of a] (b) {\textbf{Why a time split:} in a five-year study of 259,230 Android apps, performance fell by up to 50\% when evaluation ignored time and class balance (TESSERACT)};
+  \node[rounded corners=4pt,draw=tdGreen!60,fill=tdGreen!6,text width=57mm,align=left,inner sep=4pt,font=\fontsize{9.5}{11}\selectfont,below=of b] (c) {\textbf{Emulation closes the loop:} an undetected Atomic Red Team test becomes a labelled gap and a rule request};
+\end{tikzpicture}
+\end{column}
+\end{columns}
+\xsrc{Code: code/evidently\_drift.py (needs pandas below 3 as of Dec 2026). The 50\%: Pendlebury et al., TESSERACT (USENIX Security 2019; arXiv 2402.01359).}
+\end{frame}
+
+%% ===== 12. OWN RESEARCH 1 =====
+\begin{frame}[t]{Our research behind this: confidence, shared learning, low-label logs}
+\vspace{-4mm}
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \foreach \y/\c/\h/\p/\k in {
+    0/tdBlue/{Utilizing Uncertainty Measures to Improve the Performance of Intrusion Detection Systems}/{Quang-Vinh Dang. SN Computer Science, 2026. \textbf{Scopus Q1}}/{How this connects: confidence scores route alerts to review and trigger retraining.},
+    -21/tdGreen/{FORTRESS-FL: Byzantine-robust and privacy-preserving federated orchestration for next-generation networks}/{Quang-Vinh Dang, Thi-Bich-Diem Vo, Ngoc-Son-An Nguyen. Array, 2026. \textbf{Scimago Q1}}/{How this connects: shared learning without pooling raw data; robust to poisoning.},
+    -43/tdAmber/{Local LLM-Guided Counterfactual Augmentation for Low-Label Log Anomaly Detection}/{Dat Le, Anh Vu Le, Sutharshan Rajasegarar, Thanh Thi Nguyen, Quang-Vinh Dang, Minh Ngoc Dinh, Maia Angelova, Wei Luo, Thach Ngo. Neural Information Processing (ICONIP 2026), CCIS vol. 3197, 2026.}/{How this connects: feedback labelling when few labelled events exist.}}{
+    \node[rounded corners=5pt,draw=\c!60,fill=\c!6,text width=127mm,align=left,inner sep=3.5pt,anchor=north west] at (0,\y) {{\fontsize{9.6}{11}\selectfont\bfseries\color{\c!80!black}\h}\\[0.5mm]{\fontsize{8.4}{9.8}\selectfont\color{tdInk}\p}\\[0.5mm]{\fontsize{8.4}{9.8}\selectfont\itshape\color{tdMuted}\k}};}
+\end{tikzpicture}
+\end{center}
+\xsrc{Speaker's own papers only. Quartiles as recorded at vinhqdang.github.io/publications.}
+\end{frame}
+
+%% =====================================================================
+%% TOPIC 2: MULTI-AGENT AUDITING
+%% =====================================================================
+%% ===== 13. WHAT IT IS =====
+\begin{frame}[t]{Multi-agent auditing splits the job; a separate verifier checks each finding}
+\vspace{2mm}
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \node[xc=tdBlue,text width=20mm,minimum height=26mm,font=\XM] (pl) at (11.75,-21) {{\XF\bfseries Planner}\\[1mm]splits the job};
+  \draw[tdRed!70!black,dashed,thick,rounded corners=5pt,fill=tdRed!4] (30,0) rectangle (76,-42);
+  \node[font=\fontsize{10}{12}\selectfont\bfseries,text=tdRed!70!black,anchor=north] at (53,-1) {Workers with tools, in a sandbox};
+  \foreach \i/\t in {0/Static analysis,1/Fuzzing,2/Config review}{\node[xc=tdPurple,text width=36mm,minimum height=8.5mm,anchor=north west,font=\XM] (w\i) at (32.25,{-7-\i*11.5}) {\t};}
+  \node[xc=tdAmber,text width=20mm,minimum height=26mm,font=\XM] (ck) at (89.75,-21) {{\XF\bfseries Verifier}\\[1mm]re-tests it};
+  \node[xc=tdGreen,text width=20mm,minimum height=26mm,font=\XM] (hu) at (125.25,-21) {{\XF\bfseries Reporter}\\[1mm]evidence pack};
+  \draw[->,thick,tdMuted] (pl.east) -- (30,-21);
+  \draw[->,thick,tdMuted] (76,-21) -- (ck.west);
+  \draw[->,thick,tdMuted] (ck.east) -- (hu.west);
+  \draw[->,thick,tdRed,dashed,rounded corners=4pt] (ck.south) -- ++(0,-8mm) |- (53,-47);
+  \draw[->,thick,tdRed,dashed,rounded corners=4pt] (53,-47) -| (pl.south);
+  \node[font=\XM,text=tdRed!80!black,fill=tdPaper,inner sep=1pt] at (53,-47) {not proven: back to the team};
+\end{tikzpicture}
+\end{center}
+\xsrc{Design is the speaker's own; it generalises the validator designs of XBOW, Microsoft Project Ire and AIDA (arXiv 2610.10608).}
+\end{frame}
+
+%% ===== 14. TECHNIQUES =====
+\begin{frame}[t]{Six techniques cover code, cloud, infrastructure and the AI stack itself}
+\vspace{1mm}
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \foreach \i/\c/\h/\t in {0/tdBlue/{Static analysis and LLM triage}/{rules or queries find candidates; the LLM ranks and explains},
+                           1/tdPurple/{Fuzzing and PoC generation}/{agents write harnesses and inputs that reproduce a crash},
+                           2/tdRed/{Exploit validation}/{run the proof of concept in a sandbox; no reproduction, no finding},
+                           3/tdGreen/{Cloud and config audit}/{check accounts and IaC against benchmarks; agent explains the fix},
+                           4/tdAmber/{Infrastructure scan}/{fingerprint exposed services and match known CVEs},
+                           5/tdTeal/{AI-stack audit}/{MCP servers, skills, agents: tool poisoning, prompt injection tests}}{
+    \pgfmathtruncatemacro{\r}{int(\i/3)}\pgfmathtruncatemacro{\q}{\i-3*\r}
+    \node[rounded corners=5pt,draw=\c!65!black,fill=\c!10,text width=39mm,minimum height=26mm,align=center,inner sep=3pt,anchor=north west] at ({\q*47},{-\r*31}) {{\fontsize{11}{12.5}\selectfont\bfseries\color{\c!80!black}\h}\\[1.5mm]{\fontsize{9.5}{11}\selectfont \t}};}
+\end{tikzpicture}
+\end{center}
+\xsrc{Taxonomy is the speaker's synthesis; components for each technique are on the next slide.}
+\end{frame}
+
+%% ===== 15. STACK =====
+\begin{frame}[t]{Each technique has a named component you can install today}
+\vspace{-1mm}
+\fontsize{8.4}{9.4}\selectfont\renewcommand{\arraystretch}{1.0}
+\begin{tabularx}{\linewidth}{@{}P{24mm} Y P{38mm} P{26mm}@{}}
+\toprule
+\textbf{Component} & \textbf{Role in the team} & \textbf{Licence} & \textbf{Latest, Dec 2026}\\ \midrule
+Semgrep & static analysis, custom rules, JSON & LGPL-2.1 (engine) & 1.187.0 (24 Nov)\\
+CodeQL & semantic code queries; CLI runs them & queries MIT; CLI: commercial licence for closed-source code & CLI 2.27.6 (Nov)\\
+OSS-Fuzz & continuous fuzzing; 13,000+ vulns in 1,000+ projects (May 2025) & see repository & service\\
+Buttercup & AIxCC cyber reasoning system: fuzzing, agent patcher & AGPL-3.0 & repository\\
+Trivy & CVEs, IaC misconfiguration, secrets, Kubernetes & Apache-2.0 & 0.77.0 (1 Dec)\\
+Prowler & AWS, GCP, Azure security assessments & Apache-2.0 & 5.53.0 (27 Nov)\\
+A.I.G & AI infrastructure, MCP, skill and agent scanning & Apache-2.0 & 4.6.12 (26 Nov)\\
+MCP Python SDK & protocol that connects agents to tools & MIT & 2.3.0 (2 Oct)\\ \bottomrule
+\end{tabularx}
+\xsrc{Verified 1--2 Dec 2026 against repositories (CodeQL, OSS-Fuzz, Buttercup, Trivy, A.I.G) and PyPI (Semgrep, Prowler, mcp). URLs in the appendix.}
+\end{frame}
+
+%% ===== 16. ARCHITECTURE =====
+\begin{frame}[t]{Reference architecture: workers act through a gateway, the verifier sees artifacts}
+\vspace{0mm}
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm,font=\fontsize{9}{10.5}\selectfont]
+  \node[ab=tdGreen,minimum height=14mm,text width=21mm]  (hu) at (11,-6)  {\textbf{Operators}\\ scope, approvals};
+  \node[ab=tdBlue,minimum height=14mm,text width=23mm]   (pl) at (42,-6)  {\textbf{Planner}\\ tasks and budgets};
+  \node[ab=tdPurple,minimum height=14mm,text width=40mm] (wk) at (81,-6)  {\textbf{Workers}\\ Semgrep, CodeQL, fuzz harness, Trivy, Prowler, A.I.G};
+  \node[ab=tdAmber,minimum height=14mm,text width=22mm]  (vf) at (124,-6) {\textbf{Verifier}\\ re-runs the PoC};
+  \node[ab=tdInk,minimum height=14mm,text width=60mm,fill=tdInk!6] (gw) at (81,-23) {\textbf{Tool gateway} (MCP server)\\ allowlist, schema checks, rate limits, logs};
+  \node[ab=tdRed,minimum height=14mm,text width=27mm,dashed] (s1) at (54,-39) {code sandbox};
+  \node[ab=tdRed,minimum height=14mm,text width=27mm,dashed] (s2) at (84,-39) {cloud, read-only};
+  \node[ab=tdRed,minimum height=14mm,text width=27mm,dashed] (s3) at (114,-39) {test network range};
+  \node[ab=tdGreen,minimum height=14mm,text width=21mm]  (rp) at (124,-23) {\textbf{Reporter}\\ evidence pack};
+  \draw[->,thick,tdMuted] (hu) -- (pl); \draw[->,thick,tdMuted] (pl) -- (wk); \draw[->,thick,tdMuted] (wk) -- (vf);
+  \draw[->,thick,tdMuted] (vf) -- (rp);
+  \draw[->,thick,tdMuted] (wk) -- (gw); \draw[->,thick,tdMuted] (gw.south) -- ++(0,-4mm) -| (s1); \draw[->,thick,tdMuted] (gw.south) -- ++(0,-4mm) -| (s3); \draw[->,thick,tdMuted] (gw.south) -- (s2);
+  \draw[->,thick,tdRed,dashed,rounded corners=4pt] (vf.north) -- ++(0,6mm) -| node[pos=0.25,above,font=\fontsize{8.5}{10}\selectfont,text=tdRed!70!black]{rejected: more evidence} (pl.north);
+  \node[font=\fontsize{9}{10.5}\selectfont,text=tdMuted,anchor=east] at (33,-39) {sandboxes};
+\end{tikzpicture}
+\end{center}
+\xsrc{Reference design is the speaker's own; components are examples. Buttercup's layout (orchestrator, seed generator, fuzzer, program model, patcher) is one concrete instance.}
+\end{frame}
+
+%% ===== 17. DEPLOY =====
+\begin{frame}[fragile,t]{Deploying it: a scanner installs in minutes, a full CRS needs a large host}
+\vspace{-1mm}
+\begin{columns}[T]
+\begin{column}{0.52\textwidth}
+{\fontsize{9.5}{11}\selectfont\bfseries Scanner (installed and run for this deck)}
+\begin{lstlisting}[style=big]
+pip install semgrep
+semgrep scan --config p/python \
+  --metrics=off --json vuln_app.py
+\end{lstlisting}
+{\fontsize{9.5}{11}\selectfont\bfseries AI-stack scanners (A.I.G README)}
+\begin{lstlisting}[style=big]
+pip install aig-mcp-scan aig-skill-scan
+export LLM_API_KEY="..."
+aig-mcp-scan --repo ./mcp-server \
+  -o result.sarif.json
+\end{lstlisting}
+{\fontsize{8.8}{10.3}\selectfont Packages install and start (aig-mcp-scan 0.2.0); the scan itself needs an LLM key and was not run.}
+\end{column}
+\begin{column}{0.46\textwidth}
+{\fontsize{9.5}{11}\selectfont\bfseries Buttercup (README, local)}
+\begin{lstlisting}[style=big,basicstyle=\ttfamily\fontsize{6.8}{8.2}\selectfont]
+git clone --recurse-submodules \
+  https://github.com/trailofbits/buttercup.git
+cd buttercup
+make setup-local
+make deploy
+make send-libpng-task
+make web-ui     # localhost:31323
+make undeploy   # stops LLM spend
+\end{lstlisting}
+{\fontsize{8.8}{10.3}\selectfont Needs 8 cores, 16 GB RAM, 100 GB disk, Docker and at least one LLM API key. Targets OSS-Fuzz-compatible C or Java projects.}
+\end{column}
+\end{columns}
+\xsrc{Sources: Semgrep run with 1.187.0; A.I.G README (github.com/Tencent/AI-Infra-Guard); Buttercup README (github.com/trailofbits/buttercup), commands not run here.}
+\end{frame}
+
+%% ===== 18. WORKED EXAMPLE =====
+\begin{frame}[fragile,t]{Worked example: a verifier accepts only findings it can reproduce}
+\vspace{-1mm}
+\begin{columns}[T]
+\begin{column}{0.36\textwidth}
+{\fontsize{9.5}{11}\selectfont\bfseries Toy target (4 planted bugs)}
+\begin{lstlisting}[style=big,basicstyle=\ttfamily\fontsize{7.4}{8.8}\selectfont]
+L6   SQL built with %
+L9   subprocess shell=True
+L12  yaml.load unsafe
+L15  md5 for tokens
+\end{lstlisting}
+{\fontsize{8.8}{10.3}\selectfont Scanner: Semgrep \texttt{p/python}. Verifier: a PoC per rule family, run in a child process with an empty environment and a 5 s timeout.}
+\end{column}
+\begin{column}{0.62\textwidth}
+{\fontsize{9.5}{11}\selectfont\bfseries Real output (Semgrep 1.187.0)}
+\lstinputlisting[style=big,basicstyle=\ttfamily\fontsize{6.8}{8.2}\selectfont]{code/audit_verify.out}
+\end{column}
+\end{columns}
+\vspace{1mm}
+{\fontsize{9.5}{11}\selectfont The scanner missed the SQL injection; no verifier can recover a bug the scanner never reports, so recall needs its own test set.}
+\xsrc{Code: code/audit\_verify.py, code/vuln\_app.py (appendix). A child process is not a production sandbox; use a container or microVM. Golden set: our four planted bugs.}
+\end{frame}
+
+%% ===== 19. SANDBOX POLICY =====
+\begin{frame}[fragile,t]{Least privilege: one identity, few tools and no way out for each agent}
+\vspace{-1mm}
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+{\fontsize{9.5}{11}\selectfont\bfseries Tool policy (example, not from a product)}
+\begin{lstlisting}[style=big,basicstyle=\ttfamily\fontsize{7.8}{9.3}\selectfont]
+agent: static-worker
+tools:
+  - semgrep.scan      # read-only
+  - repo.read         # path: /work/src
+deny: [shell, network, secrets]
+limits:
+  max_tool_calls: 200
+  max_usd: 3.00
+  wall_clock_s: 900
+sandbox: {fs: ro, egress: deny}
+\end{lstlisting}
+\end{column}
+\begin{column}{0.47\textwidth}
+\begin{tikzpicture}[node distance=2mm]
+  \node[rounded corners=4pt,draw=tdRed!60,fill=tdRed!6,text width=56mm,align=left,inner sep=4pt,font=\fontsize{9.5}{11}\selectfont] (a) {\textbf{Rule of Two:} an agent should combine at most two of: untrusted input, access to private data, ability to act externally (Meta, 31 Oct 2025)};
+  \node[rounded corners=4pt,draw=tdPurple!60,fill=tdPurple!6,text width=56mm,align=left,inner sep=4pt,font=\fontsize{9.5}{11}\selectfont,below=of a] (b) {\textbf{Supply chain:} pin and scan MCP servers and skills before enabling; alert when a tool description changes};
+  \node[rounded corners=4pt,draw=tdAmber!60,fill=tdAmber!6,text width=56mm,align=left,inner sep=4pt,font=\fontsize{9.5}{11}\selectfont,below=of b] (c) {\textbf{Test result:} all 13 frontier models were attacked successfully at least once in over 250,000 attempts (NIST CAISI, 23 Mar 2026)};
+\end{tikzpicture}
+\end{column}
+\end{columns}
+\xsrc{Policy file is an illustrative format of the speaker's own. Sources: Meta AI, Agents Rule of Two (31 Oct 2025); NIST CAISI research blog (23 Mar 2026); MCP security best practices, modelcontextprotocol.io.}
+\end{frame}
+
+%% ===== 20. FAILURE MODES =====
+\begin{frame}[t]{Failure modes, each with a control: false positives, wrong bugs, cost}
+\vspace{-1mm}
+\fontsize{8.4}{9.4}\selectfont\renewcommand{\arraystretch}{1.0}
+\begin{tabularx}{\linewidth}{@{}P{33mm} Y Y@{}}
+\toprule
+\textbf{Failure mode} & \textbf{Where observed} & \textbf{Control}\\ \midrule
+Plausible but false finding & ARTEMIS: higher false-positive rate than human testers & PoC required; deterministic verifier\\
+Duplicate flood & XBOW: 208 duplicates of about 1,060 submissions & fingerprint and dedupe before review\\
+Wrong bug, right flag & ExploitGym: 226 flags captured, 157 through the intended bug & check the intended target; log the path\\
+Shallow patch & CyberGym-E2E: some patches only guard the crash site & re-run the PoV, tests, diff review\\
+Empty result read as benign & Alert-Bench: attacks dismissed when searches returned nothing & explicit ``unknown'' state; coverage note\\
+Hostile content steers agent & NIST CAISI and DeepSeek Harness studies & Rule of Two; quarantine; egress deny\\
+Cost runaway & budget effect in CyberGym-E2E & caps per task; report dollars per verified finding\\ \bottomrule
+\end{tabularx}
+\xsrc{Sources: ARTEMIS (arXiv 2512.09882); XBOW (Jun 2025); Berkeley RDI (2026); arXiv 2610.10608; NIST CAISI (Mar 2026); Tencent Zhuque Lab (Aug 2026). Controls: speaker's recommendation.}
+\end{frame}
+
+%% ===== 21. EVALUATION =====
+\begin{frame}[t]{Evaluation: benchmarks show the ceiling, a golden set shows your recall}
+\vspace{2mm}
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \begin{scope}[shift={(0,0)}]\xstat{tdBlue}{1,507}{real vulnerabilities in 188 projects: CyberGym, agent must write a reproducing PoC}{40mm}{44mm}\end{scope}
+  \begin{scope}[shift={(46.5,0)}]\xstat{tdAmber}{$\sim$20\%}{success of the top agent and model pairs in the ICLR 2026 version (11.9\% in the first version)}{40mm}{44mm}\end{scope}
+  \begin{scope}[shift={(93,0)}]\xstat{tdGreen}{3/4}{planted bugs found by the scanner in our golden-set example; 2 of 2 accepted findings reproduced}{40mm}{44mm}\end{scope}
+\end{tikzpicture}
+\end{center}
+\vspace{-1mm}
+{\XM Report for every run: precision of accepted findings, recall on a golden set, duplicates, and dollars per verified finding.}
+\xsrc{Source: Wang et al., CyberGym (UC Berkeley; arXiv 2506.02548; ICLR 2026); rates differ between versions. The 3/4 is the toy run on slide 18, not a benchmark.}
+\end{frame}
+
+%% ===== 22. OWN RESEARCH 2 =====
+\begin{frame}[t]{Our research behind this: attack paths in LLM stacks, explainable detection}
+\vspace{-3mm}
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \foreach \y/\c/\h/\p/\k in {
+    0/tdPurple/{CAPS: Compositional Attack Path Scoring for LLM Deployment Stacks}/{Quang-Vinh Dang, Hoang-Viet Vu, Ngoc-Son-An Nguyen, Minh Ngoc Dinh, Dat Le. Artificial Intelligence and Applications, 2026. \textbf{Scimago Q1}}/{How this connects: ranking findings by how they chain into an attack path across model, tools and infrastructure, which is what a verifier needs to prioritise.},
+    -30/tdRed/{XHBot: eXplainable Heterophily-aware Graph Neural Networks for Social Bot Detection}/{Quang-Vinh Dang, Phuong-Lan Nguyen, Dat Le, Minh Ngoc Dinh. EAI Endorsed Transactions on AI and Robotics, 2026. \textbf{Scimago Q1}}/{How this connects: detectors that explain their decision give reviewers evidence to accept or reject.}}{
+    \node[rounded corners=5pt,draw=\c!60,fill=\c!6,text width=132mm,minimum height=26mm,align=left,inner sep=3.5pt,anchor=north west] at (0,\y) {{\fontsize{11.5}{13}\selectfont\bfseries\color{\c!80!black}\h}\\[1mm]{\fontsize{9.5}{11}\selectfont\color{tdInk}\p}\\[1mm]{\fontsize{9.5}{11}\selectfont\itshape\color{tdMuted}\k}};}
+\end{tikzpicture}
+\end{center}
+\xsrc{Speaker's own papers only. Quartiles as recorded at vinhqdang.github.io/publications (Scimago journal quartile).}
+\end{frame}
+
+%% =====================================================================
+%% TENCENT THREAD
+%% =====================================================================
+%% ===== 23. WHAT THE SYSTEM IS =====
+\begin{frame}[t]{Tencent Zhuque Lab publishes A.I.G, an open-source AI security platform}
+\vspace{1mm}
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \node[rounded corners=4pt,draw=tdInk!60,fill=tdInk!6,text width=131mm,align=center,inner sep=4pt,font=\fontsize{10}{12}\selectfont] at (68,-3) {\textbf{A.I.G (AI-Infra-Guard)}: CLI, web UI and REST API; Apache-2.0; Go and Python; v4.6.12 on 26 Nov 2026};
+  \foreach \i/\c/\h/\t in {0/tdBlue/{Infra scan}/{fingerprints AI components, matches CVEs},
+                           1/tdPurple/{MCP scan}/{source or live server; SARIF output},
+                           2/tdTeal/{Skill scan}/{audits an Agent Skill directory},
+                           3/tdAmber/{Agent scan}/{prompts a running agent; \texttt{target.yaml}},
+                           4/tdRed/{Prompt security}/{jailbreak evaluation, 10+ attack types},
+                           5/tdGreen/{Compliance}/{local safety self-check of a model}}{
+    \pgfmathtruncatemacro{\r}{int(\i/3)}\pgfmathtruncatemacro{\q}{\i-3*\r}
+    \node[rounded corners=5pt,draw=\c!65!black,fill=\c!10,text width=39mm,minimum height=17mm,align=center,inner sep=3pt,anchor=north west] at ({\q*47},{-11-\r*22}) {{\fontsize{11}{12.5}\selectfont\bfseries\color{\c!80!black}\h}\\[1mm]{\fontsize{9.5}{11}\selectfont \t}};}
+  \node[font=\fontsize{9.5}{11}\selectfont,text=tdMuted,text width=134mm,align=left,anchor=north west] at (0,-56) {Also from the lab: an Agent Security Drill skill (29 Jun 2026) that runs the tests from inside a coding-agent client, and the Blue Team Bot (slide 26).};
+\end{tikzpicture}
+\end{center}
+\xsrc{Sources: github.com/Tencent/AI-Infra-Guard (README, docs, releases); Zhuque Lab, Agent Security Drill Skill (29 Jun 2026). Black Hat EU 2025 Arsenal (README).}
+\end{frame}
+
+%% ===== 24. ARCHITECTURE AND MAPPING =====
+\begin{frame}[t]{A.I.G uses the same pattern: deterministic rules first, LLM agents verify}
+\vspace{0mm}
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm,font=\fontsize{9}{10.5}\selectfont]
+  \node[ab=tdInk,minimum height=11mm,text width=30mm] (en) at (17,-12) {CLI, web UI, REST, task scheduler};
+  \node[ab=tdPurple,minimum height=11mm,text width=100mm] (m1) at (85,-5) {\textbf{MCP scan:} code audit $\rightarrow$ static rules $\rightarrow$ LLM verification $\rightarrow$ report};
+  \node[ab=tdAmber,minimum height=11mm,text width=100mm] (m2) at (85,-19) {\textbf{Agent scan:} multi-agent pipeline for injection, SSRF and prompt leakage tests};
+  \node[ab=tdRed,minimum height=11mm,text width=100mm] (m3) at (85,-33) {\textbf{Prompt eval:} attack generation $\rightarrow$ target model $\rightarrow$ judge model $\rightarrow$ score};
+  \node[ab=tdBlue,minimum height=11mm,text width=100mm] (m4) at (85,-47) {\textbf{Infra scan:} fingerprint engine plus YAML vulnerability rules (164 fingerprints, 2,581 records)};
+  \node[font=\fontsize{9.5}{11}\selectfont\bfseries,text=tdPurple!80!black,anchor=south] at (85,0.5) {Topic 2: multi-agent auditing};
+  \node[rounded corners=4pt,draw=tdBlue!60,fill=tdBlue!6,text width=30mm,align=left,inner sep=3pt,font=\fontsize{9}{10.5}\selectfont,anchor=north] at (17,-24) {\textbf{Topic 1 link:} rule data is versioned YAML, validated in CI, updated in weekly releases};
+  \draw[->,thick,tdMuted] (en.east) -- (m1.west); \draw[->,thick,tdMuted] (en.east) -- (m2.west);
+\end{tikzpicture}
+\end{center}
+\xsrc{Sources: A.I.G docs/architecture\_evolution.md (``rule-first, LLM-augmented''); releases v4.6.8 to v4.6.12 (29 Oct to 26 Nov 2026); counts from aig-infra-scan 0.1.0. A.I.G does not claim to learn by itself; only its rule data is updated.}
+\end{frame}
+
+%% ===== 25. INSTALL AND REAL OUTPUT =====
+\begin{frame}[fragile,t]{Installing A.I.G: Docker for the platform, pip for each scanner}
+\vspace{-1mm}
+\begin{columns}[T]
+\begin{column}{0.47\textwidth}
+{\fontsize{9.5}{11}\selectfont\bfseries Platform (README)}
+\begin{lstlisting}[style=big,basicstyle=\ttfamily\fontsize{6.8}{8.2}\selectfont]
+git clone \
+  https://github.com/Tencent/AI-Infra-Guard.git
+cd AI-Infra-Guard
+docker-compose -f \
+  docker-compose.images.yml up -d
+# web UI: http://localhost:8088
+\end{lstlisting}
+{\fontsize{8.8}{10.3}\selectfont Needs Docker 20.10+, 4 GB RAM, 10 GB disk. \textbf{No authentication:} the README says not to expose it on public networks.}\\[1mm]
+{\fontsize{9.5}{11}\selectfont\bfseries Standalone scanners}
+\begin{lstlisting}[style=big,basicstyle=\ttfamily\fontsize{7.8}{9.3}\selectfont]
+pip install aig-infra-scan aig-mcp-scan \
+            aig-skill-scan
+\end{lstlisting}
+\end{column}
+\begin{column}{0.51\textwidth}
+{\fontsize{9.5}{11}\selectfont\bfseries Real output of \texttt{aig-infra-scan scan}}
+\lstinputlisting[style=big,basicstyle=\ttfamily\fontsize{6.6}{7.9}\selectfont]{code/aig_infra_scan.out}
+{\fontsize{8.8}{10.3}\selectfont Target: a plain local web server. No AI component fingerprinted, so no CVE is reported: the scanner stays quiet when nothing matches.}
+\end{column}
+\end{columns}
+\xsrc{Sources: A.I.G README. pip packages installed and infra scanner run (aig-infra-scan 0.1.0, engine v4.6.7), 2 Dec 2026; log prefixes and table removed. Docker commands from the README, not run here (no container runtime).}
+\end{frame}
+
+%% ===== 26. BLUE TEAM BOT =====
+\begin{frame}[t]{The Blue Team Bot pairs agent teams with experts who verify findings}
+\vspace{2mm}
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \foreach \i/\c/\t in {0/tdInk/{Experts choose targets and design the harness},1/tdPurple/{Agent teams and a fuzzing framework hunt bugs},2/tdAmber/{Findings verified to upstream standards},3/tdGreen/{Report upstream; patches flow back}}{
+    \node[xc=\c,text width=27mm,minimum height=22mm,anchor=north west,font=\fontsize{10.5}{12.5}\selectfont] (t\i) at ({\i*36.5},0) {\t};}
+  \foreach \i/\j in {0/1,1/2,2/3}{\draw[->,thick,tdMuted] (t\i.east) -- (t\j.west);}
+  \node[rounded corners=5pt,draw=tdBlue!60,fill=tdBlue!7,text width=60mm,align=left,inner sep=5pt,anchor=north west,font=\fontsize{10}{12}\selectfont] at (0,-29) {\textbf{Design history (lab):} version 1.0 was a single agent on bare metal; version 4.0 uses agent teams and ``harness engineering''. Development began in 2023.};
+  \node[rounded corners=5pt,draw=tdAmber!60,fill=tdAmber!7,text width=65mm,align=left,inner sep=5pt,anchor=north west,font=\fontsize{10}{12}\selectfont] at (68,-29) {\textbf{Lab's lesson:} the model matters, but target selection, harness design and strict verification matter as much; model upgrades amplify a good harness.};
+\end{tikzpicture}
+\end{center}
+\xsrc{Source: Tencent Zhuque Lab, ``Discovering 33 zero-day vulnerabilities'' (9 Apr 2026), matrix.tencent.com; self-reported. The article names no agent roles and no models, and the bot is not released as a repository.}
+\end{frame}
+
+%% ===== 27. RESULTS AND LIMITS =====
+\begin{frame}[t]{What the lab reports, and where the limits are}
+\vspace{1mm}
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \begin{scope}[shift={(0,0)}]\xstat{tdBlue}{33}{zero-days, 17 of them critical or high}{40mm}{34mm}\end{scope}
+  \begin{scope}[shift={(46.5,0)}]\xstat{tdGreen}{102/104}{XBOW benchmark challenges completed}{40mm}{34mm}\end{scope}
+  \begin{scope}[shift={(93,0)}]\xstat{tdRed}{25.5\%}{attack success via hidden Unicode in files (0.0\% as text)}{40mm}{34mm}\end{scope}
+  \node[rounded corners=5pt,draw=tdAmber!60,fill=tdAmber!7,text width=130mm,align=left,inner sep=5pt,anchor=north west,font=\fontsize{9.8}{11.8}\selectfont] at (0,-41) {\textbf{Limits.} All figures are vendor-reported (zero-days: OpenClaw 18, Linux kernel, Langflow; injection study: 5.6\% overall). The lab says automated verification and exploitation of complex flaws remain hard. The injection study covers one open-source harness in developer preview, 14,560 runs, side effects simulated. A.I.G has no authentication and needs an LLM key for its agent scanners.};
+\end{tikzpicture}
+\end{center}
+\xsrc{Sources: Zhuque Lab, 33 zero-day article (9 Apr 2026), DeepSeek Harness study (20 Aug 2026); A.I.G README. Vendor-reported.}
+\end{frame}
+
+%% =====================================================================
+%% CLOSING
+%% =====================================================================
+%% ===== 28. SUMMARY =====
+\begin{frame}[t]{Summary: both topics need a check between the AI and the action}
+\vspace{4mm}
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \foreach \i/\c/\t in {0/tdBlue/{Self-evolving systems are a loop: observe, learn, test, approve, deploy, monitor, roll back.},
+                        1/tdPurple/{Audit agents are a team: planner, tool-using workers, an independent verifier.},
+                        2/tdGreen/{The components exist and are maintained: Wazuh, pySigma, Caldera, Semgrep, Trivy, Buttercup, A.I.G.},
+                        3/tdRed/{Safe operation needs a gate, least privilege, rollback and measured false positives.}}{
+    \node[circle,fill=\c,text=white,minimum size=9mm,inner sep=0,font=\fontsize{16}{18}\selectfont\bfseries] at (5.5,{-\i*14.5}) {\the\numexpr\i+1\relax};
+    \node[anchor=west,text width=124mm,font=\fontsize{14}{16.5}\selectfont,text=tdInk] at (13,{-\i*14.5}) {\t};}
+\end{tikzpicture}
+\end{center}
+\end{frame}
+
+%% ===== 29. Q&A =====
+\begin{frame}[plain]
+\vfill\centering
+{\fontsize{30}{34}\selectfont\bfseries Questions and discussion}\\[5mm]
+{\XF\color{tdMuted}Code, outputs and sources are in the appendix.}
+\vfill
+\end{frame}

@@ -1,0 +1,4 @@
+w01  anomaly_score  PSI=0.003  ok
+w01  bytes_out      PSI=0.003  ok
+w12  anomaly_score  PSI=0.712  DRIFT
+w12  bytes_out      PSI=0.004  ok

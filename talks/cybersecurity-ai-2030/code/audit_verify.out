@@ -1,0 +1,8 @@
+line  rule                         verifier        decision
+   9  subprocess-shell-true        CONFIRMED       ACCEPT
+  12  avoid-pyyaml-load            CONFIRMED       ACCEPT
+  15  insecure-hash-algorithm-md5  NO-POC          HUMAN REVIEW
+
+scanner recall vs golden set: 3/4
+auto-accepted with PoC: 2; precision of accepted: 2/2
+missed: {6: 'sql-injection'}

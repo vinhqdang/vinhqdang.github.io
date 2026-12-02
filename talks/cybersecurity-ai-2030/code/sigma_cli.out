@@ -1,0 +1,31 @@
+$ sigma check r2.yml
+Parsing Sigma rules
+Checking Sigma rules
+=== Issues ===
+issue=FilenameLengthIssue severity=high description=Rule filename is too short or long rule=/tmp/claude-0/-home-user/bb8be3b7-2a2e-5e78-a47e-bc70c689eccb/scratchpad/r2.yml filename=r2.yml
+
+=== Summary ===
+Found 0 errors, 0 condition errors and 1 issues.
+No rule errors found.
+No condition errors found.
+
+Validation issue summary:
++-------+---------------------+----------+------------------------------------+
+| Count | Issue               | Severity | Description                        |
++-------+---------------------+----------+------------------------------------+
+| 1     | FilenameLengthIssue | HIGH     | Rule filename is too short or long |
++-------+---------------------+----------+------------------------------------+
+
+$ sigma check proc_creation_win_powershell_encoded_cmd.yml
+Parsing Sigma rules
+Checking Sigma rules
+
+=== Summary ===
+Found 0 errors, 0 condition errors and 0 issues.
+No rule errors found.
+No condition errors found.
+No validation issues found.
+
+$ sigma convert -t splunk -p splunk_windows proc_creation_win_powershell_encoded_cmd.yml
+Parsing Sigma rules
+Image="*\\powershell.exe" CommandLine="* -enc*" NOT ParentImage="*\\ccmexec.exe"
