@@ -1,0 +1,196 @@
+\appendix
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+\setbeamertemplate{footline}{\hfill\tiny\color{tdMuted}Appendix, not presented\hspace{1.6em}\insertframenumber\hspace{0.8em}\vspace{4pt}}
+\begin{frame}[plain]
+\vfill\centering
+{\fontsize{26}{30}\selectfont\bfseries Appendix: for your technical team}\\[4mm]
+{\XF\color{tdMuted}Architectures, controls, a real code run, sources.}
+\vfill
+\end{frame}
+
+\begin{frame}{Reference architecture: the learning loop with gates}
+\begin{sfig}[0.74]
+\begin{tikzpicture}[x=1mm,y=1mm,font=\scriptsize]
+  \node[bx=tdInk]    (tel) at (14,50) {\textbf{Telemetry}\\ EDR, identity, cloud};
+  \node[bx=tdBlue]   (det) at (45,50) {\textbf{Production detectors}\\ rules and models};
+  \node[bx=tdAmber]  (soc) at (76,50) {\textbf{SOC analysts}\\ verdicts, cases};
+  \node[bx=tdAmber]  (fb)  at (107,50) {\textbf{Feedback store}\\ labelled outcomes};
+  \node[bx=tdRed]    (cti) at (138,50) {\textbf{Threat inputs}\\ CTI, red team, vulns};
+  \node[bx=tdPurple] (gen) at (107,25) {\textbf{Candidate generator}\\ agents draft changes};
+  \node[bx=tdGreen]  (ev)  at (76,25) {\textbf{Evaluation gate}\\ replay, time-split, regression};
+  \node[bx=tdGreen]  (sh)  at (45,25) {\textbf{Shadow, canary}\\ promote or reject};
+  \draw[arr] (tel) -- (det); \draw[arr] (det) -- (soc); \draw[arr] (soc) -- (fb);
+  \draw[arr] (cti) -- (gen); \draw[arr] (fb) -- (gen); \draw[arr] (gen) -- (ev); \draw[arr] (ev) -- (sh);
+  \draw[arr,tdGreen] ([xshift=3mm]sh.north) -- node[right,lbl]{promote} ([xshift=3mm]det.south);
+  \draw[arr,tdRed,dashed] ([xshift=-3mm]det.south) -- node[left,lbl]{rollback} ([xshift=-3mm]sh.north);
+  \node[card=tdInk,text width=132mm,minimum height=9mm,fill=tdInk!6] at (76,4) {\textbf{Control plane:} policy engine (change budgets, scopes) $\mid$ human approval gates $\mid$ signed registry, immutable audit log, rollback};
+  \draw[tdInk,thick,->] (76,9) -- (76,16.5);
+  \foreach \n/\a in {1/tel,2/det,3/soc,4/fb,5/gen,6/ev,7/sh}{\node[circle,fill=tdInk,text=white,inner sep=1pt,font=\tiny\bfseries] at ($(\a.north west)+(0.2mm,0.2mm)$) {\n};}
+\end{tikzpicture}
+\end{sfig}
+\vspace{-1mm}
+{\scriptsize Agents live \emph{only} in the candidate generator; production detectors change only through the gate. The generator cannot edit the gate, the registry or the audit log.}
+\fsrc{Reference design is ours, tool-agnostic; components map to common SIEM, SOAR and MLOps products.}
+\end{frame}
+
+\begin{frame}{Human approval gates: who signs off on what}
+\scriptsize
+\begin{tabularx}{\linewidth}{@{}P{34mm} P{10mm} Y P{28mm} P{17mm}@{}}
+\toprule
+\textbf{Change type} & \textbf{Level} & \textbf{Evidence required} & \textbf{Approver} & \textbf{Revert}\\ \midrule
+Threshold tuning within bounds & \pillc{tdAmber}{L3} & replay metrics inside policy limits & rule owner (async) & minutes\\
+New detection rule (agent-drafted) & \pillc{tdGreen}{L2} & gate pass, unit tests, shadow-mode results & detection engineer & minutes\\
+Suppression or allow-list & \pillc{tdGreen}{L2} & justification, expiry date, second reviewer & SOC lead & minutes\\
+Model weights update & \pillc{tdGreen}{L2} & time-split and subgroup evaluation, shadow comparison & ML owner and security lead & hours\\
+Containment, tier 1 (reversible) & \pillc{tdAmber}{L3} & policy match, rate budget & pre-approved class & automatic\\
+Containment, tier 2 & \pillc{tdBlue}{L1} & per-action evidence bundle & on-call analyst & manual\\
+Code patch & \pillc{tdGreen}{L2} & PoV no longer triggers, tests pass, diff review & code owner & revert commit\\
+IAM, network, firewall policy & \pillc{tdBlue}{L1} & change ticket with blast-radius estimate & change board & per runbook\\ \bottomrule
+\end{tabularx}
+\fsrc{Matrix is our recommendation for a 2026 pilot; adjust to your risk appetite. Review capacity is the real constraint: give reviewers a bundle (diff, metrics, failing and passing cases) they can decide on in minutes.}
+\end{frame}
+
+\begin{frame}[fragile]{The promotion gate in code, with a real run}
+\begin{columns}[T]
+\begin{column}{0.6\textwidth}
+\lstinputlisting[language=Python]{code/rule_gate.py}
+\end{column}
+\begin{column}{0.37\textwidth}
+{\scriptsize\bfseries Output (synthetic replay, seed 11)}
+\lstinputlisting{code/rule_gate.out}
+\vspace{2mm}
+\begin{tikzpicture}\node[card=tdRed,text width=50mm,align=left,font=\scriptsize]{\textbf{The gate earned its keep.} Recall looked fine (0.75), but false positives ran at 29.9 per 10k events against a limit of 25. The candidate goes back to the agent with the failing cases.};\end{tikzpicture}
+\vspace{1mm}
+\begin{tikzpicture}\node[card=tdAmber,text width=50mm,align=left,font=\scriptsize]{\textbf{Note the gap:} 15 certutil events are not covered at all. Track coverage per technique, not per rule.};\end{tikzpicture}
+\end{column}
+\end{columns}
+\fsrc{Code and output: our own demonstration on synthetic events; thresholds are examples.}
+\end{frame}
+
+\begin{frame}{Reference architecture: planner, workers, verifier}
+\begin{sfig}[0.74]
+\begin{tikzpicture}[x=1mm,y=1mm,font=\scriptsize]
+  \node[card=tdGreen,text width=22mm,minimum height=36mm] (hu) at (13,38) {\textbf{Human operators}\\[3pt] scope and rules of engagement\\[3pt] approvals\\ review};
+  \node[card=tdBlue,text width=24mm,minimum height=15mm] (pl) at (44,50) {\textbf{Planner}\\ splits tasks, assigns budgets};
+  \node[card=tdPurple,text width=34mm,minimum height=25mm] (wk) at (87,50) {\textbf{Workers}\\ static analysis, fuzz harness, config review, recon, log search\\[1pt]{\tiny each: one task, minimal context}};
+  \node[card=tdAmber,text width=26mm,minimum height=15mm] (vf) at (128,50) {\textbf{Verifier}\\ re-checks from artifacts only};
+  \node[card=tdGreen,text width=26mm,minimum height=13mm] (rp) at (131,28) {\textbf{Reporter}\\ evidence package};
+  \draw[arr] (hu.east |- pl) -- (pl); \draw[arr] (pl) -- (wk); \draw[arr] (wk) -- (vf); \draw[arr] (vf) -- (rp);
+  \draw[arr,tdRed,dashed] (vf.north) -- ++(0,6mm) -| node[pos=0.25,above,lbl]{reject: need more evidence} (pl.north);
+  \draw[arr,tdGreen] (rp.south) -- ++(0,-4.5mm) -| (hu.south);
+  \node[card=tdInk,text width=78mm,minimum height=9mm,fill=tdInk!6] (gw) at (72,28) {\textbf{Tool gateway:} allowlist, schema checks, rate limits, full logging};
+  \draw[arr] (wk.south) -- (wk.south |- gw.north);
+  \foreach \x/\t in {42/{code runner},74/{cloud, read-only},106/{network range}}{\node[card=tdRed,text width=27mm,minimum height=7mm,dashed] at (\x,11) {\t};}
+  \draw[arr] (gw.south) -- ++(0,-3.5mm);
+  \node[lbl,anchor=east] at (27,11) {sandboxes};
+  \node[card=tdInk,text width=118mm,minimum height=7mm,fill=tdInk!6] at (86,-1) {\textbf{Cross-cutting:} evidence store $\mid$ audit log $\mid$ budget controller $\mid$ policy engine};
+\end{tikzpicture}
+\end{sfig}
+\fsrc{Reference design is ours; it generalises the validator-based designs described by XBOW (validators confirm each finding), Project Ire (validator checks claims against the evidence chain) and AIDA (independent challenge and judge).}
+\end{frame}
+
+\begin{frame}{Failure modes of audit agents, and the control for each}
+\scriptsize
+\begin{tabularx}{\linewidth}{@{}P{30mm} Y Y@{}}
+\toprule
+\textbf{Failure mode} & \textbf{Where it has been observed} & \textbf{Control}\\ \midrule
+Plausible but false finding & ARTEMIS: higher false-positive rate than human testers & artifact required; deterministic validator; independent verifier\\
+Wrong bug, right flag & ExploitGym: the top model captured 226 flags but only 157 through the intended bug & judge checks the intended target; log the path taken\\
+Shallow patch & CyberGym-E2E: some patches only guard the crash site & PoV re-run, tests, human review\\
+Empty result read as benign & Alert-Bench: attack alerts dismissed when searches returned no records & ``unknown'' state; fallback queries; coverage statement\\
+Hallucinated evidence & GTG-1002: agent sometimes invented credentials & never trust agent claims; re-derive from artifacts\\
+Duplicate flood & XBOW: 208 duplicates of about 1,060 submissions & fingerprinting and dedupe before human review\\
+Hostile content steers the agent & NIST CAISI and DeepSeek Harness studies & Rule of Two; quarantine; egress deny\\
+Cost runaway & budget effect in CyberGym-E2E & per-task caps; stop rules; dollars per validated finding\\ \bottomrule
+\end{tabularx}
+\fsrc{Sources: ARTEMIS (arXiv 2512.09882); ExploitGym and CyberGym-E2E (Berkeley RDI, 2026); arXiv 2610.10608; Anthropic GTG-1002 report (Nov 2025); XBOW (Jun 2025); NIST CAISI (Mar 2026); Tencent Zhuque Lab (Aug 2026). Controls are our recommendation.}
+\end{frame}
+
+\begin{frame}{OWASP Agentic Top 10, mapped to the controls in this deck}
+\scriptsize
+\begin{tabularx}{\linewidth}{@{}P{9mm} P{44mm} Y@{}}
+\toprule
+\textbf{ID} & \textbf{Risk} & \textbf{Control used here}\\ \midrule
+ASI01 & Agent Goal Hijack & Rule of Two; quarantine of untrusted content; human gates\\
+ASI02 & Tool Misuse & tool-permission policy; gateway with schema checks and rate limits\\
+ASI03 & Identity and Privilege Abuse & one identity per agent; short-lived, audience-bound tokens\\
+ASI04 & Agentic Supply Chain Vulnerabilities & MCP and skill allowlist, pinning, scanning, inventory\\
+ASI05 & Unexpected Code Execution & ephemeral sandboxes; no host shell; egress deny by default\\
+ASI06 & Memory and Context Poisoning & label trust tiers; memory expiry; poisoning screens before retraining\\
+ASI07 & Insecure Inter-Agent Communication & typed contracts between roles; verifier sees artifacts only\\
+ASI08 & Cascading Failures & budgets, change limits, tripwires, automatic rollback\\
+ASI09 & Human-Agent Trust Exploitation & evidence packages; blind audit samples; approvals with diffs and metrics\\
+ASI10 & Rogue Agents & agent inventory with owners; kill switch; append-only audit log\\ \bottomrule
+\end{tabularx}
+\fsrc{Source for IDs and names: OWASP GenAI Security Project, Top 10 for Agentic Applications for 2026 (9 Dec 2025). The control mapping is our own and is not part of the OWASP document.}
+\end{frame}
+
+\begin{frame}{Sources (1/2): landscape, where AI helps, self-evolving}
+\fontsize{5.6}{6.5}\selectfont\color{tdInk}
+\begin{multicols}{2}
+\textbf{Landscape and incidents}\\
+DARPA, AIxCC results (Aug 2025): \url{darpa.mil/news/2025/aixcc-results}\\
+Anthropic, Disrupting the first reported AI-orchestrated cyber espionage campaign (Nov 2025): \url{anthropic.com/news/disrupting-AI-espionage}\\
+Google GTIG, AI Threat Tracker (5 Nov 2025): \url{cloud.google.com/blog/topics/threat-intelligence/threat-actor-usage-of-ai-tools}\\
+Rapid7, 2026 Global Threat Landscape Report (18 Mar 2026): \url{rapid7.com/blog/post/tr-accelerating-attack-cycle-2026-global-threat-landscape-report}\\
+CrowdStrike, 2026 Global Threat Report: \url{crowdstrike.com/en-us/press-releases/2026-crowdstrike-global-threat-report/}\\
+Berkeley RDI, ExploitGym (13 May 2026): \url{rdi.berkeley.edu/blog/exploitgym/}\\
+Meta, Agents Rule of Two (31 Oct 2025): \url{ai.meta.com/blog/practical-ai-agent-security/}\\
+OWASP, Top 10 for Agentic Applications for 2026: \url{genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/}\\
+Aim Labs, EchoLeak, arXiv 2509.10540: \url{arxiv.org/abs/2509.10540}\\
+The Register, postmark-mcp (29 Sep 2025): \url{theregister.com/2025/09/29/postmark_mcp_server_code_hijacked/}\\
+Snyk, postmark-mcp: \url{snyk.io/blog/malicious-mcp-server-on-npm-postmark-mcp-harvests-emails}\\
+JFrog, CVE-2025-6514: \url{jfrog.com/blog/2025-6514-critical-mcp-remote-rce-vulnerability/}\\
+NVD, CVE-2025-49596: \url{nvd.nist.gov/vuln/detail/cve-2025-49596}\\
+Okta, s1ngularity: \url{okta.com/blog/threat-intelligence/the-s1ngularity-attack--when-attackers-prompt-your-ai-agents-to/}\\
+Palo Alto Unit 42, OpenClaw skill marketplace: \url{unit42.paloaltonetworks.com/openclaw-ai-supply-chain-risk/}\\
+Snyk, ClawHub campaign: \url{snyk.io/articles/clawdhub-malicious-campaign-ai-agent-skills/}\\[2pt]
+\textbf{Where AI helps today}\\
+Tsegai et al., Alert-Bench and AIDA, arXiv 2610.10608 (Oct 2026): \url{arxiv.org/abs/2610.10608}\\
+SIABench, arXiv 2603.06422 (Mar 2026): \url{arxiv.org/abs/2603.06422}\\
+CTI-REALM, arXiv 2603.13517 (Mar 2026): \url{arxiv.org/abs/2603.13517}\\
+Cai et al., SIGMERGE, USENIX Security 2026: \url{usenix.org/conference/usenixsecurity26/presentation/cai}\\
+RulePilot, arXiv 2511.12224 (ICSE 2026): \url{arxiv.org/abs/2511.12224}\\
+Anthropic, Project Glasswing initial update (22 May 2026): \url{anthropic.com/news/glasswing-initial-update}\\
+Berkeley RDI, CyberGym-E2E (18 Jun 2026): \url{rdi.berkeley.edu/blog/cybergym-e2e}\\
+Google DeepMind, CodeMender (6 Oct 2025): \url{deepmind.google/blog/introducing-codemender-an-ai-agent-for-code-security/}\\
+OpenAI, Aardvark (30 Oct 2025): \url{openai.com/index/introducing-aardvark/}\\[2pt]
+\textbf{Self-evolving systems}\\
+Pendlebury et al., TESSERACT, USENIX Security 2019; extended: \url{arxiv.org/abs/2402.01359}\\
+Yang et al., CADE, USENIX Security 2021: \url{usenix.org/conference/usenixsecurity21/presentation/yang}\\
+Anthropic, A small number of samples can poison LLMs of any size (Oct 2025): \url{anthropic.com/research/small-samples-poison}\\
+Zhang et al., Darwin G\"odel Machine, arXiv 2505.22954: \url{arxiv.org/abs/2505.22954}\\
+MITRE CTID, Secure AI v2 release (6 May 2026): \url{ctid.mitre.org/blog/2026/05/06/secure-ai-v2-release}\\
+Trail of Bits, AIxCC finals tale of the tape (7 Aug 2025): \url{blog.trailofbits.com/2025/08/07/aixcc-finals-tale-of-the-tape/}
+\end{multicols}
+\end{frame}
+
+\begin{frame}{Sources (2/2): audit agents, Tencent, governance}
+\fontsize{5.6}{6.5}\selectfont\color{tdInk}
+\begin{multicols}{2}
+\textbf{Multi-agent auditing}\\
+Zhang et al., SoK: DARPA's AI Cyber Challenge, arXiv 2602.07666: \url{arxiv.org/abs/2602.07666}\\
+Team Atlanta, ATLANTIS technical report, arXiv 2509.14589: \url{arxiv.org/abs/2509.14589}\\
+Trail of Bits, Buttercup is now open source (8 Aug 2025): \url{blog.trailofbits.com/2025/08/08/buttercup-is-now-open-source/}\\
+Comparing AI Agents to Cybersecurity Professionals in Real-World Penetration Testing, arXiv 2512.09882: \url{arxiv.org/abs/2512.09882}\\
+XBOW, How XBOW did it (24 Jun 2025): \url{xbow.com/blog/top-1-how-xbow-did-it/}\\
+NIST CAISI, Insights into AI agent security from a large-scale red-teaming competition (23 Mar 2026): \url{nist.gov/blogs/caisi-research-blog/insights-ai-agent-security-large-scale-red-teaming-competition}\\
+Model Context Protocol, Security Best Practices: \url{modelcontextprotocol.io/specification/2025-11-25/basic/security_best_practices}\\
+Microsoft Research, Project Ire: \url{microsoft.com/en-us/research/blog/project-ire-autonomously-identifies-malware-at-scale}\\[2pt]
+\textbf{Tencent}\\
+Tencent Zhuque Lab, A.I.G health check (4 Sep 2025): \url{matrix.tencent.com/en/2025/09/04/time-for-an-ai-health-check-audit-the-top-3-risks-in-one-click-with-aig-the-open-source-ai-red-teaming-platform}\\
+Tencent Zhuque Lab, Top 10 MCP vulnerabilities of 2025 (25 Sep 2025): \url{matrix.tencent.com/en/articles?tag=mcp}\\
+Tencent Zhuque Lab, 33 zero-day vulnerabilities (9 Apr 2026): \url{matrix.tencent.com/en/2026/04/09/discovering-33-zero-day-vulnerabilities-a-glimpse-into-the-second-half-of-security-attack-and-defense}\\
+Tencent Zhuque Lab, A.I.G Agent Security Drill Skill (29 Jun 2026): \url{matrix.tencent.com/en/2026/06/29/agent-security-drill-skill}\\
+Tencent Zhuque Lab, DeepSeek Harness injection study (20 Aug 2026): \url{matrix.tencent.com/en/2026/08/20/deepseek-harness-agent-injection-risk}\\
+Tencent AI-Infra-Guard repository: \url{github.com/Tencent/AI-Infra-Guard}\\
+Reuters via TimesLIVE, Tencent releases new AI model (4 Nov 2026): \url{timeslive.co.za/news/sci-tech/2026-11-04-tencent-releases-new-ai-model-pledges-safeguards-against-cyberattack-use/}\\[2pt]
+\textbf{Governance}\\
+NIST, Cyber AI Profile, IR 8596 initial preliminary draft (16 Dec 2025): \url{csrc.nist.gov/pubs/ir/8596/iprd}\\
+NIST, Control Overlays for Securing AI Systems (COSAiS): \url{csrc.nist.gov/projects/cosais}\\
+CISA and partners, Guidance on adopting agentic AI services (1 May 2026): \url{content.govdelivery.com/accounts/USDHSCISA/bulletins/41544ff}\\
+Orrick, EU Digital Omnibus on AI, 7 key changes (2026): \url{orrick.com/Insights/2026/05/EUs-Digital-Omnibus-on-AI-7-Key-Changes-You-Need-to-Know}\\
+White \& Case, EU agrees Digital Omnibus deal to simplify AI rules (May 2026): \url{whitecase.com/insight-alert/eu-agrees-digital-omnibus-deal-simplify-ai-rules}\\[4pt]
+{\scriptsize Figures are as reported by each source at the dates given (as of 1 December 2026). Vendor-reported figures are labelled on the slides.}
+\end{multicols}
+\end{frame}

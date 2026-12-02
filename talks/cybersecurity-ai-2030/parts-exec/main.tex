@@ -1,0 +1,253 @@
+%% Executive deck: body area is 140 mm wide; node widths below are text widths (+3.5 mm padding).
+%% ===== 2. THE BOTTOM LINE =====
+\begin{frame}[t]{The bottom line: three messages and one decision}
+\vspace{5mm}
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \foreach \i/\c/\t in {0/tdRed/{Defence must now run at machine speed.},
+                        1/tdBlue/{AI works when every step is checked.},
+                        2/tdGreen/{Prove it on one workflow first.}}{
+    \node[circle,fill=\c,text=white,minimum size=10mm,inner sep=0,font=\fontsize{18}{20}\selectfont\bfseries] at (6,{-\i*16}) {\the\numexpr\i+1\relax};
+    \node[anchor=west,text width=122mm,font=\XL,text=tdInk] at (14,{-\i*16}) {\t};}
+  \node[rounded corners=5pt,fill=tdInk,text=white,minimum width=136mm,minimum height=13mm,font=\XL\bfseries,anchor=north west] at (0,-42) {Decision today: approve a 90-day pilot};
+\end{tikzpicture}
+\end{center}
+\xsrc{Recommendation of the speaker, based on the evidence on the following slides (as of 1 December 2026).}
+\end{frame}
+
+%% ===== 3. TEMPO =====
+\begin{frame}[t]{Attackers now move at machine speed, so defence must too}
+\vspace{3mm}
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \begin{scope}[shift={(0,0)}]\xstat{tdRed}{29 min}{average time for an intruder to spread after first access (2025)}{40mm}{54mm}\end{scope}
+  \begin{scope}[shift={(46.5,0)}]\xstat{tdAmber}{5 days}{median time from a flaw going public to the known-exploited list}{40mm}{54mm}\end{scope}
+  \begin{scope}[shift={(93,0)}]\xstat{tdBlue}{157}{of 898 real flaws turned into working exploits by one AI model}{40mm}{54mm}\end{scope}
+\end{tikzpicture}
+\end{center}
+\xsrc{Sources: CrowdStrike, 2026 Global Threat Report (covers 2025); Rapid7, 2026 Global Threat Landscape Report (18 Mar 2026); both vendor-reported. Berkeley RDI, ExploitGym (13 May 2026): two-hour limit per flaw, crash input given.}
+\end{frame}
+
+%% ===== 4. WHERE AI PAYS OFF =====
+\begin{frame}[t]{AI already pays off in helping analysts, not yet in acting alone}
+\vspace{2mm}
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \foreach \i/\c/\h/\t in {0/tdGreen/{Works today}/{Alert summaries\\[1mm] Code review help\\[2.5mm]{\XM\color{tdMuted}a person decides}},
+                           1/tdAmber/{Pilot with gates}/{Alert triage with a checker\\[1mm] Patch drafts, reviewed\\[2.5mm]{\XM\color{tdMuted}measure first}},
+                           2/tdRed/{Not yet}/{Autonomous containment\\[1mm] Self-restoring systems\\[2.5mm]{\XM\color{tdMuted}narrow research cases}}}{
+    \node[pill=\c,minimum width=43.5mm,minimum height=8mm,font=\fontsize{15}{18}\selectfont\bfseries,anchor=north west] at ({\i*46.5},0) {\h};
+    \node[rounded corners=5pt,draw=\c!60,fill=\c!7,text width=40mm,minimum height=44mm,align=center,font=\XM\selectfont,anchor=north west,inner sep=5pt] at ({\i*46.5},-10) {\t};}
+\end{tikzpicture}
+\end{center}
+\xsrc{Maturity ratings are the speaker's assessment as of 1 December 2026, from SOC triage, detection-rule, Project Glasswing and CyberGym-E2E results; not a vendor ranking.}
+\end{frame}
+
+%% ===== 5. FOCUS 1: THE LOOP =====
+\begin{frame}[t]{Self-evolving defence learns from incidents, with people in charge}
+\vspace{2mm}
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \foreach \i/\c/\h/\t in {0/tdInk/Observe/{alerts, incidents, threat news},
+                           1/tdPurple/Learn/{AI drafts a better rule},
+                           2/tdBlue/Test/{replay on past data},
+                           3/tdGreen/Approve/{a person signs off},
+                           4/tdAmber/Deploy/{watch it, undo if worse}}{
+    \node[rounded corners=5pt,draw=\c!65!black,fill=\c!10,text width=22mm,minimum height=34mm,align=center,inner sep=3pt,anchor=north west] (n\i) at ({\i*28.5},0) {{\fontsize{14}{16}\selectfont\bfseries\color{\c!80!black}\h}\\[1.5mm]{\XM \t}};}
+  \foreach \i/\j in {0/1,1/2,2/3,3/4}{\draw[->,thick,draw=tdMuted] (n\i.east) -- (n\j.west);}
+  \draw[->,thick,draw=tdMuted,rounded corners=6pt] (n4.south) -- ++(0,-6mm) -| (n0.south);
+  \node[font=\XM,text=tdMuted,fill=tdPaper,inner sep=2pt] at (70,-41) {Same loop for detection rules, response playbooks and patching};
+\end{tikzpicture}
+\end{center}
+\xsrc{Framing is the speaker's own; the reference architecture is in the appendix.}
+\end{frame}
+
+%% ===== 6. WHY IT MATTERS =====
+\begin{frame}[t]{Static detectors lose accuracy, so defence must keep learning}
+\vspace{2mm}
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \begin{scope}[shift={(4,-42)}]
+  \draw[->,tdMuted,thick] (0,0) -- (66,0);
+  \draw[->,tdMuted,thick] (0,0) -- (0,40);
+  \node[font=\XM,text=tdMuted,anchor=north east] at (66,-0.5) {time};
+  \node[font=\XM,text=tdMuted,rotate=90,anchor=south] at (-0.5,20) {detection quality};
+  \draw[tdRed,very thick] (0,34) -- (10,32) -- (22,26) -- (34,19) -- (46,12) -- (58,7) -- (64,5);
+  \draw[tdGreen,very thick] (0,34) -- (10,32) -- (22,26) -- (27,23) -- (28,32) -- (40,29) -- (45,26) -- (46,32) -- (64,30);
+  \node[font=\XM\bfseries,text=tdRed,anchor=west] at (40,8) {no updates};
+  \node[font=\XM\bfseries,text=tdGreen!70!black,anchor=south] at (40,35) {gated retraining};
+  \node[font=\fontsize{9}{11}\selectfont\itshape,text=tdMuted,anchor=north west] at (1,-4) {illustrative, not data};
+  \end{scope}
+  \begin{scope}[shift={(76,0)}]\xstat{tdAmber}{up to 50\%}{lower performance in real use than unrealistic tests suggest (malware detection)}{57mm}{50mm}\end{scope}
+\end{tikzpicture}
+\end{center}
+\xsrc{Source: Pendlebury et al., TESSERACT (USENIX Security 2019; extended study arXiv 2402.01359: 259,230 Android apps over five years, up to 50\% lower performance when evaluation bias is present). Chart is a teaching illustration.}
+\end{frame}
+
+%% ===== 7. HOW TO KEEP IT SAFE =====
+\begin{frame}[t]{Every automatic change must be tested, approved, reversible and logged}
+\vspace{2mm}
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \foreach \i/\c/\h/\t in {0/tdBlue/Test/{on past data first},
+                           1/tdGreen/Approve/{a named person signs off},
+                           2/tdAmber/Roll back/{one step to the last good version},
+                           3/tdPurple/Log/{who changed what, when}}{
+    \node[rounded corners=5pt,draw=\c!65!black,fill=\c!10,text width=29mm,minimum height=31mm,align=center,inner sep=3pt,anchor=north west] at ({\i*35.7},0) {{\fontsize{16}{18}\selectfont\bfseries\color{\c!80!black}\h}\\[1.5mm]{\XM \t}};}
+  \node[rounded corners=5pt,fill=tdInk!6,draw=tdInk!30,text width=128mm,align=left,inner sep=5pt,font=\XF,anchor=north west] at (0,-37) {\textbf{In our test run} the gate blocked a rule that looked good: 29.9 false alarms per 10,000 events, limit 25.};
+\end{tikzpicture}
+\end{center}
+\xsrc{Control design and test run (synthetic data, seed 11) are the speaker's own; the approval matrix and the code are in the appendix.}
+\end{frame}
+
+%% ===== 8. FOCUS 2: TEAM OF AGENTS =====
+\begin{frame}[t]{AI security audits work when a separate checker verifies every finding}
+\vspace{2mm}
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \node[xc=tdBlue,text width=20mm,minimum height=26mm,font=\XM] (pl) at (11.75,-21) {{\XF\bfseries Planner}\\[1mm]splits the job};
+  \draw[tdRed!70!black,dashed,thick,rounded corners=5pt,fill=tdRed!4] (30,0) rectangle (76,-42);
+  \node[font=\fontsize{10}{12}\selectfont\bfseries,text=tdRed!70!black,anchor=north] at (53,-1) {Workers in a sandbox};
+  \foreach \i/\t in {0/Static analysis,1/Fuzzing,2/Config review}{\node[xc=tdPurple,text width=36mm,minimum height=8.5mm,anchor=north west,font=\XM] (w\i) at (32.25,{-7-\i*11.5}) {\t};}
+  \node[xc=tdAmber,text width=20mm,minimum height=26mm,font=\XM] (ck) at (89.75,-21) {{\XF\bfseries Checker}\\[1mm]re-tests it};
+  \node[xc=tdGreen,text width=20mm,minimum height=26mm,font=\XM] (hu) at (125.25,-21) {{\XF\bfseries Person}\\[1mm]approves};
+  \draw[->,thick,tdMuted] (pl.east) -- (30,-21);
+  \draw[->,thick,tdMuted] (76,-21) -- (ck.west);
+  \draw[->,thick,tdMuted] (ck.east) -- (hu.west);
+  \draw[->,thick,tdRed,dashed,rounded corners=4pt] (ck.south) -- ++(0,-8mm) -- ++(0,0) |- (53,-47);
+  \draw[->,thick,tdRed,dashed,rounded corners=4pt] (53,-47) -| (pl.south);
+  \node[font=\XM,text=tdRed!80!black,fill=tdPaper,inner sep=1pt] at (53,-47) {not proven: back to the team};
+\end{tikzpicture}
+\end{center}
+\xsrc{Design is the speaker's own; it generalises the validator designs of XBOW, Microsoft Project Ire and AIDA (arXiv 2610.10608). Technical view in the appendix.}
+\end{frame}
+
+%% ===== 9. FIELD RESULTS =====
+\begin{frame}[t]{Field results are strong; the bottleneck moves to people who fix flaws}
+\vspace{2mm}
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \begin{scope}[shift={(0,0)}]\xstat{tdBlue}{86\%}{of planted flaws found, 68\% of those patched (DARPA finals)}{40mm}{42mm}\end{scope}
+  \begin{scope}[shift={(46.5,0)}]\xstat{tdGreen}{90.6\%}{of 1,752 AI-reported flaws were real (vendor-reported)}{40mm}{42mm}\end{scope}
+  \begin{scope}[shift={(93,0)}]\xstat{tdPurple}{3.1\%}{of attack alerts missed with a checker, versus 40\% or more without}{40mm}{42mm}\end{scope}
+  \node[font=\XF,text=tdInk,anchor=north west,text width=134mm,align=left] at (0,-47) {Fixing a serious flaw takes about \textbf{2 weeks}, so plan fixing capacity first.};
+\end{tikzpicture}
+\end{center}
+\xsrc{Sources: DARPA, AIxCC results (Aug 2025; planted flaws); Anthropic, Project Glasswing update (22 May 2026; vendor-reported); Tsegai et al., arXiv 2610.10608 (Oct 2026; preprint; 1,247 alerts, one scenario).}
+\end{frame}
+
+%% ===== 10. RISKS AND CONTROLS =====
+\begin{frame}[t]{Agent risks are manageable when each risk has a matching control}
+\vspace{1mm}
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \foreach \i/\r/\c in {0/{Hostile text misleads the agent}/{No write access, no way to send data out},
+                        1/{It runs harmful code}/{Disposable sandbox, no secrets, network blocked},
+                        2/{Wrong or duplicate findings}/{Independent checker, evidence required},
+                        3/{Costs run away}/{Budget cap per task}}{
+    \node[xc=tdRed,text width=52mm,minimum height=12mm,anchor=north west,font=\XM] (r\i) at (0,{-\i*14.5}) {\r};
+    \node[xc=tdGreen,text width=64mm,minimum height=12mm,anchor=north west,font=\XM] (c\i) at (69,{-\i*14.5}) {\c};
+    \draw[->,very thick,tdMuted] (r\i.east) -- (c\i.west);}
+\end{tikzpicture}
+\end{center}
+\xsrc{Test result: all 13 frontier models were successfully attacked at least once, in over 250,000 attempts (NIST CAISI, 23 Mar 2026). Controls follow the Rule of Two (Meta, 31 Oct 2025) and the speaker's own design.}
+\end{frame}
+
+%% ===== 11. TENCENT =====
+\begin{frame}[t]{Tencent shows the same pattern: agents hunt bugs, experts verify}
+\vspace{2mm}
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \foreach \i/\c/\t in {0/tdInk/{Experts choose targets},1/tdPurple/{Agent teams hunt bugs},2/tdAmber/{People verify findings},3/tdGreen/{Report upstream}}{
+    \node[xc=\c,text width=27mm,minimum height=17mm,anchor=north west,font=\XM] (t\i) at ({\i*36.5},0) {\t};}
+  \foreach \i/\j in {0/1,1/2,2/3}{\draw[->,thick,tdMuted] (t\i.east) -- (t\j.west);}
+  \begin{scope}[shift={(0,-25)}]\xstat{tdBlue}{33}{zero-day flaws found, April 2026 (self-reported)}{36mm}{34mm}\end{scope}
+  \node[rounded corners=5pt,draw=tdAmber!60,fill=tdAmber!7,text width=88mm,minimum height=37.5mm,align=left,inner sep=6pt,font=\XF,anchor=north west] at (46,-25) {The lab's lesson: finding bugs is getting cheap. \textbf{Target choice, harness design and verified delivery} make the difference.};
+\end{tikzpicture}
+\end{center}
+\xsrc{Source: Tencent Zhuque Lab, ``Discovering 33 zero-day vulnerabilities'' (9 Apr 2026), matrix.tencent.com; vendor-reported. The lab also released the open-source A.I.G red-teaming platform (Apache-2.0).}
+\end{frame}
+
+%% ===== 12. REGULATORS AND STANDARDS =====
+\begin{frame}[t]{Standards and regulators now address AI agents directly}
+\vspace{4mm}
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \draw[tdInk,very thick,->] (0,0) -- (139,0);
+  \foreach \i/\c/\d/\t in {0/tdBlue/{Dec 2025}/{OWASP Agentic Top 10; NIST Cyber AI Profile (draft)},
+                           1/tdGreen/{1 May 2026}/{CISA and partners: agentic AI guidance},
+                           2/tdAmber/{2 Dec 2027}/{EU AI Act: high-risk duties begin (Annex III)},
+                           3/tdRed/{2 Aug 2028}/{Same, for regulated products (Annex I)}}{
+    \fill[\c] ({\i*34+17},0) circle (2.2mm);
+    \node[font=\fontsize{15}{17}\selectfont\bfseries,text=\c!80!black,anchor=south] at ({\i*34+17},4) {\d};
+    \node[font=\XM,text width=30mm,align=center,anchor=north] at ({\i*34+17},-5) {\t};}
+\end{tikzpicture}
+\end{center}
+\xsrc{Sources: OWASP GenAI Security Project (9 Dec 2025); NIST IR 8596 initial draft (16 Dec 2025); CISA with NSA and four allied agencies (1 May 2026); EU dates as reported by Orrick (Jul 2026) and White \& Case (May 2026); verify with counsel. Not legal advice.}
+\end{frame}
+
+%% ===== 13. ROADMAP =====
+\begin{frame}[t]{Expect autonomy to grow in steps through 2030, each earned with evidence}
+\vspace{1mm}
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \foreach \i/\y/\c/\t in {0/2026/tdBlue/{People approve every change},
+                           1/2027/tdPurple/{Automatic for a few low-risk tasks},
+                           2/2028/tdAmber/{Automatic by default for low-risk work},
+                           3/{2029--30}/tdRed/{Broad autonomy only where evidence supports it}}{
+    \pgfmathsetmacro{\h}{34+\i*4}
+    \fill[\c!85,rounded corners=4pt] ({\i*35.5},-46) rectangle ({\i*35.5+32},{-46+\h});
+    \node[font=\fontsize{15}{17}\selectfont\bfseries,text=white,anchor=north] at ({\i*35.5+16},{-46+\h-1.5}) {\y};
+    \node[font=\fontsize{12.5}{14.5}\selectfont,text=white,text width=28mm,align=center,anchor=south] at ({\i*35.5+16},-44.5) {\t};}
+  \node[font=\XM,text=tdMuted,anchor=north west,text width=136mm] at (0,-47.5) {Move up a step only when results hold for a full quarter and rollback has been rehearsed.};
+\end{tikzpicture}
+\end{center}
+\xsrc{Roadmap is a planning assumption of the speaker, not a forecast; revisit each quarter against your own measurements.}
+\end{frame}
+
+%% ===== 14. PILOT AND KPIs =====
+\begin{frame}[t]{A 90-day pilot on one workflow will show whether this pays off}
+\vspace{2mm}
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \foreach \i/\c/\t/\d in {0/tdBlue/{Days 1--30}/{Baseline, sandbox, test set},1/tdAmber/{Days 31--60}/{Shadow run beside analysts},2/tdGreen/{Days 61--90}/{Review, decide, scale}}{
+    \node[rounded corners=4pt,fill=\c!85,text=white,text width=40mm,minimum height=17mm,align=center,font=\XM,anchor=north west] at ({\i*46.5},0) {{\fontsize{14}{16}\selectfont\bfseries \t}\\ \d};}
+  \node[font=\fontsize{14}{16}\selectfont\bfseries,anchor=north west] at (0,-22) {Success is measured by four numbers:};
+  \foreach \i/\c/\t in {0/tdGreen/{Time to detect and contain: down},1/tdRed/{Attacks missed in audited samples: near zero},2/tdBlue/{Confirmed findings up, cost each down},3/tdAmber/{AI changes rolled back: few}}{
+    \node[xc=\c,text width=29mm,minimum height=27mm,anchor=north west,font=\XM] at ({\i*35.7},-30) {\t};}
+\end{tikzpicture}
+\end{center}
+\xsrc{Checklist and KPI set are the speaker's recommendation; baseline every KPI before the pilot and pair each speed metric with a quality metric.}
+\end{frame}
+
+%% ===== 15. CREDIBILITY =====
+\begin{frame}[t]{This advice builds on the speaker's own published security research}
+\vspace{0mm}
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \foreach \x/\y/\hh/\c/\h/\p in {
+    0/0/41/tdBlue/{Detection that keeps up with drift}/{ST-Fedxids: A Spatiotemporal Federated Explainable Intrusion Detection System With Drift-Adaptive Graph Learning For High-Density Public Wifi Environments. \textit{Int. J. Advances in Signal and Image Sciences}, 2026},
+    70/0/41/tdAmber/{Confidence you can trust}/{Utilizing Uncertainty Measures to Improve the Performance of Intrusion Detection Systems. \textit{SN Computer Science}, 2026\\[1mm] Kernel Methods for Conformal Prediction to Detect Botnets. \textit{Lecture Notes in Networks and Systems}, 2024},
+    0/-43/20/tdPurple/{Securing LLM deployments}/{CAPS: Compositional Attack Path Scoring for LLM Deployment Stacks. \textit{Artificial Intelligence and Applications}, 2026},
+    70/-43/20/tdGreen/{Safe shared learning}/{FORTRESS-FL: Byzantine-robust and privacy-preserving federated orchestration for next-generation networks. \textit{Array}, 2026}}{
+    \node[rounded corners=5pt,draw=\c!60,fill=\c!6,text width=63mm,minimum height=\hh mm,align=left,inner sep=4pt,anchor=north west] at (\x,\y) {{\fontsize{13}{15}\selectfont\bfseries\color{\c!80!black}\h}\\[1mm]{\fontsize{9}{10.4}\selectfont\color{tdInk}\p}};}
+\end{tikzpicture}
+\end{center}
+\xsrc{Speaker's own papers only; co-authors as listed in the publication record (vinhqdang.github.io/publications).}
+\end{frame}
+
+%% ===== 16. DECISIONS AND NEXT STEPS =====
+\begin{frame}[t]{Three decisions from you will start the pilot}
+\vspace{3mm}
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \foreach \i/\c/\t in {0/tdBlue/{Name one workflow and an owner.},
+                        1/tdGreen/{Set which changes need approval.},
+                        2/tdAmber/{Assign a small team and budget.}}{
+    \node[circle,fill=\c,text=white,minimum size=10mm,inner sep=0,font=\fontsize{18}{20}\selectfont\bfseries] at (6,{-\i*16}) {\the\numexpr\i+1\relax};
+    \node[anchor=west,text width=122mm,font=\XL,text=tdInk] at (14,{-\i*16}) {\t};}
+  \node[rounded corners=5pt,fill=tdInk,text=white,text width=126mm,minimum height=13mm,font=\XF,anchor=north west,align=left,inner sep=5pt] at (0,-42) {\textbf{Next:} a scoping session with your security team, then the day-30 review. Questions and discussion.};
+\end{tikzpicture}
+\end{center}
+\xsrc{Decisions follow the 90-day pilot checklist in the technical deck (appendix).}
+\end{frame}
