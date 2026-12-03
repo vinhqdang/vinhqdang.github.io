@@ -59,3 +59,6 @@ courses/ics/**/__pycache__/
 
 # Client deck: keep the PDF out of the repository
 talks/cybersecurity-ai-2030/*.pdf
+
+# Speaker-note builds (private, never published)
+talks/**/private-notes/
