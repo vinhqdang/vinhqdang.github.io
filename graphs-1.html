@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Graphs I: Representation, BFS, DFS and Connectivity | Algorithm Design | Vinh Dang</title>
+    <meta name="description" content="Interactive animations for graphs: build your own graph, adjacency list versus matrix, breadth-first and depth-first search, connected components and shortest paths. For Algorithm Design (FTU)." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./fetch-execute.css" />
+    <link rel="stylesheet" href="./algo.css" />
+    <link rel="stylesheet" href="./graphs.css" />
+      <script src="./theme.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="./index.html">Vinh Dang</a>
+        <nav class="site-nav" aria-label="Primary">
+          <a href="./updates.html">News</a>
+          <a href="./index.html#research">Research</a>
+          <a href="./publications.html">Publications</a>
+          <a href="./teaching.html" aria-current="page">Teaching</a>
+          <a href="./talks.html">Talks</a>
+          <a href="./index.html#about">About</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap ad lab">
+      <p class="crumbs"><a href="./teaching.html">Teaching</a> / <a href="./algorithm-design.html">Algorithm Design</a> / Graphs I</p>
+      <div class="page-head">
+        <p class="eyebrow">Interactive lesson · Chapter 3 · Graphs</p>
+        <h1>Graphs I: build a graph, then explore it</h1>
+        <p>
+          A graph is just dots joined by lines, yet it models road maps, friendships, the web and task schedules. Here you draw your own graph, see how a computer
+          can store it, and then watch breadth-first and depth-first search explore it one step at a time.
+        </p>
+        <p class="course-note">
+          For <strong>Algorithm Design</strong> (FTU, undergraduate). This page goes with the lecture slides
+          <a href="https://www.cs.princeton.edu/~wayne/kleinberg-tardos/pdf/03Graphs.pdf" target="_blank" rel="noopener">03 Graphs</a>
+          by Kevin Wayne, which follow Kleinberg and Tardos, <i>Algorithm Design</i>. The animations are my own; slide numbers are given so you can switch between the two.
+          The graph you draw in section 1 is shared by every section below, so edit it any time and the later sections update.
+        </p>
+        <p class="small-text muted">
+          Sections: <a href="#build">1 Build a graph</a> · <a href="#repr">2 List or matrix?</a> · <a href="#bfs">3 Breadth-first search</a> · <a href="#dfs">4 Depth-first search</a> · <a href="#comp">5 Connected components</a> · <a href="#path">6 Shortest paths</a> · <a href="#summary">7 Summary</a>
+          · Next: <a href="./graphs-2.html">Part II, bipartite and directed graphs</a>
+        </p>
+      </div>
+
+      <noscript><p class="empty">These visualisations need JavaScript.</p></noscript>
+
+      <!-- 1. build -->
+      <section class="block" id="build">
+        <p class="eyebrow">1 · Definitions (slides 3–15)</p>
+        <h2 class="h2">Build a graph</h2>
+        <p class="muted">
+          An undirected graph <i>G = (V, E)</i> has a set of <b>nodes</b> V (n of them) and a set of <b>edges</b> E (m of them); each edge joins two nodes.
+          A <b>path</b> is a walk along edges, a <b>cycle</b> is a path that comes back to its start, and a <b>tree</b> is a connected graph with no cycle.
+          Pick a preset from the slides or draw your own. Choose a tool, then click on the canvas. With <b>Move</b>, drag nodes (or focus one and use the arrow keys).
+          You can also type the edge list. Nodes are numbered from 1 like on the slides.
+        </p>
+        <div class="toolbar" role="group" aria-label="Graph editor">
+          <label class="field inline">Preset <select id="g1-preset"></select></label>
+          <fieldset class="tools"><legend>Tool</legend>
+            <label class="tool"><input type="radio" name="g1-tool" value="move" checked /><span>Move</span></label>
+            <label class="tool"><input type="radio" name="g1-tool" value="node" /><span>Add node</span></label>
+            <label class="tool"><input type="radio" name="g1-tool" value="edge" /><span>Add edge</span></label>
+            <label class="tool"><input type="radio" name="g1-tool" value="delete" /><span>Delete</span></label>
+          </fieldset>
+          <button class="btn small" id="g1-random" type="button">🎲 Random graph</button>
+          <button class="btn small" id="g1-clear" type="button">Remove all edges</button>
+        </div>
+        <div class="toolbar" role="group" aria-label="Edge list">
+          <label class="field edgebox">Edge list (press Enter to apply) <input type="text" id="g1-text" autocomplete="off" spellcheck="false" aria-describedby="g1-status" /></label>
+        </div>
+        <p class="preset-desc" id="g1-desc"></p>
+        <div class="grid3">
+          <div class="vcard"><h3>Your graph <span class="hint">number on a node = its degree</span></h3><svg id="g1-svg" role="group" aria-label="Graph editor canvas. Nodes are focusable buttons."></svg>
+            <p class="gstatus" id="g1-status" aria-live="polite"></p></div>
+          <div class="side">
+            <div class="panel">
+              <h4>What kind of graph is it?</h4>
+              <div class="verdict info" id="g1-verdict" aria-live="polite"></div>
+              <div class="counters" id="g1-cnt"></div>
+              <p class="small-text muted" style="margin:10px 0 0">The <b>degree</b> of a node is the number of edges at it. Every edge has two ends, so the degrees always add up to 2m.</p>
+            </div>
+            <div class="panel">
+              <h4>Try this</h4>
+              <ol class="small-text" style="margin:0;padding-left:1.2em">
+                <li>Pick the <i>tree</i> preset. Add one edge. What does the verdict say, and what changed in the counters?</li>
+                <li>Make a connected graph with 6 nodes and exactly 5 edges that is <i>not</i> a tree. Is it possible?</li>
+                <li>Delete a node with the Delete tool. Why do the later node numbers shift?</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. representations -->
+      <section class="block" id="repr">
+        <p class="eyebrow">2 · Storing a graph (slides 8–9)</p>
+        <h2 class="h2">Adjacency list or adjacency matrix?</h2>
+        <p class="muted">
+          A program needs to store the graph in memory. The <b>adjacency matrix</b> is an n × n table with a 1 in cell (u, v) when u–v is an edge.
+          The <b>adjacency list</b> keeps, for each node, a short list of its neighbours. Which is better depends on the question you ask and on how many edges there are.
+          Choose a question below. Highlighted cells are the ones the computer must read; the counters count them.
+        </p>
+        <div class="toolbar" role="group" aria-label="Representation controls">
+          <label class="field inline">Question
+            <select id="rp-op"><option value="edge">Is there an edge u–v?</option><option value="nb">List all neighbours of u</option><option value="all">Visit every edge (a full traversal)</option></select></label>
+          <label class="field inline" id="rp-u-w">u <select id="rp-u"></select></label>
+          <label class="field inline" id="rp-v-w">v <select id="rp-v"></select></label>
+          <button class="btn small" id="rp-sparse" type="button">Sparse graph (m ≈ n)</button>
+          <button class="btn small" id="rp-dense" type="button">Dense graph (m ≈ n²/4)</button>
+        </div>
+        <div class="grid2">
+          <div class="vcard"><h3>Adjacency lists <span class="hint">one list per node</span></h3><div id="rp-list" style="padding:6px 8px 10px"></div></div>
+          <div class="vcard"><h3>Adjacency matrix <span class="hint">n × n cells</span></h3><div id="rp-mat" class="table-scroll" style="padding:4px 8px 10px"></div></div>
+        </div>
+        <div class="grid2">
+          <div class="panel" aria-live="polite"><h4>Cells read for this question</h4><div id="rp-res"></div></div>
+          <div class="panel"><h4>Cost summary for the current graph <span class="stats">n, m, memory</span></h4><div class="table-scroll"><table class="sb" id="rp-sum"></table></div></div>
+        </div>
+        <p class="small-text muted" style="margin-top:10px">For an undirected graph each edge appears twice in the lists (once at each end), so the lists hold n + 2m entries. The matrix always holds n². On sparse graphs the lists win on space and on traversals; the matrix wins only on the single question “is u–v an edge?”.</p>
+      </section>
+
+      <!-- 3. BFS -->
+      <section class="block" id="bfs">
+        <p class="eyebrow">3 · Breadth-first search (slides 17–20)</p>
+        <h2 class="h2">Breadth-first search</h2>
+        <p class="muted">
+          BFS explores outward from a start node <b>s</b> like ripples on a pond: first the neighbours of s (layer L<sub>1</sub>), then their new neighbours (L<sub>2</sub>), and so on.
+          It uses a <b>queue</b> (first in, first out) so nodes are processed in the order they were discovered. The key fact: layer L<sub>i</sub> is exactly the set of nodes at distance <i>i</i> from s.
+          Click a node to choose the start, then step through. Tick the box to redraw the graph as concentric rings, one ring per layer.
+        </p>
+        <div class="toolbar" role="group" aria-label="BFS controls">
+          <label class="field inline">Start node s <select id="bf-start"></select></label>
+          <label class="field inline"><input type="checkbox" id="bf-conc" /> Draw as concentric layers</label>
+        </div>
+        <div id="bf-player"></div>
+        <div class="grid3">
+          <div class="vcard"><h3>Graph <span class="hint">green = BFS tree edge · dashed = non-tree edge</span></h3><svg id="bf-svg" role="img" aria-label="Graph during breadth-first search"></svg></div>
+          <div class="side"><div class="panel" id="bf-panel"></div></div>
+        </div>
+        <div class="legend" aria-label="Legend">
+          <span><i class="q"></i>in the queue</span><span><i class="dn"></i>finished</span><span><i class="tree"></i>tree edge (to the parent)</span><span><i class="nontree"></i>non-tree edge</span><span><i class="hot"></i>edge being examined</span>
+        </div>
+        <div class="narr" id="bf-narr" aria-live="polite"></div>
+        <div class="counters" id="bf-cnt"></div>
+        <div class="quiz" role="group" aria-label="Predict the BFS order">
+          <label for="bf-guess"><b>Predict:</b> in what order does BFS take nodes out of the queue? (When there is a choice, the smaller number comes first.)</label>
+          <input type="text" id="bf-guess" placeholder="e.g. 1 2 3 ..." autocomplete="off" />
+          <button class="btn small" id="bf-check" type="button">Check</button>
+          <div class="res" id="bf-res" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- 4. DFS -->
+      <section class="block" id="dfs">
+        <p class="eyebrow">4 · Depth-first search (book section 3.6; slide 40 for graph search)</p>
+        <h2 class="h2">Depth-first search</h2>
+        <p class="muted">
+          DFS is BFS's opposite: instead of a queue it uses a <b>stack</b> (last in, first out), so it plunges down one path as far as it can, and only when stuck backs up and tries another.
+          It stamps each node with a <b>discovery time d</b> (when we first arrive) and a <b>finish time f</b> (when we have explored everything from it).
+          Edges that lead to a new node are <b>tree edges</b>. In an undirected graph every other edge is a <b>back edge</b> joining a node to one of its ancestors; there are no cross edges.
+          The slides cover BFS in detail; DFS becomes important in part II, where its finishing times give a topological order.
+        </p>
+        <div class="toolbar" role="group" aria-label="DFS controls">
+          <label class="field inline">Start node <select id="df-start"></select></label>
+          <label class="field inline"><input type="checkbox" id="df-all" /> Restart until all nodes are visited</label>
+        </div>
+        <div id="df-player"></div>
+        <div class="grid3">
+          <div class="vcard"><h3>Graph <span class="hint">badge = discovery / finish time</span></h3><svg id="df-svg" role="img" aria-label="Graph during depth-first search"></svg></div>
+          <div class="side"><div class="panel" id="df-panel"></div></div>
+        </div>
+        <div class="legend" aria-label="Legend">
+          <span><i class="stk"></i>on the stack</span><span><i class="dn"></i>finished</span><span><i class="tree"></i>tree edge</span><span><i class="back"></i>back edge (to an ancestor)</span><span><i class="hot"></i>edge being examined</span>
+        </div>
+        <div class="narr" id="df-narr" aria-live="polite"></div>
+        <div class="counters" id="df-cnt"></div>
+        <div class="quiz" role="group" aria-label="Predict the DFS order">
+          <label for="df-guess"><b>Predict:</b> in what order does DFS <i>discover</i> the nodes? (Neighbours are tried in increasing order.)</label>
+          <input type="text" id="df-guess" placeholder="e.g. 1 2 3 ..." autocomplete="off" />
+          <button class="btn small" id="df-check" type="button">Check</button>
+          <div class="res" id="df-res" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- 5. components -->
+      <section class="block" id="comp">
+        <p class="eyebrow">5 · Connected components (slides 21–24)</p>
+        <h2 class="h2">Connected components</h2>
+        <p class="muted">
+          Two nodes are in the same <b>connected component</b> if there is a path between them. To find all components, run a search from any unlabelled node, give everything it reaches one colour, and repeat from the next unlabelled node.
+          Load the <i>Slide 21</i> preset in section 1 to see three components. Each node and edge is touched a constant number of times, so the whole labelling costs O(n + m).
+        </p>
+        <div id="cp-player"></div>
+        <div class="grid3">
+          <div class="vcard"><h3>Graph <span class="hint">one colour per component</span></h3><svg id="cp-svg" role="img" aria-label="Graph coloured by connected component"></svg></div>
+          <div class="side"><div class="panel" id="cp-panel"></div></div>
+        </div>
+        <div class="narr" id="cp-narr" aria-live="polite"></div>
+        <div class="counters" id="cp-cnt"></div>
+      </section>
+
+      <!-- 6. shortest path -->
+      <section class="block" id="path">
+        <p class="eyebrow">6 · Shortest paths (slides 17–19)</p>
+        <h2 class="h2">Shortest path in an unweighted graph</h2>
+        <p class="muted">
+          When every edge counts as length 1, the shortest path from s to t has as many edges as the layer number of t. BFS gives us the path for free: every node remembers its <b>parent</b>, the node it was discovered from,
+          so starting at t and following parents back to s spells out a shortest path in reverse.
+          Choose s and t (or click a first node, then a second).
+        </p>
+        <div class="toolbar" role="group" aria-label="Shortest path controls">
+          <label class="field inline">From s <select id="sp-start"></select></label>
+          <label class="field inline">To t <select id="sp-target"></select></label>
+          <button class="btn small" id="sp-far" type="button">Pick the farthest t</button>
+        </div>
+        <div id="sp-player"></div>
+        <div class="grid3">
+          <div class="vcard"><h3>Graph <span class="hint">orange path = shortest path found</span></h3><svg id="sp-svg" role="img" aria-label="Graph with a shortest path"></svg></div>
+          <div class="side"><div class="panel" id="sp-panel"></div></div>
+        </div>
+        <div class="legend" aria-label="Legend">
+          <span><i class="q"></i>in the queue</span><span><i class="dn"></i>finished</span><span><i class="tree"></i>parent pointer (tree edge)</span><span><i class="path"></i>shortest path</span>
+        </div>
+        <div class="narr" id="sp-narr" aria-live="polite"></div>
+        <div class="counters" id="sp-cnt"></div>
+      </section>
+
+      <!-- 7. summary -->
+      <section class="block" id="summary">
+        <p class="eyebrow">7 · Summary</p>
+        <h2 class="h2">Cheat-sheet</h2>
+        <div class="card table-scroll">
+          <table class="sb">
+            <thead><tr><th>Idea</th><th>Key point</th><th class="num">Cost</th></tr></thead>
+            <tbody>
+              <tr><td><b>Adjacency list</b></td><td>For each node, a list of neighbours. Best for sparse graphs.</td><td class="num">space n + m · edge test O(deg)</td></tr>
+              <tr><td><b>Adjacency matrix</b></td><td>n × n table of 0/1. Edge test is instant, but memory and scans cost n².</td><td class="num">space n² · edge test O(1)</td></tr>
+              <tr><td><b>BFS</b></td><td>Queue, layers L<sub>i</sub> = nodes at distance i. Tree edges give shortest paths.</td><td class="num">O(n + m)</td></tr>
+              <tr><td><b>DFS</b></td><td>Stack, dive deep then backtrack. Non-tree edges of an undirected graph join ancestor to descendant.</td><td class="num">O(n + m)</td></tr>
+              <tr><td><b>Connected components</b></td><td>Repeat a search from each unlabelled node.</td><td class="num">O(n + m)</td></tr>
+              <tr><td><b>Tree</b></td><td>Connected and acyclic ⇔ connected with m = n − 1.</td><td class="num">—</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small-text muted" style="margin-top:10px">n = nodes, m = edges, deg(u) = number of neighbours of u.</p>
+        <h3 class="h3" style="margin:26px 0 6px;font:600 1.15rem var(--serif)">Questions to explore</h3>
+        <ol class="try">
+          <li><b>Layers differ by at most one.</b> In BFS on the slide 3 graph, look at every non-tree (dashed) edge. In which layers are its two ends? Can you draw a graph where an edge joins layers 1 and 3? Why not?</li>
+          <li><b>Queue versus stack.</b> Run BFS and DFS from node 1 on the grid. Which one reaches the opposite corner first, and which finds a shorter route to it?</li>
+          <li><b>Tree or not?</b> Build graphs with n − 1 edges. Find one that is not a tree. What is wrong with it, and how many components does it have?</li>
+          <li><b>Dense or sparse.</b> Press <i>Dense graph</i> and compare the “visit every edge” cost for the list and the matrix. Then press <i>Sparse graph</i>. At what point does the matrix stop being wasteful?</li>
+          <li><b>Back edges.</b> In DFS, every back edge closes a cycle. Count the back edges in a connected graph and compare with m − (n − 1). Why are they equal?</li>
+          <li><b>More than one shortest path.</b> In the grid, how many shortest paths join opposite corners? Does BFS find all of them? Which one does it report, and why?</li>
+        </ol>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>Algorithms and examples follow Kleinberg and Tardos, <i>Algorithm Design</i>, and Kevin Wayne’s lecture slides (Princeton). Animations by Vinh Dang.</p>
+        <p><a href="./algorithm-design.html">← Algorithm Design</a> · <a href="./graphs-2.html">Next: Part II, bipartite and directed graphs →</a></p>
+      </div>
+    </footer>
+
+    <script src="./graphs-algo.js"></script>
+    <script src="./graphs-viz.js"></script>
+    <script src="./graphs-1.js"></script>
+  </body>
+</html>

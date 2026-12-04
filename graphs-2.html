@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Graphs II: Bipartite Graphs, Directed Graphs and DAGs | Algorithm Design | Vinh Dang</title>
+    <meta name="description" content="Interactive animations for graphs: bipartite testing with odd-cycle certificates, strong connectivity, DAGs and topological order.  For Algorithm Design (FTU)." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./fetch-execute.css" />
+    <link rel="stylesheet" href="./algo.css" />
+    <link rel="stylesheet" href="./graphs.css" />
+      <script src="./theme.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="./index.html">Vinh Dang</a>
+        <nav class="site-nav" aria-label="Primary">
+          <a href="./updates.html">News</a>
+          <a href="./index.html#research">Research</a>
+          <a href="./publications.html">Publications</a>
+          <a href="./teaching.html" aria-current="page">Teaching</a>
+          <a href="./talks.html">Talks</a>
+          <a href="./index.html#about">About</a>
+        </nav>
+      </div>
+    </header>
+
+    <body>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="./index.html">Vinh Dang</a>
+        <nav class="site-nav" aria-label="Primary">
+          <a href="./updates.html">News</a>
+          <a href="./index.html#research">Research</a>
+          <a href="./publications.html">Publications</a>
+          <a href="./teaching.html" aria-current="page">Teaching</a>
+          <a href="./talks.html">Talks</a>
+          <a href="./index.html#about">About</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap ad lab">
+      <p class="crumbs"><a href="./teaching.html">Teaching</a> / <a href="./algorithm-design.html">Algorithm Design</a> / Graphs II</p>
+      <div class="page-head">
+        <p class="eyebrow">Interactive lesson · Chapter 3 · Graphs</p>
+        <h1>Graphs II: two colours, one direction</h1>
+        <p>
+          Two special questions about graphs. Can the nodes be split into two teams so that every edge crosses between the teams (bipartite)? And when edges have a direction, can we reach everything from everywhere (strong connectivity), and can the tasks be put in an order that respects every arrow (topological order)?
+          In each case there is a short certificate you can check by eye: an odd cycle, a node you cannot reach, a directed cycle.
+        </p>
+        <p class="course-note">
+          For <strong>Algorithm Design</strong> (FTU, undergraduate). This page goes with the lecture slides
+          <a href="https://www.cs.princeton.edu/~wayne/kleinberg-tardos/pdf/03Graphs.pdf" target="_blank" rel="noopener">03 Graphs</a>
+          by Kevin Wayne, which follow Kleinberg and Tardos, <i>Algorithm Design</i>. The animations are my own; slide numbers are given so you can switch between the two.
+          Part I (<a href="./graphs-1.html">graphs-1</a>) covers BFS and DFS, which are used here.
+        </p>
+        <p class="small-text muted">
+          Sections: <a href="#bip">1 Bipartite graphs</a> · <a href="#strong">2 Strong connectivity</a> · <a href="#dag">3 DAGs and topological order</a> · <a href="#summary">4 Summary</a>
+        </p>
+      </div>
+
+      <noscript><p class="empty">These visualisations need JavaScript.</p></noscript>
+
+      <section class="block" id="bip">
+        <p class="eyebrow">1 · Testing bipartiteness (slides 26–32)</p>
+        <h2 class="h2">Bipartite graphs and the odd-cycle certificate</h2>
+        <p class="muted">
+          A graph is <b>bipartite</b> if its nodes can be coloured blue and white so that every edge has one blue end and one white end (think: students and courses, with edges for enrolments).
+          To test it, run BFS and colour each node by the parity of its layer: even layers blue, odd layers white. If every edge joins different colours, we have a valid colouring.
+          If some edge joins two nodes of the same colour, the two parent chains up to their common ancestor plus that edge form a cycle of <b>odd length</b>, and an odd cycle can never be 2-coloured. So the algorithm always ends with either a colouring or an odd cycle, a proof either way.
+        </p>
+        <div class="toolbar" role="group" aria-label="Graph editor">
+          <label class="field inline">Preset <select id="bpe-preset"></select></label>
+          <fieldset class="tools"><legend>Tool</legend>
+            <label class="tool"><input type="radio" name="bpe-tool" value="move" checked /><span>Move</span></label>
+            <label class="tool"><input type="radio" name="bpe-tool" value="node" /><span>Add node</span></label>
+            <label class="tool"><input type="radio" name="bpe-tool" value="edge" /><span>Add edge</span></label>
+            <label class="tool"><input type="radio" name="bpe-tool" value="delete" /><span>Delete</span></label>
+          </fieldset>
+          <button class="btn small" id="bpe-random" type="button">🎲 Random graph</button>
+          <button class="btn small" id="bpe-rbip" type="button">🎲 Random bipartite graph</button>
+        </div>
+        <div class="toolbar" role="group" aria-label="Edge list">
+          <label class="field edgebox">Edge list (press Enter to apply) <input type="text" id="bpe-text" autocomplete="off" spellcheck="false" aria-describedby="bpe-status" /></label>
+        </div>
+        <p class="preset-desc" id="bpe-desc"></p>
+        <div class="vcard" style="max-width:640px"><h3>Edit the graph <span class="hint">click a node, then another, with “Add edge”</span></h3><svg id="bpe-svg" role="group" aria-label="Graph editor canvas"></svg>
+          <p class="gstatus" id="bpe-status" aria-live="polite"></p></div>
+        <div class="toolbar" role="group" aria-label="Bipartite controls">
+          <label class="field inline"><input type="checkbox" id="bp-cols" /> Redraw as two columns (blue left, white right) once coloured</label>
+        </div>
+        <div id="bp-player"></div>
+        <div class="grid3">
+          <div class="vcard"><h3>Two-colouring by BFS <span class="hint">blue / white = layer parity · red = odd cycle</span></h3><svg id="bp-svg" role="img" aria-label="Two-colouring by BFS"></svg></div>
+          <div class="side"><div class="panel" id="bp-panel"></div></div>
+        </div>
+        <div class="legend" aria-label="Legend"><span><i class="bl"></i>blue</span><span><i class="wh"></i>white</span><span><i class="tree"></i>BFS tree edge</span><span><i class="odd"></i>odd cycle (the certificate)</span><span><i class="hot"></i>edge being examined</span></div>
+        <div class="narr" id="bp-narr" aria-live="polite"></div>
+        <div class="counters" id="bp-cnt"></div>
+        <div class="quiz" role="group" aria-label="Predict bipartite">
+          <b>Predict:</b> before pressing play, is this graph bipartite?
+          <button class="btn small" id="bp-yes" type="button">Yes</button><button class="btn small" id="bp-no" type="button">No</button>
+          <div class="res" id="bp-res" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section class="block" id="strong">
+        <p class="eyebrow">2 · Directed graphs and strong connectivity (slides 34–43)</p>
+        <h2 class="h2">Strong connectivity</h2>
+        <p class="muted">
+          In a <b>directed graph</b> each edge is an arrow u→v: you may cross it only in that direction. Nodes u and v are <b>mutually reachable</b> if you can get from u to v and from v to u.
+          The graph is <b>strongly connected</b> if every pair is mutually reachable. The slide 41 lemma says it is enough to check one node s: the graph is strongly connected exactly when every node is reachable from s <i>and</i> s is reachable from every node.
+          The first half is BFS from s. The second half is BFS from s in the <b>reverse graph</b> (all arrows flipped). Pick s and watch both phases.
+        </p>
+        <div class="toolbar" role="group" aria-label="Graph editor">
+          <label class="field inline">Preset <select id="sce-preset"></select></label>
+          <fieldset class="tools"><legend>Tool</legend>
+            <label class="tool"><input type="radio" name="sce-tool" value="move" checked /><span>Move</span></label>
+            <label class="tool"><input type="radio" name="sce-tool" value="node" /><span>Add node</span></label>
+            <label class="tool"><input type="radio" name="sce-tool" value="edge" /><span>Add edge</span></label>
+            <label class="tool"><input type="radio" name="sce-tool" value="delete" /><span>Delete</span></label>
+          </fieldset>
+          <button class="btn small" id="sce-random" type="button">🎲 Random digraph</button>
+        </div>
+        <div class="toolbar" role="group" aria-label="Edge list">
+          <label class="field edgebox">Edge list (press Enter to apply) <input type="text" id="sce-text" autocomplete="off" spellcheck="false" aria-describedby="sce-status" /></label>
+        </div>
+        <p class="preset-desc" id="sce-desc"></p>
+        <div class="vcard" style="max-width:640px"><h3>Edit the graph <span class="hint">click a node, then another, with “Add edge”</span></h3><svg id="sce-svg" role="group" aria-label="Graph editor canvas"></svg>
+          <p class="gstatus" id="sce-status" aria-live="polite"></p></div>
+        <div class="toolbar" role="group" aria-label="Strong connectivity controls">
+          <label class="field inline">Node s <select id="sc-start"></select></label>
+          <label class="field inline"><input type="checkbox" id="sc-comp" /> Colour the strong components (slide 43)</label>
+        </div>
+        <div id="sc-player"></div>
+        <div class="grid3">
+          <div class="vcard"><h3>Reachability from s <span class="hint">green = reachable from s · purple = can reach s</span></h3><svg id="sc-svg" role="img" aria-label="Reachability from s"></svg></div>
+          <div class="side"><div class="panel" id="sc-panel"></div></div>
+        </div>
+        <div class="legend" aria-label="Legend"><span><i class="fw"></i>reached going forward</span><span><i class="rv"></i>reached going backward</span><span><i class="tree"></i>BFS tree edge</span><span><i class="hot"></i>edge being examined</span></div>
+        <div class="narr" id="sc-narr" aria-live="polite"></div>
+        <div class="counters" id="sc-cnt"></div>
+      </section>
+
+      <section class="block" id="dag">
+        <p class="eyebrow">3 · DAGs and topological order (slides 45–51)</p>
+        <h2 class="h2">DAGs and topological ordering</h2>
+        <p class="muted">
+          A <b>DAG</b> is a directed graph with no directed cycle. A <b>topological order</b> lists the nodes v<sub>1</sub>, …, v<sub>n</sub> so that every edge goes forward (from an earlier node to a later one).
+          It is how you schedule tasks that have prerequisites: an edge i→j means “i before j”.
+          A DAG always has a node with no incoming edge (otherwise you could walk backwards forever and repeat a node, giving a cycle), and that is the idea of the first algorithm: <b>repeatedly remove a node with no incoming edge</b>.
+          The second algorithm runs a <b>DFS</b> and lists the nodes by decreasing finishing time. If there is a directed cycle, both fail, and show the cycle as the reason.
+        </p>
+        <div class="toolbar" role="group" aria-label="Graph editor">
+          <label class="field inline">Preset <select id="tpe-preset"></select></label>
+          <fieldset class="tools"><legend>Tool</legend>
+            <label class="tool"><input type="radio" name="tpe-tool" value="move" checked /><span>Move</span></label>
+            <label class="tool"><input type="radio" name="tpe-tool" value="node" /><span>Add node</span></label>
+            <label class="tool"><input type="radio" name="tpe-tool" value="edge" /><span>Add edge</span></label>
+            <label class="tool"><input type="radio" name="tpe-tool" value="delete" /><span>Delete</span></label>
+          </fieldset>
+          <button class="btn small" id="tpe-dag" type="button">🎲 Random DAG</button>
+          <button class="btn small" id="tpe-random" type="button">🎲 Random digraph</button>
+        </div>
+        <div class="toolbar" role="group" aria-label="Edge list">
+          <label class="field edgebox">Edge list (press Enter to apply) <input type="text" id="tpe-text" autocomplete="off" spellcheck="false" aria-describedby="tpe-status" /></label>
+        </div>
+        <p class="preset-desc" id="tpe-desc"></p>
+        <div class="vcard" style="max-width:640px"><h3>Edit the graph <span class="hint">click a node, then another, with “Add edge”</span></h3><svg id="tpe-svg" role="group" aria-label="Graph editor canvas"></svg>
+          <p class="gstatus" id="tpe-status" aria-live="polite"></p></div>
+        <div class="toolbar" role="group" aria-label="Ordering controls">
+          <label class="field inline">Algorithm <select id="tp-algo"><option value="kahn">Remove a node with no incoming edge</option><option value="dfs">DFS finishing order</option></select></label>
+          <label class="field inline"><input type="checkbox" id="tp-line" /> Draw in topological order (left to right) when done</label>
+        </div>
+        <div id="tp-player"></div>
+        <div class="grid3">
+          <div class="vcard"><h3>Topological ordering <span class="hint">badge = remaining in-degree (removal) or d / f (DFS)</span></h3><svg id="tp-svg" role="img" aria-label="Topological ordering"></svg></div>
+          <div class="side"><div class="panel" id="tp-panel"></div></div>
+        </div>
+        <div class="legend" aria-label="Legend"><span><i class="q"></i>ready / in-degree 0</span><span><i class="stk"></i>on the DFS stack</span><span><i class="dn"></i>placed / finished</span><span><i class="back"></i>back edge</span><span><i class="odd"></i>directed cycle</span></div>
+        <div class="narr" id="tp-narr" aria-live="polite"></div>
+        <div class="counters" id="tp-cnt"></div>
+      </section>
+
+      <section class="block" id="summary">
+        <p class="eyebrow">4 · Summary</p>
+        <h2 class="h2">Cheat-sheet</h2>
+        <div class="card table-scroll">
+          <table class="sb">
+            <thead><tr><th>Question</th><th>Algorithm</th><th>Certificate</th><th class="num">Time</th></tr></thead>
+            <tbody>
+              <tr><td><b>Bipartite?</b></td><td>BFS, colour by layer parity, check every edge</td><td>2-colouring, or an odd cycle</td><td class="num">O(n + m)</td></tr>
+              <tr><td><b>Strongly connected?</b></td><td>BFS from s in G and in the reverse graph</td><td>all reached twice, or a node missed in one direction</td><td class="num">O(n + m)</td></tr>
+              <tr><td><b>DAG / topological order?</b></td><td>Remove in-degree 0 nodes (queue), or DFS finishing order</td><td>an order, or a directed cycle</td><td class="num">O(n + m)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small-text muted" style="margin-top:10px">Corollary on slide 32: a graph is bipartite if and only if it has no odd-length cycle.</p>
+        <h3 class="h3" style="margin:26px 0 6px;font:600 1.15rem var(--serif)">Questions to explore</h3>
+        <ol class="try">
+          <li><b>Even versus odd.</b> Compare the C5 and C6 presets. Which edge breaks C5? Is the odd cycle BFS reports always the shortest one in the graph?</li>
+          <li><b>One bad edge.</b> Take the grid, add one edge between two nodes of the same colour. How long is the cycle found? Which edge did BFS flag first?</li>
+          <li><b>Directions matter.</b> Load “Two cycles, one bridge”. Which start nodes succeed in phase 1 but fail in phase 2? Add a single edge that makes the graph strongly connected.</li>
+          <li><b>Does s matter?</b> On any directed graph, change s. Can the verdict for “strongly connected” ever change? Why not (slide 41)?</li>
+          <li><b>Many valid orders.</b> On the course prerequisites preset, run both algorithms. Do they give the same order? Find a different valid one by hand.</li>
+          <li><b>Only one order.</b> Which presets have exactly one topological order, and what do their graphs have in common? Hint: look at the queue in the removal algorithm.</li>
+          <li><b>Add a back edge.</b> Make a DAG, then add one edge pointing backwards. Where does each algorithm notice the cycle?</li>
+        </ol>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>Algorithms and examples follow Kleinberg and Tardos, <i>Algorithm Design</i>, and Kevin Wayne’s lecture slides (Princeton). Animations by Vinh Dang.</p>
+        <p><a href="./graphs-1.html">← Part I, representation, BFS and DFS</a> · <a href="./algorithm-design.html">Algorithm Design</a></p>
+      </div>
+    </footer>
+
+    <script src="./graphs-algo.js"></script>
+    <script src="./graphs-viz.js"></script>
+    <script src="./graphs-2.js"></script>
+  </body>
+</html>
