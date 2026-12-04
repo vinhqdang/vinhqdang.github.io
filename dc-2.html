@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Divide and Conquer II: Closest Pair, Karatsuba, FFT | Algorithm Design | Vinh Dang</title>
+    <meta name="description" content="Interactive animations: closest pair of points with the delta strip, Karatsuba integer multiplication with real numbers, and the fast Fourier transform on the unit circle. For Algorithm Design (FTU)." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./fetch-execute.css" />
+    <link rel="stylesheet" href="./algo.css" />
+    <link rel="stylesheet" href="./dc.css" />
+      <script src="./theme.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="./index.html">Vinh Dang</a>
+        <nav class="site-nav" aria-label="Primary">
+          <a href="./updates.html">News</a>
+          <a href="./index.html#research">Research</a>
+          <a href="./publications.html">Publications</a>
+          <a href="./teaching.html" aria-current="page">Teaching</a>
+          <a href="./talks.html">Talks</a>
+          <a href="./index.html#about">About</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap ad lab">
+      <p class="crumbs"><a href="./teaching.html">Teaching</a> / <a href="./algorithm-design.html">Algorithm Design</a> / Divide and Conquer II</p>
+      <div class="page-head">
+        <p class="eyebrow">Interactive lesson · Chapter 5 · Divide and Conquer</p>
+        <h1>Divide and Conquer II: closest pair, fast multiplication and the FFT</h1>
+        <p>
+          Three more places where cutting a problem in pieces beats the obvious method: finding the two nearest points in a plane,
+          multiplying very long numbers with three products instead of four, and evaluating a polynomial at many points using roots of unity.
+        </p>
+        <p class="course-note">
+          For <strong>Algorithm Design</strong> (FTU, undergraduate). This page goes with the lecture slides
+          <a href="https://www.cs.princeton.edu/~wayne/kleinberg-tardos/pdf/05DivideAndConquerI.pdf" target="_blank" rel="noopener">05 Divide and Conquer I</a> (closest pair) and
+          <a href="https://www.cs.princeton.edu/~wayne/kleinberg-tardos/pdf/05DivideAndConquerII.pdf" target="_blank" rel="noopener">05 Divide and Conquer II</a> (multiplication, FFT)
+          by Kevin Wayne, which follow Kleinberg and Tardos, <i>Algorithm Design</i>. The animations are my own; slide numbers are given so you can switch between the two.
+        </p>
+        <p class="small-text muted">
+          Sections: <a href="#closest">1 Closest pair</a> · <a href="#mult">2 Integer multiplication</a> · <a href="#roots">3 Roots of unity</a> · <a href="#fft">4 The FFT</a> · <a href="#poly">5 Multiplying polynomials</a> · <a href="#summary">6 Summary</a>
+        </p>
+      </div>
+
+      <noscript><p class="empty">These visualisations need JavaScript.</p></noscript>
+
+      <!-- 1. closest pair -->
+      <section class="block" id="closest">
+        <p class="eyebrow">1 · Closest pair of points (Part I slides 62–76)</p>
+        <h2 class="h2">Closest pair of points in the plane</h2>
+        <p class="muted">
+          Given n points, find the two that are closest. Checking every pair costs Θ(n²). Divide and conquer: draw a vertical line with half the points on each side,
+          solve each side, and let <b>δ</b> be the smaller of the two answers. Only pairs that straddle the line can still beat δ, and such a pair must lie in the <b>strip</b> of width 2δ around the line.
+          Sort the strip points by y: a point only has to be compared with the next <b>7</b> points, because a δ × 2δ box can hold only a handful of points that are at least δ apart on each side.
+          <b>Click the plane to add a point</b>, shift-click or right-click a point to delete it, or edit the coordinates in the box.
+        </p>
+        <div class="toolbar" role="group" aria-label="Closest pair input">
+          <label class="field inline">Preset <select id="cp-preset"></select></label>
+          <label class="field inline">Points <input type="range" id="cp-n" min="6" max="40" value="16" /> <output id="cp-n-out">16</output></label>
+          <button class="btn small" id="cp-random" type="button">🎲 New random points</button>
+          <button class="btn small" id="cp-clear" type="button">Clear</button>
+          <label class="field inline">Detail <select id="cp-detail"><option value="all">every level</option><option value="top">top two levels only</option></select></label>
+          <label class="field inline"><input type="checkbox" id="cp-early" /> stop early when the vertical gap ≥ δ</label>
+        </div>
+        <div id="cp-player"></div>
+        <div class="grid3">
+          <div class="vcard"><h3>The plane <span class="hint">blue = left of line · red = right · orange ring = in strip</span></h3><svg id="cp-svg" class="cp-svg" role="img" aria-label="Points in the plane with the dividing line, strip and checked pairs"></svg></div>
+          <div class="side">
+            <div class="card sidebox">
+              <h4>Edit the points</h4>
+              <label class="field" style="margin-bottom:6px">One point per line: x y <textarea id="cp-text" rows="9" style="width:100%;font-family:ui-monospace,Menlo,Consolas,monospace" aria-describedby="cp-err"></textarea></label>
+              <button class="btn small btn-primary" id="cp-apply" type="button">Use these points</button>
+              <p class="err" id="cp-err" role="alert"></p>
+              <p class="small-text muted">x from 0 to 640, y from 0 to 400, at most 60 points. Duplicate points are allowed (the distance is then 0).</p>
+            </div>
+          </div>
+        </div>
+        <div class="narr" id="cp-narr" aria-live="polite"></div>
+        <div class="counters" id="cp-cnt"></div>
+        <h3 class="h3" style="margin:22px 0 6px;font:600 1.05rem var(--serif)">Brute force against divide and conquer</h3>
+        <div class="card tbl"><table class="sb" id="cp-growth"></table></div>
+        <p class="note">This version does not re-sort the strip: it merges the two y-sorted lists coming back from the recursion (slide 74), so each level costs O(n) and the total is O(n log n). Try the preset “Closest pair straddles the middle line”: the two sides each report a large δ, and the winning pair is only found in the strip. Then tick “stop early”: how many distance computations does it save, and does the answer ever change?</p>
+      </section>
+
+      <!-- 2. multiplication -->
+      <section class="block" id="mult">
+        <p class="eyebrow">2 · Integer multiplication (Part II slides 16–23)</p>
+        <h2 class="h2">Grade school against Karatsuba</h2>
+        <p class="muted">
+          Multiplying two n-digit numbers the way you learned in school multiplies every digit by every digit: n² single-digit products.
+          Split each number in half, x = a·10<sup>m</sup> + b and y = c·10<sup>m</sup> + d. Then xy = ac·10<sup>2m</sup> + (ad + bc)·10<sup>m</sup> + bd, which needs <b>four</b> half-size products and gives nothing new (still n²).
+          Karatsuba’s trick: ad + bc = ac + bd − (a−b)(c−d), so <b>three</b> half-size products are enough, and the running time drops to n<sup>log₂3</sup> ≈ n<sup>1.585</sup>.
+          Slides use bits; here we use decimal digits so the numbers are readable. Only the top three levels of calls are drawn, deeper ones are counted.
+        </p>
+        <div class="toolbar" role="group" aria-label="Multiplication input">
+          <label class="field inline">x <input type="text" id="km-x" inputmode="numeric" style="width:11em" /></label>
+          <label class="field inline">y <input type="text" id="km-y" inputmode="numeric" style="width:11em" /></label>
+          <button class="btn small btn-primary" id="km-apply" type="button">Multiply</button>
+          <label class="field inline">Preset <select id="km-preset"></select></label>
+          <label class="field inline">Digits <input type="range" id="km-n" min="2" max="30" value="8" /> <output id="km-n-out">8</output></label>
+          <button class="btn small" id="km-random" type="button">🎲 Random numbers</button>
+        </div>
+        <p class="err" id="km-err" role="alert"></p>
+        <div id="km-player"></div>
+        <div class="vcard"><h3>Call tree <span class="hint">each call splits into the three products ac, bd, (a−b)(c−d)</span></h3><svg id="km-svg" class="wide" role="img" aria-label="Karatsuba call tree"></svg></div>
+        <div class="kcards" id="km-cards" aria-label="Details of the current call"></div>
+        <div class="narr" id="km-narr" aria-live="polite"></div>
+        <div class="counters" id="km-cnt"></div>
+        <div class="grid2">
+          <div><h3 class="h3" style="margin:18px 0 6px;font:600 1.05rem var(--serif)">Grade school, same numbers</h3><div class="school" id="km-school" role="img" aria-label="Long multiplication layout"></div></div>
+          <div><h3 class="h3" style="margin:18px 0 6px;font:600 1.05rem var(--serif)">Counting one-digit multiplications</h3><div class="card tbl"><table class="sb" id="km-counts"></table></div></div>
+        </div>
+        <h3 class="h3" style="margin:22px 0 6px;font:600 1.05rem var(--serif)">How the gap grows (real runs on random n-digit numbers)</h3>
+        <div class="card tbl"><table class="sb" id="km-growth"></table></div>
+        <p class="note">For small n the savings are tiny and the extra additions make Karatsuba slower in practice (libraries switch to it above a few dozen digits). The savings are real asymptotically: doubling n multiplies the grade-school cost by 4 but Karatsuba’s by only 3. The recurrence T(n) = 3T(n/2) + n is the “Karatsuba” preset in the <a href="./dc-1.html#recur">recurrence explorer</a>. Why does the count for a number like 9999 × 9999 equal the count for 1234 × 5678? And why can the real counts sit slightly below 3<sup>log₂n</sup>?</p>
+      </section>
+
+      <!-- 3. roots of unity -->
+      <section class="block" id="roots">
+        <p class="eyebrow">3 · Why roots of unity? (Part II slides 62–66)</p>
+        <h2 class="h2">Roots of unity on the unit circle</h2>
+        <p class="muted">
+          A polynomial of degree n−1 is determined by its values at n points. To find the values fast we want points where the work can be shared.
+          The <b>n-th roots of unity</b> ω<sup>k</sup> = e<sup>2πik/n</sup> are n equally spaced points on the unit circle (complex numbers x with x<sup>n</sup> = 1).
+          The key fact: squaring a root of unity doubles its angle, so ω<sup>k</sup> and its opposite −ω<sup>k</sup> land on the <i>same</i> point. The squares of the n roots are only the n/2 roots of unity of half the size.
+          Click a root (or move the slider) to see its square.
+        </p>
+        <div class="toolbar" role="group" aria-label="Roots of unity controls">
+          <label class="field inline">n <select id="fc-n"><option>2</option><option>4</option><option selected>8</option><option>16</option></select></label>
+          <label class="field inline">Root k <input type="range" id="fc-k" min="0" max="7" value="1" /> <output id="fc-k-out">1</output></label>
+          <label class="field inline"><input type="checkbox" id="fc-all" /> show where every root goes when squared</label>
+        </div>
+        <div class="grid3">
+          <div class="vcard"><h3>The n-th roots of unity <span class="hint">click a point</span></h3><svg id="fc-svg" class="fc-svg" role="group" aria-label="Roots of unity on the unit circle"></svg></div>
+          <div class="side"><div class="card sidebox" id="fc-info" aria-live="polite"></div><p class="small-text muted" id="fc-live" aria-live="polite" style="margin-top:8px"></p></div>
+        </div>
+      </section>
+
+      <!-- 4. FFT -->
+      <section class="block" id="fft">
+        <p class="eyebrow">4 · The fast Fourier transform (Part II slides 66–70)</p>
+        <h2 class="h2">Evaluating a polynomial at the roots of unity</h2>
+        <p class="muted">
+          Split A(x) = a<sub>0</sub> + a<sub>1</sub>x + … + a<sub>n−1</sub>x<sup>n−1</sup> into even and odd coefficients: A(x) = A<sub>even</sub>(x²) + x·A<sub>odd</sub>(x²).
+          Both halves are polynomials with n/2 coefficients and only have to be evaluated at the n/2 squares, i.e. the n/2-th roots of unity. Then, for k &lt; n/2,
+          A(ω<sup>k</sup>) = A<sub>even</sub>(ν<sup>k</sup>) + ω<sup>k</sup>·A<sub>odd</sub>(ν<sup>k</sup>) and A(ω<sup>k+n/2</sup>) = A<sub>even</sub>(ν<sup>k</sup>) − ω<sup>k</sup>·A<sub>odd</sub>(ν<sup>k</sup>). One product, two answers.
+          The recurrence is T(n) = 2T(n/2) + Θ(n), so the total is Θ(n log n), against Θ(n²) for evaluating at the n points one by one. Pick n up to 8 coefficients.
+        </p>
+        <div class="toolbar" role="group" aria-label="FFT input">
+          <label class="field inline">Coefficients a<sub>0</sub>, a<sub>1</sub>, … <input type="text" class="wide" id="ff-input" aria-describedby="ff-err" /></label>
+          <button class="btn small btn-primary" id="ff-apply" type="button">Use these</button>
+          <label class="field inline">Preset <select id="ff-preset"></select></label>
+        </div>
+        <p class="err" id="ff-err" role="alert"></p><p class="note" id="ff-pad" style="margin-top:0"></p>
+        <div id="ff-player"></div>
+        <div class="grid3">
+          <div class="vcard"><h3>Recursion tree <span class="hint">leaves are in bit-reversal order</span></h3><svg id="ff-svg" class="wide" role="img" aria-label="FFT recursion tree"></svg></div>
+          <div class="vcard"><h3>Evaluation points of this call</h3><svg id="ff-circ" class="fc-svg" style="max-width:280px;margin:0 auto" role="img" aria-label="Roots of unity used by the current call"></svg></div>
+        </div>
+        <div class="narr" id="ff-narr" aria-live="polite"></div>
+        <div class="counters" id="ff-cnt"></div>
+        <div class="card tbl" style="margin-top:10px;display:block"><div id="ff-table"><p class="small-text muted" style="margin:0">The butterfly table for a combine step appears here.</p></div></div>
+        <p class="note" id="ff-check"></p>
+        <p class="note"><b>What is simplified here.</b> Numbers are ordinary floating-point complex numbers shown to two decimals, so tiny rounding errors (like 0.00 instead of exactly 0) are hidden. The input is padded with zeros to a power of two. We count only the complex multiplications ω<sup>k</sup>·O<sub>k</sub> (not additions), and we count the trivial ones with ω<sup>0</sup> = 1 as well. The slides also show the matrix view and the inverse transform; here the inverse is used in the next section without proof. Exact versions of the FFT (number-theoretic transforms) avoid rounding altogether.</p>
+      </section>
+
+      <!-- 5. polynomial multiplication -->
+      <section class="block" id="poly">
+        <p class="eyebrow">5 · Why we care (Part II slides 54–57, 72–77)</p>
+        <h2 class="h2">Multiplying polynomials with the FFT</h2>
+        <p class="muted">
+          Multiplying two polynomials the direct way is a convolution of the coefficient lists, n² products. In the <b>point-value</b> form multiplying is trivial: just multiply the two values at each point.
+          So: (1) evaluate both polynomials at 2n roots of unity with the FFT, (2) multiply pointwise, (3) go back to coefficients with the <b>inverse FFT</b> (the same algorithm with ω replaced by ω<sup>−1</sup>, then dividing by the size). Total Θ(n log n).
+          Integer multiplication is the same problem with x = 10 (try the last preset: 123 × 456 = 56088).
+        </p>
+        <div class="toolbar" role="group" aria-label="Polynomial multiplication input">
+          <label class="field inline">A: a<sub>0</sub>, a<sub>1</sub>, … <input type="text" class="wide" id="pm-a" style="width:15em" /></label>
+          <label class="field inline">B: b<sub>0</sub>, b<sub>1</sub>, … <input type="text" class="wide" id="pm-b" style="width:15em" /></label>
+          <button class="btn small btn-primary" id="pm-run" type="button">Multiply</button>
+          <label class="field inline">Preset <select id="pm-preset"></select></label>
+        </div>
+        <p class="err" id="pm-err" role="alert"></p>
+        <div class="card" id="pm-out" style="margin-top:6px"></div>
+        <div class="narr" id="pm-narr" aria-live="polite"></div>
+        <h3 class="h3" style="margin:22px 0 6px;font:600 1.05rem var(--serif)">Direct against FFT as n grows</h3>
+        <div class="card tbl"><table class="sb" id="pm-growth"></table></div>
+        <p class="note">Honest note: the FFT route counts three transforms of size 2n plus the pointwise products, so it only pays off for fairly large n. Real systems use the FFT for long polynomials, big integers and signal processing.</p>
+      </section>
+
+      <!-- 6. summary -->
+      <section class="block" id="summary">
+        <p class="eyebrow">6 · Summary</p>
+        <h2 class="h2">Cheat-sheet</h2>
+        <div class="card tbl">
+          <table class="sb">
+            <thead><tr><th>Problem</th><th>Obvious method</th><th>Divide and conquer</th><th>Key trick</th></tr></thead>
+            <tbody>
+              <tr><td><b>Closest pair</b></td><td class="num">Θ(n²)</td><td class="num">Θ(n log n)</td><td>Only the 2δ strip matters; 7 neighbours per point</td></tr>
+              <tr><td><b>Integer multiplication</b></td><td class="num">Θ(n²)</td><td class="num">Θ(n<sup>1.585</sup>)</td><td>3 products instead of 4</td></tr>
+              <tr><td><b>Polynomial evaluation / multiplication</b></td><td class="num">Θ(n²)</td><td class="num">Θ(n log n)</td><td>Roots of unity: ω<sup>k</sup> and −ω<sup>k</sup> have the same square</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small-text muted" style="margin-top:10px">Strassen’s matrix multiplication (7 half-size products instead of 8, Θ(n<sup>2.81</sup>)) uses the same idea as Karatsuba; try 7T(n/2) + n² in the <a href="./dc-1.html#recur">recurrence explorer</a>. Slides 26–41 are not animated on these pages.</p>
+        <h3 class="h3" style="margin:26px 0 6px;font:600 1.15rem var(--serif)">Questions to explore</h3>
+        <ol class="try">
+          <li><b>Seven neighbours.</b> Why is “the next 7 points” enough? Draw the δ × 2δ box on the plane and try to fit an 8th point without two points being closer than δ.</li>
+          <li><b>Ties.</b> Load the grid preset. Many pairs have the same distance. Does the answer depend on which one is reported? Does the algorithm still run in the same number of steps?</li>
+          <li><b>Three or four?</b> For two-digit numbers, how many one-digit multiplications does each method use? At what number of digits does the gap start to matter?</li>
+          <li><b>Opposite points.</b> In section 3, for n = 8, which two roots square to i? What happens with n = 6 (not shown) or n = 7: why does the halving trick need n to be even at every level?</li>
+          <li><b>Constant and impulse.</b> Run the FFT on [5, 0, 0, 0] and on [0, 1, 0, 0]. Which gives all equal values and which gives values going around the circle? Why?</li>
+        </ol>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>Algorithms and examples follow Kleinberg and Tardos, <i>Algorithm Design</i>, and Kevin Wayne’s lecture slides (Princeton). Animations by Vinh Dang.</p>
+        <p><a href="./dc-1.html">← Part I, sorting, recurrences, inversions, selection</a> · <a href="./algorithm-design.html">Algorithm Design</a></p>
+      </div>
+    </footer>
+
+    <script src="./dc-algo.js"></script>
+    <script src="./dc-viz.js"></script>
+    <script src="./dc-2.js"></script>
+  </body>
+</html>

@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Divide and Conquer I: Mergesort, Recurrences, Inversions, Selection | Algorithm Design | Vinh Dang</title>
+    <meta name="description" content="Interactive animations for divide and conquer: mergesort recursion tree, a recurrence and master theorem explorer, unrolling and telescoping, counting inversions, and median-of-medians selection. For Algorithm Design (FTU)." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./fetch-execute.css" />
+    <link rel="stylesheet" href="./algo.css" />
+    <link rel="stylesheet" href="./dc.css" />
+      <script src="./theme.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="./index.html">Vinh Dang</a>
+        <nav class="site-nav" aria-label="Primary">
+          <a href="./updates.html">News</a>
+          <a href="./index.html#research">Research</a>
+          <a href="./publications.html">Publications</a>
+          <a href="./teaching.html" aria-current="page">Teaching</a>
+          <a href="./talks.html">Talks</a>
+          <a href="./index.html#about">About</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap ad lab">
+      <p class="crumbs"><a href="./teaching.html">Teaching</a> / <a href="./algorithm-design.html">Algorithm Design</a> / Divide and Conquer I</p>
+      <div class="page-head">
+        <p class="eyebrow">Interactive lesson · Chapter 5 · Divide and Conquer</p>
+        <h1>Divide and Conquer I: sorting, recurrences, inversions and selection</h1>
+        <p>
+          Split a problem into smaller copies of itself, solve the copies, and combine the answers. Watch mergesort do it, change the numbers in a recurrence
+          to see why the running time is what it is, then use the same merge idea to count inversions, and finish with a way to find the median without sorting.
+        </p>
+        <p class="course-note">
+          For <strong>Algorithm Design</strong> (FTU, undergraduate). This page goes with the lecture slides
+          <a href="https://www.cs.princeton.edu/~wayne/kleinberg-tardos/pdf/05DivideAndConquerI.pdf" target="_blank" rel="noopener">05 Divide and Conquer I</a> and
+          <a href="https://www.cs.princeton.edu/~wayne/kleinberg-tardos/pdf/05DivideAndConquerII.pdf" target="_blank" rel="noopener">05 Divide and Conquer II</a>
+          by Kevin Wayne, which follow Kleinberg and Tardos, <i>Algorithm Design</i>. The animations are my own; slide numbers are given so you can switch between the two.
+        </p>
+        <p class="small-text muted">
+          Sections: <a href="#sort">1 Mergesort</a> · <a href="#recur">2 Recurrence explorer</a> · <a href="#unroll">3 Unrolling and telescoping</a> · <a href="#inv">4 Counting inversions</a> · <a href="#select">5 Selection</a> · <a href="#summary">6 Summary</a>
+        </p>
+      </div>
+
+      <noscript><p class="empty">These visualisations need JavaScript.</p></noscript>
+
+      <!-- 1. mergesort -->
+      <section class="block" id="sort">
+        <p class="eyebrow">1 · Mergesort (Part I slides 6–13)</p>
+        <h2 class="h2">Mergesort and its recursion tree</h2>
+        <p class="muted">
+          <b>Divide</b> the array into two halves, <b>conquer</b> by sorting each half recursively (an array of one number is already sorted), then <b>combine</b> by
+          <b>merging</b> the two sorted halves: repeatedly compare the fronts of the two runs and copy the smaller one. The picture is the recursion tree.
+          Each box is a piece of the array; bars are the numbers. First the tree grows downwards (divide), then it is filled in from the bottom (merge).
+          In a merge, the green bar is the one copied, the amber bar is the one that lost the comparison, and grey bars are already used.
+        </p>
+        <div class="toolbar" role="group" aria-label="Mergesort input">
+          <label class="field inline">Numbers <input type="text" class="wide" id="ms-input" aria-describedby="ms-err" /></label>
+          <button class="btn small btn-primary" id="ms-apply" type="button">Use these</button>
+          <label class="field inline">Preset <select id="ms-preset"></select></label>
+          <label class="field inline">Size <input type="range" id="ms-n" min="4" max="16" value="10" /> <output id="ms-n-out">10</output></label>
+          <button class="btn small" id="ms-random" type="button">🎲 Random permutation</button>
+        </div>
+        <p class="err" id="ms-err" role="alert"></p>
+        <div id="ms-player"></div>
+        <div class="vcard"><h3>Recursion tree <span class="hint">box = piece of the array · dashed = not sorted yet · green = sorted</span></h3><svg id="ms-svg" class="wide" role="img" aria-label="Mergesort recursion tree with array bars"></svg></div>
+        <div class="narr" id="ms-narr" aria-live="polite"></div>
+        <div class="counters" id="ms-cnt"></div>
+        <h3 class="h3" style="margin:22px 0 6px;font:600 1.05rem var(--serif)">Does the input shape matter?</h3>
+        <p class="note">Mergesort never looks at the order of the input to decide what to do, so its cost barely changes. The number of comparisons always stays below the worst-case bound, which is about n log₂ n.</p>
+        <div class="card tbl"><table class="sb" id="ms-shape"></table></div>
+        <p class="note"><b>Predict first:</b> before pressing play, guess how many comparisons mergesort needs on the reversed input and on the sorted input. Then check the table. Why is sorted input cheaper? (Hint: look at what happens when one run empties early.)</p>
+      </section>
+
+      <!-- 2. recurrence explorer -->
+      <section class="block" id="recur">
+        <p class="eyebrow">2 · Recurrences and the master theorem (Part II slides 3–11)</p>
+        <h2 class="h2">Recurrence explorer: T(n) = a·T(n/b) + f(n)</h2>
+        <p class="muted">
+          Many divide-and-conquer algorithms split a problem of size n into <b>a</b> subproblems of size n/b and spend f(n) on dividing and combining.
+          Draw the recursion tree: level i has a<sup>i</sup> nodes of size n/b<sup>i</sup>. The running time is the sum of the work on all levels.
+          Choose a, b and f(n) = n<sup>c</sup> (optionally times log n), then step through the levels. The bars on the right are the work per level. The master theorem is just the question: <i>which level wins?</i>
+          (Case numbers differ between textbooks and slides, so here the three cases are named.)
+        </p>
+        <div class="toolbar" role="group" aria-label="Recurrence parameters">
+          <label class="field inline">Preset <select id="rc-preset"></select></label>
+          <label class="field inline">a (subproblems) <input type="range" id="rc-a" min="1" max="8" value="2" /> <output id="rc-a-out">2</output></label>
+          <label class="field inline">b (shrink factor) <select id="rc-b"><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></label>
+          <label class="field inline">f(n) = n<sup>c</sup>, c = <select id="rc-d"><option value="0">0 (constant)</option><option value="0.5">0.5</option><option value="1" selected>1</option><option value="1.5">1.5</option><option value="2">2</option><option value="3">3</option></select></label>
+          <label class="field inline"><input type="checkbox" id="rc-k" /> × log n</label>
+          <label class="field inline">Levels L <input type="range" id="rc-L" min="2" max="10" value="6" /> <output id="rc-L-out">6</output></label>
+        </div>
+        <div id="rc-player"></div>
+        <div class="grid2">
+          <div class="vcard"><h3>Recursion tree <span class="hint">one dot = one subproblem</span></h3><svg id="rc-tree" role="img" aria-label="Recursion tree level by level"></svg></div>
+          <div class="vcard"><h3>Work per level <span class="hint">nodes × cost each = level work</span></h3><svg id="rc-bars" role="img" aria-label="Work per level bar chart"></svg></div>
+        </div>
+        <div class="narr" id="rc-narr" aria-live="polite"></div>
+        <div class="counters" id="rc-cnt"></div>
+        <div class="card sidebox" style="margin-top:10px">
+          <h4>Master theorem for this recurrence</h4>
+          <div class="formula" id="rc-theta" style="font-size:1.15rem"></div>
+          <p class="small-text muted" id="rc-facts" style="margin:6px 0 0"></p>
+        </div>
+        <div class="cases">
+          <div class="case-box" id="rc-case-root"><h4>Root-heavy: c &gt; log<sub>b</sub> a</h4>Work shrinks geometrically down the tree. The top level dominates. <b>T(n) = Θ(n<sup>c</sup>)</b> (times log<sup>k</sup> n if f has one).</div>
+          <div class="case-box" id="rc-case-balanced"><h4>Balanced: c = log<sub>b</sub> a</h4>Every level costs about the same, and there are log n levels. <b>T(n) = Θ(n<sup>c</sup> log n)</b>.</div>
+          <div class="case-box" id="rc-case-leaves"><h4>Leaf-heavy: c &lt; log<sub>b</sub> a</h4>Work grows geometrically down the tree. The leaves dominate. <b>T(n) = Θ(n<sup>log<sub>b</sub> a</sup>)</b>.</div>
+        </div>
+        <p class="note">Questions: set a = 2, b = 2 and slide c from 0 to 3. At which value of c does the winner switch from the leaves to the root? Why does c = 1 (mergesort) sit exactly on the boundary? Then tick “× log n”: the theorem on the slides does not cover it directly, but the picture still tells you the answer (for the balanced case one extra log factor).</p>
+      </section>
+
+      <!-- 3. unrolling -->
+      <section class="block" id="unroll">
+        <p class="eyebrow">3 · Why it is n log n (Part I slides 9–13)</p>
+        <h2 class="h2">Unrolling and telescoping</h2>
+        <p class="muted">
+          Mergesort’s recurrence is T(n) = 2T(n/2) + n with T(1) = 0. Two ways to solve it without guessing. <b>Unrolling</b> replaces T(n/2) by its own definition again and again until size 1 is reached.
+          <b>Telescoping</b> divides by n first, so every line has the same shape and the middle terms cancel when you add the lines. Slide the number of unrolling steps and compare the two columns.
+        </p>
+        <div class="toolbar" role="group" aria-label="Unrolling controls">
+          <label class="field inline">n = 2<sup>L</sup>, L = <input type="range" id="un-L" min="1" max="6" value="4" /> <output id="un-L-out">4</output></label>
+          <label class="field inline">Steps shown <input type="range" id="un-j" min="0" max="4" value="1" /> <output id="un-j-out">1</output></label>
+          <button class="btn small" id="un-all" type="button">Show everything</button>
+        </div>
+        <div class="grid2">
+          <div class="card"><h4 class="card-title">Unrolling</h4><div class="unroll" id="un-lines"></div></div>
+          <div class="card"><h4 class="card-title">Telescoping</h4><div class="unroll" id="un-tel" style="font-family:var(--sans);font-size:14.5px;line-height:1.8"></div></div>
+        </div>
+        <div class="narr" id="un-narr" aria-live="polite"></div>
+        <p class="note" id="un-check"></p>
+        <h3 class="h3" style="margin:22px 0 6px;font:600 1.05rem var(--serif)">The general pattern is a geometric series</h3>
+        <p class="note">For T(n) = a·T(n/b) + n<sup>c</sup>, level i costs a<sup>i</sup>·(n/b<sup>i</sup>)<sup>c</sup> = n<sup>c</sup>·r<sup>i</sup> with r = a/b<sup>c</sup>. Adding the levels is adding a geometric series, and the size of r decides everything. This is why the three cases of the master theorem exist.</p>
+        <div class="card tbl"><table class="sb" id="un-geo"></table></div>
+      </section>
+
+      <!-- 4. inversions -->
+      <section class="block" id="inv">
+        <p class="eyebrow">4 · Counting inversions (Part I slides 20–26)</p>
+        <h2 class="h2">Counting inversions with merge-and-count</h2>
+        <p class="muted">
+          Two rankings of the same items differ by the number of <b>inversions</b>: pairs i &lt; j with a<sub>i</sub> &gt; a<sub>j</sub> (a bigger number sitting before a smaller one).
+          Checking all pairs takes Θ(n²). The divide-and-conquer idea: count inversions inside the left half, inside the right half, and <b>across</b> the two halves.
+          If both halves are sorted the across-pairs are easy to count <i>while merging</i>: whenever an element of the right run is copied out, every element still waiting in the left run is bigger than it and comes before it, so add that many inversions.
+          Red bars below are those waiting elements. The triangle shows all pairs (row i, column j); rings are inversions and fill in as they are counted.
+        </p>
+        <div class="toolbar" role="group" aria-label="Inversion input">
+          <label class="field inline">Numbers <input type="text" class="wide" id="iv-input" aria-describedby="iv-err" /></label>
+          <button class="btn small btn-primary" id="iv-apply" type="button">Use these</button>
+          <label class="field inline">Preset <select id="iv-preset"></select></label>
+          <label class="field inline">Size <input type="range" id="iv-n" min="4" max="14" value="10" /> <output id="iv-n-out">10</output></label>
+          <button class="btn small" id="iv-random" type="button">🎲 Random permutation</button>
+        </div>
+        <p class="err" id="iv-err" role="alert"></p>
+        <div id="iv-player"></div>
+        <div class="grid3">
+          <div class="vcard"><h3>Sort-and-count tree <span class="hint">red = waiting left elements that form inversions</span></h3><svg id="iv-svg" class="wide" role="img" aria-label="Merge and count recursion tree"></svg></div>
+          <div class="vcard"><h3>All pairs <span class="hint">ring = inversion, filled = counted</span></h3><div id="iv-matrix"></div></div>
+        </div>
+        <div class="narr" id="iv-narr" aria-live="polite"></div>
+        <div class="counters" id="iv-cnt"></div>
+        <p class="note" id="iv-brute"></p>
+        <h3 class="h3" style="margin:22px 0 6px;font:600 1.05rem var(--serif)">Brute force against merge-and-count</h3>
+        <div class="card tbl"><table class="sb" id="iv-growth"></table></div>
+        <p class="note"><b>Predict:</b> in the preset “Reverse sorted”, which merge counts the most inversions? Check that the total is n(n−1)/2.</p>
+      </section>
+
+      <!-- 5. selection -->
+      <section class="block" id="select">
+        <p class="eyebrow">5 · Selection and median of medians (Part I slides 41–60)</p>
+        <h2 class="h2">Finding the k-th smallest without sorting</h2>
+        <p class="muted">
+          The <b>median</b> is the middle value, k = ⌊(n+1)/2⌋. Sorting finds it in O(n log n), but we only need one value. Quickselect picks a pivot, splits the numbers into smaller, equal and larger, and continues with the one part that must contain the answer.
+          It is fast only if the pivot is not extreme. <b>Median of medians</b> guarantees a good pivot: cut the numbers into groups of five, take each group’s median, and use the median of those medians (found by a recursive call) as the pivot.
+          Try the three pivot rules and compare the counters. This section shows the top-level rounds; the recursive call that finds the pivot is summarised by its comparison count.
+        </p>
+        <div class="toolbar" role="group" aria-label="Selection input">
+          <label class="field inline">Numbers <input type="text" class="wide" id="sl-input" aria-describedby="sl-err" /></label>
+          <label class="field inline">k <input type="number" id="sl-k" min="1" value="1" /></label>
+          <button class="btn small" id="sl-median" type="button">k = median</button>
+          <label class="field inline">Pivot rule <select id="sl-strat"><option value="mom">median of medians</option><option value="first">first element</option><option value="random">random element</option></select></label>
+          <button class="btn small btn-primary" id="sl-apply" type="button">Run</button>
+          <label class="field inline">Preset <select id="sl-preset"></select></label>
+        </div>
+        <p class="err" id="sl-err" role="alert"></p>
+        <div id="sl-player"></div>
+        <div class="selview" id="sl-view" aria-label="Current round"></div>
+        <div class="narr" id="sl-narr" aria-live="polite"></div>
+        <div class="counters" id="sl-cnt"></div>
+        <p class="note" id="sl-check"></p>
+        <div class="card tbl" style="margin-top:10px"><table class="sb" id="sl-hist"></table></div>
+        <p class="note"><b>Explore:</b> on the preset “Sorted 1..40” the first-element pivot throws away only one number per round. Switch to median of medians. Why does the pivot rule not matter for the correctness of the answer, only for the speed? With the slide-45 example, how many numbers are guaranteed to be at most the pivot?</p>
+        <p class="note">Why groups of 5? The recurrence is T(n) = T(n/5) + T(7n/10) + Θ(n) and 1/5 + 7/10 &lt; 1, so the work shrinks geometrically from the top and the total is Θ(n). With groups of 3 the two fractions add up to 1 and the argument fails.</p>
+      </section>
+
+      <!-- 6. summary -->
+      <section class="block" id="summary">
+        <p class="eyebrow">6 · Summary</p>
+        <h2 class="h2">Cheat-sheet</h2>
+        <div class="card tbl">
+          <table class="sb">
+            <thead><tr><th>Problem</th><th>Divide / combine</th><th>Recurrence</th><th class="num">Time</th></tr></thead>
+            <tbody>
+              <tr><td><b>Mergesort</b></td><td>Halves / merge two sorted lists in linear time</td><td>2T(n/2) + n</td><td class="num">Θ(n log n)</td></tr>
+              <tr><td><b>Counting inversions</b></td><td>Halves / merge-and-count across pairs</td><td>2T(n/2) + n</td><td class="num">Θ(n log n)</td></tr>
+              <tr><td><b>Median of medians</b></td><td>Groups of 5 / partition around a guaranteed good pivot</td><td>T(n/5) + T(7n/10) + n</td><td class="num">Θ(n)</td></tr>
+              <tr><td><b>Closest pair</b>, <b>Karatsuba</b>, <b>FFT</b></td><td colspan="3">see <a href="./dc-2.html">Part II</a></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small-text muted" style="margin-top:10px">Comparison-based sorting needs Ω(n log n) comparisons (slides 14–17), so mergesort is optimal. Selection escapes that bound because it does not need the whole order.</p>
+        <h3 class="h3" style="margin:26px 0 6px;font:600 1.15rem var(--serif)">Questions to explore</h3>
+        <ol class="try">
+          <li><b>Merging cost.</b> What is the fewest and the most comparisons to merge runs of sizes p and q? Find inputs in section 1 that achieve each.</li>
+          <li><b>Where does the n come from?</b> In the recursion tree, every level handles n elements in total. How many levels are there, and why does that give n log₂ n?</li>
+          <li><b>Master theorem.</b> Predict the case for T(n) = 4T(n/2) + n, then 4T(n/2) + n², then 4T(n/2) + n³. Check each in section 2.</li>
+          <li><b>Stability.</b> The merge takes from the left run when the fronts are equal. What would go wrong in the inversion count if it took from the right run instead?</li>
+          <li><b>Pivot.</b> Give an input where the first-element pivot needs about n²/2 comparisons in total. Does the random-pivot rule help?</li>
+        </ol>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>Algorithms and examples follow Kleinberg and Tardos, <i>Algorithm Design</i>, and Kevin Wayne’s lecture slides (Princeton). Animations by Vinh Dang.</p>
+        <p><a href="./algorithm-design.html">← Algorithm Design</a> · <a href="./dc-2.html">Next: Part II, closest pair, Karatsuba and FFT →</a></p>
+      </div>
+    </footer>
+
+    <script src="./dc-algo.js"></script>
+    <script src="./dc-viz.js"></script>
+    <script src="./dc-1.js"></script>
+  </body>
+</html>
