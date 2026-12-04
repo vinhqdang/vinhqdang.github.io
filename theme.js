@@ -1,7 +1,5 @@
 // Theme switcher: applies the saved theme before first paint, then adds a small palette menu to the header.
 (function () {
-  // Paper is the site theme. Set SWITCHER to true to bring back the palette menu and the other themes.
-  var SWITCHER = false;
   var KEY = "vd-theme";
   var THEMES = [
     { id: "auto", name: "Auto", sw: ["#fbfaf7", "#2457d6", "#12151c"] },
@@ -38,14 +36,9 @@
     try { if (!id || id === "auto") localStorage.removeItem(KEY); else localStorage.setItem(KEY, id); } catch (e) {}
     document.dispatchEvent(new CustomEvent("themechange", { detail: id }));
   }
-  if (SWITCHER) apply(read());
-  else {
-    root.setAttribute("data-theme", "paper");
-    try { localStorage.removeItem(KEY); } catch (e) {}
-  }
+  apply(read());
 
   function build() {
-    if (!SWITCHER) return;
     var wrap = document.querySelector(".site-header .wrap");
     if (!wrap || wrap.querySelector(".theme-switch")) return;
     var box = document.createElement("div");
