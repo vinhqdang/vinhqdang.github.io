@@ -5,9 +5,9 @@ window.siteUpdates = [
     type: "Award",
     title: "Elsevier Mathematical Sciences Sponsorship Fund awards US$4,000 to Cất Cánh, an AI competition pathway for women with disabilities",
     summary:
-      "Our project \"Cất Cánh (Takeoff): An Inclusive AI Competition Pathway for Women with Disabilities\" has been selected for a US$4,000 grant from Elsevier's 2026 Mathematical Sciences Sponsorship Fund, in the category of gender equality and accessibility for mathematicians with disabilities. The selection committee placed the application among the strongest it received this year. The grant will support the initiative at British University Vietnam.",
-    href: "https://www.elsevier.com/subject/mathematics/mathematical-sciences-sponsorship-fund",
-    cta: "About the fund",
+      "Our project \"Cất Cánh (Takeoff): An Inclusive AI Competition Pathway for Women with Disabilities\" has been selected for a US$4,000 grant from Elsevier's 2026 Mathematical Sciences Sponsorship Fund, in the category of gender equality and accessibility for mathematicians with disabilities. It is a free pathway for women with disabilities in Vietnam who are new to AI, with three stages: learn the basics at their own pace, build a team project on a real problem, and take the best work to AI competitions. The project has its own website, and the initiative is run from British University Vietnam.",
+    href: "https://inclusive-ai-pathway.github.io/",
+    cta: "Visit the project site",
     featured: true
   },
   {
