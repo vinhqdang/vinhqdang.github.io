@@ -36,11 +36,11 @@
         <p>
           Animations and interactive visualisations for the course. The course follows Kleinberg and Tardos, <i>Algorithm Design</i>,
           and the lecture slides by Kevin Wayne (Princeton) are excellent. These pages add what a static slide cannot: you can run the algorithm one step at a time,
-          change the input, break it, and see why it works. I am putting the most effort into the later chapters, where the ideas are hardest to see.
+          change the input, break it, and see why it works. Each page checks its algorithm against a brute-force or independent reference, so what you see is what the algorithm really does.
         </p>
         <p class="status-note">
-          <b>Work in progress.</b> I am building this chapter by chapter, in the order of the lectures. <b>Network Flow</b> comes first because it is the topic being taught
-          this week. The other chapters will be filled in gradually; the roadmap below shows what is ready and what is planned.
+          Every chapter now has interactive lessons, in the order of the book. Each page goes with the matching lecture slides, runs one step at a time,
+          and lets you change the input.
         </p>
         <p class="small-text muted" style="font:14px var(--sans)">
           Book and slides:
@@ -50,11 +50,23 @@
 
       <section class="block" style="border-top:0;margin-top:0;padding-top:0">
         <h2 class="h2">Roadmap</h2>
-        <ol class="roadmap">
-          <li class="rm now">
+                <ol class="roadmap">
+          <li class="rm"><span class="no">1</span><h3>Stable Matching</h3><span class="tag">Ready</span><p>Gale–Shapley step by step: proposals and engagements, a stability checker that finds blocking pairs, and who is better off.</p>
+            <div class="links"><a href="./stable-matching.html">Gale–Shapley lab →</a></div></li>
+          <li class="rm"><span class="no">2</span><h3>Basics of Algorithm Analysis</h3><span class="tag">Ready</span><p>Growth rates on a plot, counting operations in small loops, and a priority queue as a binary heap.</p>
+            <div class="links"><a href="./algorithm-analysis.html">Analysis and heaps →</a></div></li>
+          <li class="rm"><span class="no">3</span><h3>Graphs</h3><span class="tag">Ready</span><p>Build a graph and run BFS and DFS on it; bipartite testing with an odd-cycle certificate, strong connectivity and topological order.</p>
+            <div class="links"><a href="./graphs-1.html">Part I · BFS and DFS →</a><a href="./graphs-2.html">Part II · Bipartite and DAGs →</a></div></li>
+          <li class="rm"><span class="no">4</span><h3>Greedy Algorithms</h3><span class="tag">Ready</span><p>Interval scheduling and lateness with the exchange argument, then Dijkstra, Prim and Kruskal, clustering and Huffman codes.</p>
+            <div class="links"><a href="./greedy-1.html">Part I · Scheduling →</a><a href="./greedy-2.html">Part II · Graphs and codes →</a></div></li>
+          <li class="rm"><span class="no">5</span><h3>Divide and Conquer</h3><span class="tag">Ready</span><p>Mergesort and recurrences, counting inversions and selection, then closest pair, Karatsuba and the FFT.</p>
+            <div class="links"><a href="./dc-1.html">Part I · Recurrences →</a><a href="./dc-2.html">Part II · Geometry and FFT →</a></div></li>
+          <li class="rm"><span class="no">6</span><h3>Dynamic Programming</h3><span class="tag">Ready</span><p>Weighted intervals, knapsack and segmented least squares, then sequence alignment and Bellman–Ford.</p>
+            <div class="links"><a href="./dp-1.html">Part I · Intervals and knapsack →</a><a href="./dp-2.html">Part II · Alignment and paths →</a></div></li>
+          <li class="rm">
             <span class="no">7</span>
             <h3>Network Flow</h3>
-            <span class="tag">Ready this week</span>
+            <span class="tag">Ready</span>
             <p>Maximum flow and minimum cut, the algorithms that compute them, and the problems that reduce to them.</p>
             <div class="links">
               <a href="./network-flow-1.html">Part I · Max flow and min cut →</a>
@@ -67,14 +79,18 @@
               <b>Part III</b> (ready): the assignment problem, prices and reduced costs, successive shortest paths.
             </p>
           </li>
-          <li class="rm"><span class="no">1</span><h3>Stable Matching</h3><span class="tag">Planned</span><p>Gale–Shapley, step by step, with proposals and engagements.</p></li>
-          <li class="rm"><span class="no">2</span><h3>Basics of Algorithm Analysis</h3><span class="tag">Planned</span><p>Growth rates, running time, priority queues.</p></li>
-          <li class="rm"><span class="no">3</span><h3>Graphs</h3><span class="tag">Planned</span><p>BFS, DFS, connected components, bipartite graphs, DAGs.</p></li>
-          <li class="rm"><span class="no">4</span><h3>Greedy Algorithms</h3><span class="tag">Planned</span><p>Interval scheduling, shortest paths, minimum spanning trees, clustering, Huffman codes.</p></li>
-          <li class="rm"><span class="no">5</span><h3>Divide and Conquer</h3><span class="tag">Planned</span><p>Mergesort, counting inversions, closest pair, fast multiplication.</p></li>
-          <li class="rm"><span class="no">6</span><h3>Dynamic Programming</h3><span class="tag">Planned</span><p>Weighted interval scheduling, knapsack, sequence alignment, shortest paths with negative edges.</p></li>
-          <li class="rm"><span class="no">8</span><h3>NP and Computational Intractability</h3><span class="tag">Planned</span><p>Polynomial-time reductions, NP-completeness.</p></li>
-          <li class="rm"><span class="no">9–13</span><h3>Further topics</h3><span class="tag">Planned</span><p>PSPACE, extending tractability, approximation algorithms, local search, randomized algorithms.</p></li>
+          <li class="rm"><span class="no">8</span><h3>NP and Computational Intractability</h3><span class="tag">Ready</span><p>Polynomial-time reductions you can watch (3-SAT to independent set), and a map of NP-complete problems with a SAT solver race.</p>
+            <div class="links"><a href="./np-1.html">Part I · Reductions →</a><a href="./np-2.html">Part II · The map →</a></div></li>
+          <li class="rm"><span class="no">9</span><h3>PSPACE</h3><span class="tag">Ready</span><p>Quantified Boolean formulas as a game between two players, with a playable game tree.</p>
+            <div class="links"><a href="./np-3.html">PSPACE game →</a></div></li>
+          <li class="rm"><span class="no">10</span><h3>Extending the Limits of Tractability</h3><span class="tag">Ready</span><p>Vertex cover by a bounded search tree, and independent set solved by dynamic programming on trees.</p>
+            <div class="links"><a href="./tractability.html">Easy special cases →</a></div></li>
+          <li class="rm"><span class="no">11</span><h3>Approximation Algorithms</h3><span class="tag">Ready</span><p>Vertex cover by matching, load balancing and k-center, each with its guarantee drawn on the picture.</p>
+            <div class="links"><a href="./approximation.html">Approximation lab →</a></div></li>
+          <li class="rm"><span class="no">12</span><h3>Local Search</h3><span class="tag">Ready</span><p>Max-Cut by single flips, local versus global optima, and simulated annealing.</p>
+            <div class="links"><a href="./local-search.html">Local search lab →</a></div></li>
+          <li class="rm"><span class="no">13</span><h3>Randomized Algorithms</h3><span class="tag">Ready</span><p>Contention resolution, randomized quicksort and Karger's min-cut, with seeded runs you can repeat.</p>
+            <div class="links"><a href="./randomized.html">Randomized lab →</a></div></li>
         </ol>
       </section>
     </main>
