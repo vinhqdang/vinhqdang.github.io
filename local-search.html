@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Local Search | Algorithm Design | Vinh Dang</title>
+    <meta name="description" content="Interactive animations for local search: Max-Cut by single flips, the search landscape with local and global optima, and simulated annealing with the Metropolis rule. For Algorithm Design (FTU)." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./fetch-execute.css" />
+    <link rel="stylesheet" href="./algo.css" />
+    <link rel="stylesheet" href="./approx.css" />
+      <script src="./theme.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="./index.html">Vinh Dang</a>
+        <nav class="site-nav" aria-label="Primary">
+          <a href="./updates.html">News</a>
+          <a href="./index.html#research">Research</a>
+          <a href="./publications.html">Publications</a>
+          <a href="./teaching.html" aria-current="page">Teaching</a>
+          <a href="./talks.html">Talks</a>
+          <a href="./index.html#about">About</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap ad lab">
+      <p class="crumbs"><a href="./teaching.html">Teaching</a> / <a href="./algorithm-design.html">Algorithm Design</a> / Local Search</p>
+      <div class="page-head">
+        <p class="eyebrow">Interactive lesson · Chapter 12 · Local Search</p>
+        <h1>Local search: climb the hill, then try not to get stuck</h1>
+        <p>
+          Start with any solution and keep making small improvements until none is possible. That is <b>local search</b>. It is simple and often good, but it can stop at a solution that is only the best
+          <i>nearby</i>. Here you will run it on the Max-Cut problem, look at the whole landscape of solutions, and then see how a bit of controlled randomness (simulated annealing) can escape.
+        </p>
+        <p class="course-note">
+          For <strong>Algorithm Design</strong> (FTU, undergraduate). This page goes with the lecture slides
+          <a href="https://www.cs.princeton.edu/~wayne/kleinberg-tardos/pdf/12LocalSearch.pdf" target="_blank" rel="noopener">12 Local Search</a>
+          by Kevin Wayne, which follow Kleinberg and Tardos, <i>Algorithm Design</i>. The animations are my own; slide numbers are given so you can switch between the two.
+        </p>
+        <p class="small-text muted">
+          Sections: <a href="#flip">1 Max-Cut by single flips</a> · <a href="#land">2 The landscape</a> · <a href="#sa">3 Simulated annealing</a> · <a href="#summary">4 Summary</a>
+        </p>
+      </div>
+
+      <noscript><p class="empty">These visualisations need JavaScript.</p></noscript>
+
+      <!-- 1. flips -->
+      <section class="block" id="flip">
+        <p class="eyebrow">1 · Max-Cut by single flips (slides 21–26, and Hopfield networks 13–19)</p>
+        <h2 class="h2">Max-Cut: flip one node at a time</h2>
+        <p class="muted">
+          Split the nodes into two sides, A and B. An edge is <b>cut</b> if its ends are on different sides. We want to cut as many edges as possible (Max-Cut, NP-hard).
+          Local search: while some node has <i>more neighbours on its own side than on the other side</i>, flip that node. Each flip raises the number of cut edges by at least 1, so the
+          cut size acts as a <b>potential function</b> that can only go up, and the search must stop after at most <i>m</i> flips. Where it stops, every node has at least half of its neighbours across the cut.
+          The same state-flipping idea is the Hopfield network algorithm on slides 13 to 19.
+        </p>
+        <div class="toolbar" role="group" aria-label="Max-Cut controls">
+          <label class="field inline">Graph <select id="fl-pre"></select></label>
+          <label class="field inline">Which node to flip <select id="fl-rule"><option value="first">lowest-numbered improving</option><option value="best">largest gain</option><option value="random">random improving</option></select></label>
+          <label class="field inline">Click a node to <select id="fl-mode"><option value="none">do nothing (drag to move)</option><option value="play">flip it myself</option><option value="edit">add or remove edges</option></select></label>
+          <button class="btn small" id="fl-start0" type="button">Start: everyone in A</button>
+          <button class="btn small" id="fl-startr" type="button">🎲 Random start</button>
+          <button class="btn small" id="fl-new" type="button" hidden>🎲 New random graph</button>
+        </div>
+        <p class="preset-desc" id="fl-desc"></p>
+        <div id="fl-player"></div>
+        <div class="grid3">
+          <div class="vcard"><h3>Graph and cut <span class="hint" id="fl-hint">drag nodes to rearrange</span></h3><svg id="fl-svg" role="img" aria-label="Graph with a cut"></svg></div>
+          <div class="side">
+            <div class="vcard"><h3>Potential function: cut size</h3><svg id="fl-plot" class="chart fit" role="img" aria-label="Cut size after each flip"></svg></div>
+            <div class="card sidebox" id="fl-info" style="margin-top:12px"></div>
+          </div>
+        </div>
+        <div class="legend" aria-label="Legend">
+          <span>blue node = side A</span><span>orange node = side B</span><span><i class="bd"></i>cut edge</span><span>dashed outline and “+k” = flipping this node gains k</span><span>purple ring = node just flipped</span>
+        </div>
+        <div class="narr" id="fl-narr" aria-live="polite"></div>
+        <div class="counters" id="fl-cnt"></div>
+      </section>
+
+      <!-- 2. landscape -->
+      <section class="block" id="land">
+        <p class="eyebrow">2 · Local versus global optimum (slides 4–6, 22–26)</p>
+        <h2 class="h2">The landscape of all solutions</h2>
+        <p class="muted">
+          A graph with <i>n</i> nodes has 2<sup>n</sup> possible cuts. The chart lists all of them (one thin bar per cut, height = number of edges cut). The order is a Gray code,
+          so neighbours in the list differ by one flip, but every cut also has other neighbours far away in the list. <b>Click the chart</b> to choose a starting cut; local search (largest gain first) then climbs.
+          Orange bars are <b>local optima</b>: no single flip improves them. The green bars are <b>global optima</b>: the best cuts of all.
+        </p>
+        <div class="toolbar" role="group" aria-label="Landscape controls">
+          <label class="field inline">Graph <select id="ld-pre"></select></label>
+          <button class="btn small" id="ld-rand" type="button">🎲 Random start</button>
+          <button class="btn small" id="ld-new" type="button" hidden>🎲 New random graph</button>
+        </div>
+        <p class="preset-desc" id="ld-desc"></p>
+        <div id="ld-player"></div>
+        <div class="vcard"><h3>All 2<sup id="ld-n"></sup> cuts <span class="hint">click to choose where to start</span></h3><svg id="ld-svg" class="ls-land wide" viewBox="0 0 700 230" role="img" aria-label="Cut size of every assignment, with local and global optima marked"></svg></div>
+        <div class="legend" aria-label="Legend"><span><i class="ok"></i>global optimum</span><span><i style="border-color:var(--sat)"></i>local optimum</span><span><i class="hot"></i>search path</span><span><i class="dash"></i>starting cut</span></div>
+        <div class="grid2">
+          <div class="narr" id="ld-narr" aria-live="polite" style="margin-top:0"></div>
+          <div class="card table-scroll"><h4 class="card-title">Where does local search end up?</h4><table class="sb" id="ld-table"></table></div>
+        </div>
+        <div class="counters" id="ld-cnt"></div>
+      </section>
+
+      <!-- 3. annealing -->
+      <section class="block" id="sa">
+        <p class="eyebrow">3 · Metropolis and simulated annealing (slides 8–11)</p>
+        <h2 class="h2">Simulated annealing: sometimes accept a worse cut</h2>
+        <p class="muted">
+          Plain local search never goes downhill, so it gets stuck. The <b>Metropolis rule</b> proposes a random flip. If the cut does not get smaller, accept it. If it gets smaller by <i>d</i> edges, accept it anyway
+          with probability e<sup>−d/T</sup>, where <i>T</i> is the <b>temperature</b>. A hot system (large T) wanders freely, a cold one (small T) is almost greedy. <b>Annealing</b> lowers T slowly so the search wanders first and settles later.
+          Try a constant temperature first, then switch on cooling.
+        </p>
+        <div class="toolbar" role="group" aria-label="Annealing controls">
+          <label class="field inline">Graph <select id="sa-pre"></select></label>
+          <label class="field inline">Temperature T <input type="range" id="sa-T" min="0.05" max="3" step="0.05" value="1" aria-label="Temperature" /> <output id="sa-Tout">1.00</output></label>
+          <label class="field inline"><input type="checkbox" id="sa-cool" /> Cool automatically (T × 0.995 per move)</label>
+          <button class="btn small" id="sa-1000" type="button">Run 1000 moves</button>
+          <button class="btn small" id="sa-new" type="button">🎲 New random run</button>
+          <label class="field inline">Seed <input type="number" class="seedbox" id="sa-seed" min="1" max="999999" aria-label="Random seed" /></label>
+        </div>
+        <p class="preset-desc" id="sa-desc"></p>
+        <div id="sa-player"></div>
+        <div class="grid3">
+          <div class="vcard"><h3>Graph and cut <span class="hint">green ring = accepted · red dashed ring = rejected</span></h3><svg id="sa-svg" role="img" aria-label="Graph with the current cut"></svg></div>
+          <div class="side"><div class="card sidebox" id="sa-info"></div></div>
+        </div>
+        <div class="vcard" style="margin-top:12px"><h3>Cut size over time <span class="hint">orange = current, green = best so far</span></h3><svg id="sa-plot" class="chart wide" role="img" aria-label="Cut size over time"></svg></div>
+        <div class="narr" id="sa-narr" aria-live="polite"></div>
+        <div class="counters" id="sa-cnt"></div>
+      </section>
+
+      <!-- 4. summary -->
+      <section class="block" id="summary">
+        <p class="eyebrow">4 · Summary (slides 2, 6, 11, 23)</p>
+        <h2 class="h2">Cheat-sheet</h2>
+        <div class="card table-scroll">
+          <table class="sb">
+            <thead><tr><th>Idea</th><th>What it does</th><th>What you can say about it</th></tr></thead>
+            <tbody>
+              <tr><td><b>Local search</b></td><td>Move to a better neighbour until none exists</td><td>Stops at a <i>local</i> optimum; no promise about the global one in general</td></tr>
+              <tr><td><b>Max-Cut, single flip</b></td><td>Flip a node with more same-side than cross-side neighbours</td><td>At most m flips (potential argument); final cut ≥ m/2 ≥ OPT/2</td></tr>
+              <tr><td><b>Metropolis rule</b></td><td>Accept a worse move with probability e<sup>−d/T</sup></td><td>High T explores, low T exploits</td></tr>
+              <tr><td><b>Simulated annealing</b></td><td>Metropolis with slowly falling T</td><td>Often escapes local optima; needs a good cooling schedule and has no worst-case guarantee</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small-text muted" style="margin-top:10px">The factor-2 guarantee needs a proof; the lecture gives it on slide 23: at a local optimum every node has at least half of its edges cut, so at least half of all edges are cut. With positive weights the argument is the same, and the plain flip search can then take many more than m flips (slide 24).</p>
+        <h3 class="h3" style="margin:26px 0 6px;font:600 1.15rem var(--serif)">Questions to explore</h3>
+        <ol class="try">
+          <li><b>Potential.</b> In section 1 start with everybody in A. How many flips are needed? Can the number of flips ever exceed the number of edges?</li>
+          <li><b>Half the edges.</b> Look at the final state. For each node, count neighbours on each side. Why does “every node has at least half its neighbours across” force at least m/2 cut edges?</li>
+          <li><b>Rules.</b> Does the choice of rule (lowest, largest gain, random) change the final cut? Try the trap graph with several random starts.</li>
+          <li><b>Play yourself.</b> Switch to “flip it myself” and try to end at the optimum on the trap graph. Which first moves lead you to the best result?</li>
+          <li><b>Basins.</b> In section 2, which local optimum attracts the most starting cuts? Is it the global one?</li>
+          <li><b>Temperature.</b> In section 3 compare T = 0.1, T = 1 and T = 3 for 1000 moves. Which finds the best cut? Why does T = 3 look like a random walk?</li>
+          <li><b>Cooling.</b> Turn on automatic cooling. Does it end higher than plain local search (the dashed line) most of the time? Try ten random runs.</li>
+        </ol>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>Algorithms and examples follow Kleinberg and Tardos, <i>Algorithm Design</i>, and Kevin Wayne’s lecture slides (Princeton). Animations by Vinh Dang.</p>
+        <p><a href="./algorithm-design.html">← Algorithm Design</a> · <a href="./randomized.html">Next: Randomized algorithms →</a></p>
+      </div>
+    </footer>
+
+    <script src="./approx-viz.js"></script>
+    <script src="./local-algo.js"></script>
+    <script src="./local.js"></script>
+  </body>
+</html>

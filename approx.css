@@ -1,0 +1,119 @@
+/* Shared extra styles for the chapter 10-13 lessons (approximation, local search, randomised algorithms, tractability).
+   Builds on styles.css, fetch-execute.css and algo.css. Colours come from CSS variables so every site theme works. */
+
+.ad { --soft-hot: color-mix(in srgb, var(--hot) 22%, var(--card)); --soft-lvl: color-mix(in srgb, var(--lvl) 20%, var(--card)); --soft-cut: color-mix(in srgb, var(--cutc) 16%, var(--card)); --soft-flow: color-mix(in srgb, var(--flow) 22%, var(--card)); }
+.vcard svg.fit, .vcard svg.gv { min-width: 380px; }
+.vcard svg.wide { min-width: 520px; }
+
+/* generic graph view */
+.gv { width: 100%; height: auto; display: block; touch-action: none; user-select: none; -webkit-user-select: none; }
+.gv .gv-line { stroke: var(--muted); stroke-width: 2.4; stroke-linecap: round; transition: stroke 0.25s, stroke-width 0.25s, opacity 0.25s; }
+.gv .gv-hit { stroke: transparent; stroke-width: 16; }
+.gv .gv-lbg { fill: var(--card); stroke: var(--line); }
+.gv .gv-elab { font: 700 11.5px var(--sans); fill: var(--ink); pointer-events: none; }
+.gv .gv-e.match .gv-line { stroke: var(--hot); stroke-width: 7; }
+.gv .gv-e.try .gv-line { stroke: var(--back); stroke-width: 6; }
+.gv .gv-e.covered .gv-line { stroke: var(--lvl); stroke-width: 3.4; }
+.gv .gv-e.cut .gv-line { stroke: var(--cutc); stroke-width: 5; stroke-dasharray: 9 6; }
+.gv .gv-e.keep .gv-line { stroke: var(--muted); stroke-width: 2; opacity: 0.55; }
+.gv .gv-e.pick .gv-line { stroke: var(--hot); stroke-width: 7; }
+.gv .gv-e.bad .gv-line { stroke: var(--cutc); stroke-width: 6; }
+.gv .gv-e.dim .gv-line { opacity: 0.18; }
+.gv .gv-e.gone { display: none; }
+.gv .gv-n circle { fill: var(--card); stroke: var(--ink); stroke-width: 2; transition: fill 0.25s, stroke 0.25s; }
+.gv .gv-n:focus-visible circle { stroke: var(--accent); stroke-width: 4; }
+.gv .gv-name { font: 700 13.5px var(--sans); fill: var(--ink); pointer-events: none; }
+.gv .gv-sub { font: 600 11px var(--sans); fill: var(--muted); pointer-events: none; paint-order: stroke; stroke: var(--card); stroke-width: 3px; }
+.gv .gv-n.cov circle { fill: var(--soft-hot); stroke: var(--hot); stroke-width: 3.2; }
+.gv .gv-n.hot circle { fill: color-mix(in srgb, var(--hot) 45%, var(--card)); stroke: var(--hot); stroke-width: 4.2; }
+.gv .gv-n.opt circle { stroke: var(--lvl); stroke-width: 4; stroke-dasharray: 5 3; }
+.gv .gv-n.a circle { fill: var(--soft-flow); stroke: var(--flow); stroke-width: 3; }
+.gv .gv-n.b circle { fill: var(--soft-hot); stroke: var(--hot); stroke-width: 3; }
+.gv .gv-n.sel circle { stroke: var(--back); stroke-width: 5; }
+.gv .gv-n.flip circle { stroke: var(--back); stroke-width: 5; }
+.gv .gv-n.good circle { fill: var(--soft-lvl); stroke: var(--lvl); stroke-width: 3; }
+.gv .gv-n.bad circle { fill: var(--soft-cut); stroke: var(--cutc); stroke-width: 3; }
+.gv .gv-n.dim { opacity: 0.35; }
+.gv .gv-n.gone { opacity: 0.12; }
+@media (prefers-reduced-motion: reduce) { .gv .gv-line, .gv .gv-n circle { transition: none; } }
+
+/* machine bars */
+.mb { width: 100%; height: auto; display: block; }
+.mb .mb-lab { font: 700 12px var(--sans); fill: var(--muted); }
+.mb .mb-lane { fill: var(--bg); stroke: var(--line); }
+.mb .mb-job { stroke: var(--card); stroke-width: 1.5; }
+.mb .mb-job.cur { stroke: var(--hot); stroke-width: 3.5; }
+.mb .mb-job.last { stroke: var(--cutc); stroke-width: 3.5; }
+.mb .mb-jt { font: 700 11.5px var(--sans); fill: #14171f; pointer-events: none; }
+.mb .mb-line { stroke-width: 2; stroke-dasharray: 6 4; }
+.mb .mb-line.avg { stroke: var(--back); }
+.mb .mb-line.opt { stroke: var(--lvl); stroke-dasharray: none; }
+.mb .mb-line.bound { stroke: var(--cutc); }
+.mb .mb-line.mk { stroke: var(--ink); stroke-dasharray: 2 3; }
+.mb .mb-lt { font: 600 11px var(--sans); }
+.mb .mb-lt.avg { fill: var(--back); } .mb .mb-lt.opt { fill: var(--lvl); } .mb .mb-lt.bound { fill: var(--cutc); } .mb .mb-lt.mk { fill: var(--ink); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 6px 6px; align-items: center; font: 12.5px var(--sans); color: var(--muted); }
+.chip { min-width: 2.1em; text-align: center; font: 700 13px var(--sans); color: #14171f; border-radius: 8px; padding: 3px 8px; border: 2px solid transparent; }
+.chip.done { opacity: 0.3; }
+.chip.cur { border-color: var(--hot); }
+.legend i.dash { border-top: 3px dashed var(--back); } .legend i.ok { border-color: var(--lvl); } .legend i.bd { border-top: 3px dashed var(--cutc); }
+
+/* k-center plane */
+.kc { width: 100%; height: auto; display: block; touch-action: none; user-select: none; -webkit-user-select: none; }
+.kc .kc-bg { fill: var(--bg); stroke: var(--line); cursor: crosshair; }
+.kc .kc-ring { fill-opacity: 0.1; stroke-width: 2; stroke-dasharray: 7 5; }
+.kc .kc-opt { fill: none; stroke: var(--lvl); stroke-width: 2.5; stroke-dasharray: 3 5; }
+.kc .kc-pt circle { stroke: var(--ink); stroke-width: 1.5; }
+.kc .kc-pt.ctr circle { stroke-width: 3.5; }
+.kc .kc-pt.far circle { stroke: var(--cutc); stroke-width: 4; }
+.kc .kc-pt.ocenter rect { fill: none; stroke: var(--lvl); stroke-width: 3; }
+.kc .kc-lab { font: 700 11px var(--sans); fill: var(--ink); pointer-events: none; paint-order: stroke; stroke: var(--bg); stroke-width: 3px; }
+.kc .kc-link { stroke-width: 1.2; opacity: 0.45; }
+.kc .kc-rad { stroke: var(--cutc); stroke-width: 2.5; }
+
+/* charts */
+.chart { width: 100%; height: auto; display: block; }
+.ch-axis { stroke: var(--muted); stroke-width: 1; }
+.ch-t { font: 11px var(--sans); fill: var(--muted); }
+.ch-bar { fill: var(--flow); opacity: 0.85; }
+.ch-bar.good { fill: var(--lvl); } .ch-bar.warn { fill: var(--sat); } .ch-bar.bad { fill: var(--cutc); } .ch-bar.dim { fill: var(--line); opacity: 1; }
+.ch-bar.me { fill: var(--hot); }
+.ch-mark { stroke: var(--cutc); stroke-width: 2; stroke-dasharray: 5 4; }
+.ch-mark.good { stroke: var(--lvl); } .ch-mark.alt { stroke: var(--back); }
+.ch-mt { font-weight: 700; fill: var(--cutc); } .ch-mt.good { fill: var(--lvl); } .ch-mt.alt { fill: var(--back); }
+.ch-h { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.ch-h.good { stroke: var(--lvl); } .ch-h.bad { stroke: var(--cutc); } .ch-h.alt { stroke: var(--back); }
+.ch-line { fill: none; stroke: var(--flow); stroke-width: 2.2; stroke-linejoin: round; }
+.ch-line.hot { stroke: var(--hot); } .ch-line.good { stroke: var(--lvl); } .ch-line.dim { stroke: var(--muted); stroke-width: 1.4; opacity: 0.8; }
+
+/* misc */
+.ad .try-list { margin: 8px 0 0; padding-left: 1.2em; font: 14px/1.55 var(--sans); }
+.ad input[type="text"].wide-in { width: min(100%, 22em); }
+.ad .tag-ok { color: var(--lvl); font-weight: 700; } .ad .tag-bad { color: var(--cutc); font-weight: 700; }
+.ad .formula-box { font: 15px/1.7 var(--serif); background: var(--bg); border-left: 4px solid var(--back); padding: 8px 14px; border-radius: 0 8px 8px 0; margin: 8px 0; }
+.ad .bars { display: grid; gap: 4px; margin-top: 6px; }
+.ad .tree-scroll { overflow: auto; }
+.ad .hint-line { font: 13px var(--sans); color: var(--muted); margin: 4px 6px; }
+.ad .pill { display: inline-block; font: 600 12px var(--sans); border: 1px solid var(--line); border-radius: 99px; padding: 1px 9px; background: var(--bg); }
+.ad .pill.hot { border-color: var(--hot); color: var(--hot); } .ad .pill.good { border-color: var(--lvl); color: var(--lvl); } .ad .pill.bad { border-color: var(--cutc); color: var(--cutc); }
+.ad .seedbox { width: 7em; }
+@media (max-width: 600px) { .ad .toolbar { gap: 8px; } .ad .player { gap: 6px; } .ad .player .count { min-width: 0; } }
+
+.kc .kc-ring, .kc .kc-opt, .kc .kc-link, .kc .kc-rad { pointer-events: none; }
+
+/* local search extras */
+.gv .gv-n.imp circle { stroke-dasharray: 5 3; }
+.gv .gv-n.acc circle { stroke: var(--lvl); stroke-width: 5.5; }
+.gv .gv-n.rej circle { stroke: var(--cutc); stroke-width: 5.5; stroke-dasharray: 4 3; }
+.ls-land { width: 100%; height: auto; display: block; cursor: crosshair; }
+.ls-land .lb { fill: var(--line); }
+.ls-land .lb.loc { fill: var(--sat); }
+.ls-land .lb.glob { fill: var(--lvl); }
+.ls-land .lb.start { fill: var(--back); }
+.ls-land .path { fill: none; stroke: var(--hot); stroke-width: 2; }
+.ls-land .pt { fill: var(--hot); stroke: var(--card); stroke-width: 1.5; }
+.ls-land .pt.cur { fill: var(--back); r: 6; }
+.ls-land text { font: 11px var(--sans); fill: var(--muted); }
+
+.ad .side, .ad .grid2 > *, .ad .grid3 > * { min-width: 0; }
+.ad .side .vcard svg.fit { min-width: 0; }

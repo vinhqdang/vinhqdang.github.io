@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Approximation Algorithms | Algorithm Design | Vinh Dang</title>
+    <meta name="description" content="Interactive animations for approximation algorithms: vertex cover by maximal matching, load balancing by list scheduling and LPT, and k-center by farthest-point greedy. For Algorithm Design (FTU)." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./fetch-execute.css" />
+    <link rel="stylesheet" href="./algo.css" />
+    <link rel="stylesheet" href="./approx.css" />
+      <script src="./theme.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="./index.html">Vinh Dang</a>
+        <nav class="site-nav" aria-label="Primary">
+          <a href="./updates.html">News</a>
+          <a href="./index.html#research">Research</a>
+          <a href="./publications.html">Publications</a>
+          <a href="./teaching.html" aria-current="page">Teaching</a>
+          <a href="./talks.html">Talks</a>
+          <a href="./index.html#about">About</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap ad lab">
+      <p class="crumbs"><a href="./teaching.html">Teaching</a> / <a href="./algorithm-design.html">Algorithm Design</a> / Approximation Algorithms</p>
+      <div class="page-head">
+        <p class="eyebrow">Interactive lesson · Chapter 11 · Approximation Algorithms</p>
+        <h1>Approximation algorithms: good enough, with a guarantee</h1>
+        <p>
+          Many important problems are NP-hard, so we do not expect a fast algorithm that is always optimal. An <b>approximation algorithm</b> runs fast and
+          promises its answer is never worse than a fixed factor times the best possible. Here you will watch three of them work, and compare each answer with the true optimum found by brute force.
+        </p>
+        <p class="course-note">
+          For <strong>Algorithm Design</strong> (FTU, undergraduate). This page goes with the lecture slides
+          <a href="https://www.cs.princeton.edu/~wayne/kleinberg-tardos/pdf/11ApproximationAlgorithms.pdf" target="_blank" rel="noopener">11 Approximation Algorithms</a>
+          by Kevin Wayne, which follow Kleinberg and Tardos, <i>Algorithm Design</i>. The animations are my own; slide numbers are given so you can switch between the two.
+        </p>
+        <p class="small-text muted">
+          Sections: <a href="#vc">1 Vertex cover</a> · <a href="#lb">2 Load balancing</a> · <a href="#kc">3 Center selection</a> · <a href="#summary">4 Summary</a>
+        </p>
+      </div>
+
+      <noscript><p class="empty">These visualisations need JavaScript.</p></noscript>
+
+      <!-- 1. vertex cover -->
+      <section class="block" id="vc">
+        <p class="eyebrow">1 · Vertex cover by a maximal matching (slides 26–30, pricing method with unit weights)</p>
+        <h2 class="h2">Vertex cover: pick edges that do not touch</h2>
+        <p class="muted">
+          A <b>vertex cover</b> is a set of nodes that touches every edge. We want the smallest one. Finding it exactly is NP-hard, but a very simple idea gets within a factor 2.
+          A <b>matching</b> is a set of edges that share no node. Scan the edges one by one: if neither end of the edge is used yet, put the edge in the matching M.
+          At the end, take <i>both</i> ends of every matching edge as the cover. The cover is valid, because an edge left out always had a used end.
+          Why is it at most twice the optimum? Every optimal cover needs a different node for each of the edges in M (they do not touch), so OPT ≥ |M|, while our cover has exactly 2|M| nodes.
+        </p>
+        <div class="toolbar" role="group" aria-label="Vertex cover controls">
+          <label class="field inline">Graph <select id="vc-pre"></select></label>
+          <label class="field inline">Edge order <select id="vc-ord"><option value="listed">as listed</option><option value="reversed">reversed</option><option value="shuffled">shuffled</option></select></label>
+          <button class="btn small" id="vc-new" type="button" hidden>🎲 New random graph</button>
+          <button class="btn small" id="vc-edit" type="button" aria-pressed="false">✏ Edit edges</button>
+          <button class="btn small" id="vc-opt" type="button" aria-pressed="false">Show an optimal cover</button>
+        </div>
+        <p class="preset-desc" id="vc-desc"></p>
+        <div id="vc-player"></div>
+        <div class="grid3">
+          <div class="vcard"><h3>Graph <span class="hint" id="vc-hint">drag nodes to rearrange</span></h3><svg id="vc-svg" role="img" aria-label="Graph for vertex cover"></svg></div>
+          <div class="side">
+            <div class="card sidebox" id="vc-info"></div>
+          </div>
+        </div>
+        <div class="legend" aria-label="Legend">
+          <span><i class="hot"></i>edge in the matching M</span><span><i class="ok"></i>edge skipped, already covered</span><span><i class="dash"></i>edge being examined</span><span>shaded node = in our cover</span><span>dashed green ring = in an optimal cover</span>
+        </div>
+        <div class="narr" id="vc-narr" aria-live="polite"></div>
+        <div class="counters" id="vc-cnt"></div>
+      </section>
+
+      <!-- 2. load balancing -->
+      <section class="block" id="lb">
+        <p class="eyebrow">2 · Load balancing (slides 4–15)</p>
+        <h2 class="h2">Load balancing: list scheduling and LPT</h2>
+        <p class="muted">
+          You have <i>m</i> identical machines and <i>n</i> jobs; job <i>j</i> takes time <i>t<sub>j</sub></i>. Assign every job to one machine so that the busiest machine finishes as early as possible.
+          That finishing time is the <b>makespan</b>. It is NP-hard even for two machines. <b>List scheduling</b> takes the jobs in the given order and always puts the next job on the machine with the smallest load so far.
+          <b>LPT</b> (longest processing time first) does the same after sorting the jobs from longest to shortest. Watch the three reference lines: the average load (no schedule can beat it),
+          the optimum, and the guarantee. The bars never cross the guarantee line.
+        </p>
+        <div class="toolbar" role="group" aria-label="Load balancing controls">
+          <label class="field inline">Example <select id="lb-pre"></select></label>
+          <label class="field inline">Algorithm <select id="lb-algo"><option value="list">List scheduling (given order)</option><option value="lpt">LPT (longest first)</option></select></label>
+          <label class="field inline">Jobs <input type="text" class="wide-in" id="lb-jobs" aria-label="Job times, separated by commas" inputmode="numeric" /></label>
+          <label class="field inline">Machines <input type="number" id="lb-m" min="2" max="5" value="3" aria-label="Number of machines" /></label>
+          <button class="btn small" id="lb-apply" type="button">Apply</button>
+          <button class="btn small" id="lb-new" type="button" hidden>🎲 New random jobs</button>
+        </div>
+        <p class="preset-desc" id="lb-desc"></p>
+        <div id="lb-player"></div>
+        <div class="grid2">
+          <div class="vcard"><h3>Schedule built by the algorithm <span class="hint">each block is a job; width = time</span></h3><svg id="lb-svg" class="mb fit wide" role="img" aria-label="Machine load bars"></svg><div class="chips" id="lb-chips" aria-label="Jobs in the order they are handled"></div></div>
+          <div class="vcard"><h3>An optimal schedule <span class="hint">found by brute force</span></h3><svg id="lb-opt" class="mb fit wide" role="img" aria-label="Optimal schedule"></svg></div>
+        </div>
+        <div class="legend" aria-label="Legend">
+          <span><i class="dash"></i>average load = total time / m (lower bound on OPT)</span><span><i class="ok"></i>optimal makespan</span><span><i class="bd"></i>guarantee of the algorithm</span><span>outlined red = last job on the busiest machine</span>
+        </div>
+        <div class="narr" id="lb-narr" aria-live="polite"></div>
+        <div class="counters" id="lb-cnt"></div>
+        <div class="card table-scroll" style="margin-top:12px"><table class="sb" id="lb-score"></table></div>
+      </section>
+
+      <!-- 3. k-center -->
+      <section class="block" id="kc">
+        <p class="eyebrow">3 · Center selection (slides 17–24)</p>
+        <h2 class="h2">k-center: choose the farthest point</h2>
+        <p class="muted">
+          Place <i>k</i> centers (warehouses, hospitals) among the sites so that every site is close to some center. The <b>radius</b> <i>r(C)</i> is the distance from the worst-served site to its nearest center; we want it small.
+          Placing the first center cleverly is a trap, so the algorithm does something humbler: pick any site as the first center, then keep choosing <b>the site that is farthest from all existing centers</b>.
+          The circles show the current radius. Click empty space to add a site, drag a site to move it, Shift+click (or turn on remove mode) to delete one.
+        </p>
+        <div class="toolbar" role="group" aria-label="Center selection controls">
+          <label class="field inline">Sites <select id="kc-pre"></select></label>
+          <label class="field inline">k = <input type="number" id="kc-k" min="1" max="6" value="3" aria-label="Number of centers k" /></label>
+          <button class="btn small" id="kc-first" type="button">Try another first center</button>
+          <button class="btn small" id="kc-new" type="button" hidden>🎲 New random sites</button>
+          <button class="btn small" id="kc-rm" type="button" aria-pressed="false">Remove mode: off</button>
+          <button class="btn small" id="kc-opt" type="button" aria-pressed="false">Show the optimal centers</button>
+        </div>
+        <p class="preset-desc" id="kc-desc"></p>
+        <div id="kc-player"></div>
+        <div class="grid3">
+          <div class="vcard"><h3>Sites in the plane <span class="hint">click empty space to add a site</span></h3><svg id="kc-svg" class="kc fit" viewBox="0 0 600 360" role="img" aria-label="Sites and centers"></svg></div>
+          <div class="side">
+            <div class="card sidebox" id="kc-info"></div>
+          </div>
+        </div>
+        <div class="legend" aria-label="Legend">
+          <span>coloured dot = site, coloured by its nearest center</span><span>big dot = center</span><span><i class="bd"></i>circles of the current radius</span><span>red outline = farthest site (next center)</span><span><i class="ok"></i>optimal centers and radius</span>
+        </div>
+        <div class="narr" id="kc-narr" aria-live="polite"></div>
+        <div class="counters" id="kc-cnt"></div>
+      </section>
+
+      <!-- 4. summary -->
+      <section class="block" id="summary">
+        <p class="eyebrow">4 · Summary (slides 2–3, 15, 24)</p>
+        <h2 class="h2">Cheat-sheet</h2>
+        <div class="card table-scroll">
+          <table class="sb">
+            <thead><tr><th>Problem</th><th>Algorithm</th><th class="num">Guarantee</th><th>Why (one line)</th></tr></thead>
+            <tbody>
+              <tr><td>Vertex cover</td><td>Maximal matching, take both ends</td><td class="num">2 × OPT</td><td>OPT ≥ |M| and the cover has 2|M| nodes</td></tr>
+              <tr><td>Load balancing</td><td>List scheduling</td><td class="num">2 × OPT</td><td>L ≤ average load + longest job ≤ OPT + OPT</td></tr>
+              <tr><td>Load balancing</td><td>LPT</td><td class="num">3/2 × OPT (really 4/3)</td><td>if n &gt; m then OPT ≥ 2 t<sub>m+1</sub></td></tr>
+              <tr><td>k-center</td><td>Farthest-point greedy</td><td class="num">2 × OPT</td><td>k+1 sites pairwise far apart, but two share an optimal circle</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small-text muted" style="margin-top:10px">The lecture also shows that k-center cannot be approximated better than 2 unless P = NP (slide 24), so greedy is the best possible factor there.</p>
+        <h3 class="h3" style="margin:26px 0 6px;font:600 1.15rem var(--serif)">Questions to explore</h3>
+        <ol class="try">
+          <li><b>Reaching the bound.</b> In section 1 find two graphs where the ratio is exactly 2 and one where it is 1. What do the matching edges look like in each?</li>
+          <li><b>Order matters.</b> Keep the graph fixed and change the edge order. Does the size of the cover change? Does the ratio ever exceed 2?</li>
+          <li><b>A bad list.</b> In section 2 run list scheduling on the first example and then LPT. Why does putting the long job last hurt so much?</li>
+          <li><b>Tight for LPT.</b> Run LPT on the “LPT worst case” example. How close to 4/3 does it get? Try your own jobs and look for a ratio above 4/3.</li>
+          <li><b>First center.</b> In section 3 press “Try another first center”. Does the radius change? Can the ratio ever go above 2?</li>
+          <li><b>Why not the best spot?</b> The false start on slide 20 puts the first center at the best single location. Why is “best next location” a worse rule than “farthest site”?</li>
+        </ol>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>Algorithms and examples follow Kleinberg and Tardos, <i>Algorithm Design</i>, and Kevin Wayne’s lecture slides (Princeton). Animations by Vinh Dang.</p>
+        <p><a href="./algorithm-design.html">← Algorithm Design</a> · <a href="./local-search.html">Next: Local search →</a></p>
+      </div>
+    </footer>
+
+    <script src="./approx-viz.js"></script>
+    <script src="./approx-algo.js"></script>
+    <script src="./approx.js"></script>
+  </body>
+</html>
