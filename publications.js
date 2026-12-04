@@ -60,6 +60,19 @@ window.sitePublications = [
   },
   {
     year: "2026",
+    title: "Ephemeral Polymorphic Defense: A Preliminary Study of Small Language Model Agents for Cloud Security Automation",
+    authors: "Thach Ngo, Quan Nguyen, Dat Le, Sutharshan Rajasegarar, Thanh Thi Nguyen, Maia Angelova, Quang-Vinh Dang, Minh Ngoc Dinh",
+    corresponding: "Dat Le",
+    venue: "Neural Information Processing (ICONIP 2026), Communications in Computer and Information Science, vol. 3198",
+    type: "Conference Paper",
+    href: "https://doi.org/10.1007/978-981-92-8233-3_35",
+    core: "B",
+    wos: "Not confirmed",
+    scopus: "Not confirmed",
+    scimago: "N/A"
+  },
+  {
+    year: "2026",
     title: "Unraveling Object Hallucination in Vision-Language Models: From Scene Complexity to Visual Grounding",
     authors: "Phuong Lan Nguyen, Quang-Vinh Dang, Hoang Viet Vu",
     corresponding: "Quang-Vinh Dang",
