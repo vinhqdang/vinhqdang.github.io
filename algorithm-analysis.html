@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Basics of Algorithm Analysis | Algorithm Design | Vinh Dang</title>
+    <meta name="description" content="Interactive animations for algorithm analysis: growth rates and how big n can be, counting operations in loops, binary search and merge, the binary heap priority queue, and a which-is-faster quiz. For Algorithm Design (FTU)." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./fetch-execute.css" />
+    <link rel="stylesheet" href="./algo.css" />
+    <link rel="stylesheet" href="./analysis.css" />
+      <script src="./theme.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="./index.html">Vinh Dang</a>
+        <nav class="site-nav" aria-label="Primary">
+          <a href="./updates.html">News</a>
+          <a href="./index.html#research">Research</a>
+          <a href="./publications.html">Publications</a>
+          <a href="./teaching.html" aria-current="page">Teaching</a>
+          <a href="./talks.html">Talks</a>
+          <a href="./index.html#about">About</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap ad lab">
+      <p class="crumbs"><a href="./teaching.html">Teaching</a> / <a href="./algorithm-design.html">Algorithm Design</a> / Algorithm Analysis</p>
+      <div class="page-head">
+        <p class="eyebrow">Interactive lesson · Chapter 2 · Basics of Algorithm Analysis</p>
+        <h1>Basics of algorithm analysis</h1>
+        <p>
+          How do we say that one algorithm is “faster” than another without timing it on a particular laptop? We count basic steps as a function of the input size <i>n</i> and look at how fast that count grows.
+          See the growth rates side by side, count the steps of small loops, watch a priority queue (a binary heap) repair itself, and test your intuition.
+        </p>
+        <p class="course-note">
+          For <strong>Algorithm Design</strong> (FTU, undergraduate). This page goes with the lecture slides
+          <a href="https://www.cs.princeton.edu/~wayne/kleinberg-tardos/pdf/02AlgorithmAnalysis.pdf" target="_blank" rel="noopener">02 Algorithm Analysis</a>
+          by Kevin Wayne, which follow Kleinberg and Tardos, <i>Algorithm Design</i>, Chapter 2. The animations are my own; slide numbers are given so you can switch between the two.
+          The heap section follows book section 2.5, which those slides do not cover.
+        </p>
+        <p class="small-text muted">
+          Sections: <a href="#growth">1 Growth rates</a> · <a href="#count">2 Counting operations</a> · <a href="#heap">3 Priority queue as a heap</a> · <a href="#quiz">4 Which is faster?</a> · <a href="#summary">5 Summary</a>
+        </p>
+      </div>
+
+      <noscript><p class="empty">These visualisations need JavaScript.</p></noscript>
+
+      <!-- 1. growth -->
+      <section class="block" id="growth">
+        <p class="eyebrow">1 · Why growth rates matter (slides 6–10, 31–48)</p>
+        <h2 class="h2">Growth rates and “how big can <i>n</i> be?”</h2>
+        <p class="muted">
+          An algorithm that takes <i>f</i>(<i>n</i>) basic steps on an input of size <i>n</i> is only useful if <i>n</i> can get reasonably large. Plot the common functions and watch which ones run away.
+          Try the <b>log scale</b>: on it a function <i>n</i><sup><i>k</i></sup> becomes a straight line, while 2<sup><i>n</i></sup> keeps bending upward.
+        </p>
+        <div class="toolbar" role="group" aria-label="Plot controls">
+          <span class="fchecks" id="gr-checks" role="group" aria-label="Functions to plot"></span>
+          <label class="field inline">Vertical axis <select id="gr-scale"><option value="lin">linear</option><option value="log">logarithmic</option></select></label>
+          <label class="field inline">n up to <input type="range" id="gr-max" min="5" max="200" value="20" /> <output id="gr-maxout">20</output></label>
+          <label class="field inline">Look at n = <input type="range" id="gr-n" min="1" max="20" value="10" /> <output id="gr-nout">10</output></label>
+        </div>
+        <div class="grid3">
+          <div class="vcard"><h3>Steps against input size</h3><svg id="gr-svg" class="gp" viewBox="0 0 640 360" role="img" aria-label="Plot of growth rates"></svg></div>
+          <div class="side">
+            <div class="card sidebox"><h4>At the chosen <i>n</i></h4><div class="table-scroll"><table class="sb" id="gr-read"></table></div>
+              <p class="small-text muted" style="margin-top:8px">The last column answers: <i>if the input size doubles, how many times longer does it take?</i> Polynomial algorithms slow by a fixed factor; 2<sup>n</sup> squares.</p></div>
+          </div>
+        </div>
+        <div class="narr" id="gr-narr" aria-live="polite"></div>
+        <h3 class="h3" style="margin:26px 0 6px;font:600 1.15rem var(--serif)">How big can <i>n</i> be?</h3>
+        <p class="muted small-text" style="max-width:52em">
+          Suppose your computer does the chosen number of basic steps per second. This table gives the largest <i>n</i> for which an algorithm with the given step count finishes in one second, or in one hour.
+          The last column shows what a computer ten times faster buys you.
+        </p>
+        <div class="toolbar" role="group" aria-label="Machine speed">
+          <label class="field inline">Steps per second <input type="range" id="gr-spd" min="6" max="12" step="0.5" value="9" /> <output id="gr-spdout">10⁹</output></label>
+        </div>
+        <div class="card table-scroll"><table class="sb" id="gr-big"></table></div>
+      </section>
+
+      <!-- 2. counting -->
+      <section class="block" id="count">
+        <p class="eyebrow">2 · Counting steps (slides 31–35)</p>
+        <h2 class="h2">Counting operations</h2>
+        <p class="muted">
+          To analyse an algorithm, pick the <b>basic operation</b> (here: one comparison, or one unit of work in the loop body) and count how often it runs. Step through four small programs and compare the live count with the prediction.
+          The worst case is the largest count over all inputs of size <i>n</i>; Big-O keeps only its growth rate.
+        </p>
+        <div class="toolbar" role="group" aria-label="Counting controls">
+          <label class="field inline">Program <select id="ct-algo"></select></label>
+          <label class="field inline">n = <input type="range" id="ct-n" min="2" max="16" value="8" /> <output id="ct-nout">8</output></label>
+          <label class="field inline" id="ct-key-wrap">Target <select id="ct-key"><option value="rand">a value in the list</option><option value="first">the first value</option><option value="last">the last value</option><option value="none">a value not in the list</option></select></label>
+          <button class="btn small" id="ct-new" type="button">🎲 New numbers</button>
+        </div>
+        <p class="preset-desc" id="ct-desc"></p>
+        <div id="ct-player"></div>
+        <div class="grid3">
+          <div class="vcard"><h3>The data <span class="hint" id="ct-hint"></span></h3><div id="ct-vis" style="padding:6px 10px 10px"></div></div>
+          <div class="side">
+            <div class="card sidebox">
+              <h4>Operation counter</h4>
+              <div class="ops-big" id="ct-ops" aria-live="polite">0</div>
+              <div class="meter" aria-hidden="true"><i id="ct-meter" style="width:0"></i></div>
+              <div class="small-text muted" id="ct-pred"></div>
+            </div>
+          </div>
+        </div>
+        <div class="narr" id="ct-narr" aria-live="polite"></div>
+        <div class="card table-scroll" style="margin-top:12px">
+          <h4 class="card-title">Worst-case count as the input doubles <span class="stats">measured by running the code</span></h4>
+          <table class="sb" id="ct-table"></table>
+        </div>
+      </section>
+
+      <!-- 3. heap -->
+      <section class="block" id="heap">
+        <p class="eyebrow">3 · Priority queues (book section 2.5)</p>
+        <h2 class="h2">A priority queue as a binary heap</h2>
+        <p class="muted">
+          A <b>priority queue</b> stores numbers and quickly gives back the smallest. A <b>binary min-heap</b> keeps them in a tree where every parent is at most as big as its children.
+          The tree lives in an array: the children of position <i>i</i> are 2<i>i</i> and 2<i>i</i>+1, and the parent is ⌊<i>i</i>/2⌋. <b>Insert</b> puts the new key at the end and swaps it upward (<i>Heapify-up</i>);
+          <b>Extract-min</b> moves the last key to the root and swaps it downward (<i>Heapify-down</i>). Each takes at most about log₂ <i>n</i> swaps, because the tree has about log₂ <i>n</i> levels.
+          Click a node or array cell to select it, then <i>Delete selected</i>.
+        </p>
+        <div class="toolbar" role="group" aria-label="Heap controls">
+          <label class="field inline">Key <input type="number" class="numin" id="hp-val" value="4" min="0" max="99" aria-label="Key to insert" /></label>
+          <button class="btn small btn-primary" id="hp-ins" type="button">Insert</button>
+          <button class="btn small" id="hp-ext" type="button">Extract-min</button>
+          <button class="btn small" id="hp-del" type="button">Delete selected</button>
+          <button class="btn small" id="hp-rand" type="button">🎲 Random heap</button>
+          <button class="btn small" id="hp-worst" type="button">Insert 9 8 7 … 1 in turn</button>
+          <button class="btn small" id="hp-clear" type="button">Clear</button>
+        </div>
+        <div id="hp-player"></div>
+        <div class="grid3">
+          <div class="vcard"><h3>Tree view <span class="hint">dashed red edge: parent larger than child</span></h3><svg id="hp-svg" class="heap" viewBox="0 0 640 300" role="img" aria-label="Binary heap drawn as a tree"></svg></div>
+          <div class="side">
+            <div class="card sidebox"><h4>Array view <span class="small-text muted" style="text-transform:none;letter-spacing:0">positions 1 … n</span></h4><div class="harr" id="hp-arr" role="group" aria-label="Heap array"></div>
+              <div class="counters" id="hp-cnt"></div></div>
+          </div>
+        </div>
+        <div class="legend"><span><i class="hot"></i>being compared</span><span><i style="border-color:var(--lvl)"></i>just swapped / settled</span><span><i class="back"></i>selected</span></div>
+        <div class="narr" id="hp-narr" aria-live="polite"></div>
+      </section>
+
+      <!-- 4. quiz -->
+      <section class="block" id="quiz">
+        <p class="eyebrow">4 · Predict and check (slides 12–23, 31–49)</p>
+        <h2 class="h2">Which is faster?</h2>
+        <p class="muted">
+          Two algorithms, two step-count formulas. Choose an input size with the slider, <b>predict</b> which one is faster there, then press <i>Check</i>. After the reveal, drag the slider:
+          the winner often changes, and Big-O only tells you who wins when <i>n</i> is large enough.
+        </p>
+        <div class="toolbar" role="group" aria-label="Quiz controls">
+          <label class="field inline">Input size n = <input type="range" id="qz-n" min="0" max="6" step="0.05" value="2" aria-label="Input size on a log scale" /> <output id="qz-nout">100</output></label>
+          <button class="btn small" id="qz-next" type="button">Next question →</button>
+          <button class="btn small" id="qz-reset" type="button">Reset score</button>
+        </div>
+        <div class="qalgos">
+          <div class="qalgo" id="qz-a"></div>
+          <div class="qalgo" id="qz-b"></div>
+        </div>
+        <div class="toolbar" role="group" aria-label="Your prediction">
+          <span class="small-text">At this <i>n</i>, I predict that</span>
+          <button class="btn small" id="qz-pa" type="button">A is faster</button>
+          <button class="btn small" id="qz-pb" type="button">B is faster</button>
+          <button class="btn small btn-primary" id="qz-check" type="button" disabled>Check</button>
+        </div>
+        <div class="narr" id="qz-narr" aria-live="polite"></div>
+        <div class="counters" id="qz-cnt"></div>
+      </section>
+
+      <!-- 5. summary -->
+      <section class="block" id="summary">
+        <p class="eyebrow">5 · Summary (slides 12–23, 31–49)</p>
+        <h2 class="h2">Cheat-sheet</h2>
+        <div class="card table-scroll">
+          <table class="sb">
+            <thead><tr><th>Running time</th><th>Typical example</th><th>Doubling <i>n</i> multiplies the time by</th></tr></thead>
+            <tbody>
+              <tr><td>O(1)</td><td>read one array entry</td><td>1</td></tr>
+              <tr><td>O(log <i>n</i>)</td><td>binary search in a sorted array</td><td>adds one step</td></tr>
+              <tr><td>O(<i>n</i>)</td><td>linear scan, merging two sorted lists</td><td>2</td></tr>
+              <tr><td>O(<i>n</i> log <i>n</i>)</td><td>sorting by mergesort, <i>n</i> heap operations</td><td>a little over 2</td></tr>
+              <tr><td>O(<i>n</i>²)</td><td>look at all pairs (nested loop)</td><td>4</td></tr>
+              <tr><td>O(<i>n</i>³)</td><td>look at all triples, 3-SUM by brute force</td><td>8</td></tr>
+              <tr><td>O(2<sup><i>n</i></sup>)</td><td>try all subsets</td><td>gets squared: 2<sup><i>n</i></sup> becomes (2<sup><i>n</i></sup>)²</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small-text muted" style="margin-top:10px">Big-O hides constant factors (slide 12). Two algorithms with different growth rates can swap places as <i>n</i> grows, which is why we compare growth rates but still test on real data. Gale–Shapley, from <a href="./stable-matching.html">Chapter 1</a>, runs in O(<i>n</i>²) when its lists are stored so that each proposal costs O(1) (slides 25–29).</p>
+        <h3 class="h3" style="margin:26px 0 6px;font:600 1.15rem var(--serif)">Questions to explore</h3>
+        <ol class="try">
+          <li><b>Constants.</b> In the quiz, find a pair where the O(<i>n</i> log <i>n</i>) algorithm loses at <i>n</i> = 100 but wins at <i>n</i> = 10 000. Why is the “slower” function sometimes faster?</li>
+          <li><b>Faster machines.</b> In the table, what does a computer ten times faster do for 2<sup><i>n</i></sup> and for <i>n</i>²? What does that say about waiting for hardware to fix a bad algorithm?</li>
+          <li><b>Binary search.</b> Double <i>n</i> in the counting section. How does the worst-case count change? Why does halving the search range each time give log₂ <i>n</i>?</li>
+          <li><b>Merge.</b> Why does merging two sorted lists need at most |A| + |B| − 1 comparisons, not |A| × |B|? What invariant does the “taken” shading show?</li>
+          <li><b>Heap.</b> Use <i>Insert 9 8 7 … 1</i>: each new key is smaller than everything above it. How many swaps does the last insert take, and how does it compare with log₂ <i>n</i>?</li>
+          <li><b>Extract-min.</b> Why does Heapify-down move the key toward the <i>smaller</i> child, not the larger one?</li>
+        </ol>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>Algorithms and examples follow Kleinberg and Tardos, <i>Algorithm Design</i>, and Kevin Wayne’s lecture slides (Princeton). Animations by Vinh Dang.</p>
+        <p><a href="./stable-matching.html">← Previous: Stable matching</a> · <a href="./algorithm-design.html">Algorithm Design</a></p>
+      </div>
+    </footer>
+
+    <script src="./analysis-algo.js"></script>
+    <script src="./analysis.js"></script>
+  </body>
+</html>

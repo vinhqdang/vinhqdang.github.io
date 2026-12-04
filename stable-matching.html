@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Stable Matching and Gale–Shapley | Algorithm Design | Vinh Dang</title>
+    <meta name="description" content="Interactive animations for the stable matching problem: unstable pairs, the Gale–Shapley algorithm step by step, playing it yourself, who is better off, and the n² bound. For Algorithm Design (FTU)." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./fetch-execute.css" />
+    <link rel="stylesheet" href="./algo.css" />
+    <link rel="stylesheet" href="./stable.css" />
+      <script src="./theme.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="./index.html">Vinh Dang</a>
+        <nav class="site-nav" aria-label="Primary">
+          <a href="./updates.html">News</a>
+          <a href="./index.html#research">Research</a>
+          <a href="./publications.html">Publications</a>
+          <a href="./teaching.html" aria-current="page">Teaching</a>
+          <a href="./talks.html">Talks</a>
+          <a href="./index.html#about">About</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap ad lab">
+      <p class="crumbs"><a href="./teaching.html">Teaching</a> / <a href="./algorithm-design.html">Algorithm Design</a> / Stable Matching</p>
+      <div class="page-head">
+        <p class="eyebrow">Interactive lesson · Chapter 1 · Stable Matching</p>
+        <h1>Stable matching and the Gale–Shapley algorithm</h1>
+        <p>
+          Hospitals want students and students want hospitals, and each side has favourites. Can we pair everyone up so that nobody has a reason to break the deal?
+          Check matchings yourself, run the Gale–Shapley algorithm one proposal at a time, play it by hand, and see who gains from proposing.
+        </p>
+        <p class="course-note">
+          For <strong>Algorithm Design</strong> (FTU, undergraduate). This page goes with the lecture slides
+          <a href="https://www.cs.princeton.edu/~wayne/kleinberg-tardos/pdf/01StableMatching.pdf" target="_blank" rel="noopener">01 Stable Matching</a>
+          by Kevin Wayne, which follow Kleinberg and Tardos, <i>Algorithm Design</i>, Chapter 1. The animations are my own; slide numbers are given so you can switch between the two.
+        </p>
+        <p class="small-text muted">
+          Sections: <a href="#problem">1 Stable or not?</a> · <a href="#lab">2 Gale–Shapley lab</a> · <a href="#play">3 You be the algorithm</a> · <a href="#better">4 Who is better off?</a> · <a href="#count">5 How many proposals?</a> · <a href="#summary">6 Summary</a>
+        </p>
+      </div>
+
+      <noscript><p class="empty">These visualisations need JavaScript.</p></noscript>
+
+      <!-- 1. problem -->
+      <section class="block" id="problem">
+        <p class="eyebrow">1 · The problem (slides 3–9)</p>
+        <h2 class="h2">Stable or not?</h2>
+        <p class="muted">
+          There are <i>n</i> hospitals (A, B, C, …) and <i>n</i> students (…, X, Y, Z). Every hospital ranks all students and every student ranks all hospitals, first choice on the left.
+          A <b>perfect matching</b> pairs each hospital with exactly one student. A hospital h and a student s who are <i>not</i> matched to each other form an <b>unstable pair</b>
+          (a <i>blocking pair</i>) if <b>both</b> would rather be together than stay with their partners. They could walk away from the deal and both be happier.
+          A matching with no unstable pair is <b>stable</b>.
+        </p>
+        <div class="toolbar" role="group" aria-label="Stability checker controls">
+          <label class="field inline">Instance <select id="ck-pre"></select></label>
+          <button class="btn small" id="ck-gs" type="button">Use the Gale–Shapley matching</button>
+          <button class="btn small" id="ck-slide6" type="button">Load the slide 6 matching</button>
+          <button class="btn small" id="ck-rand" type="button">Random perfect matching</button>
+          <button class="btn small" id="ck-clear" type="button">Clear</button>
+        </div>
+        <p class="preset-desc" id="ck-desc"></p>
+        <details class="edit"><summary>Edit the preferences</summary><div id="ck-edit"></div></details>
+        <div class="grid3">
+          <div class="vcard"><h3>Your matching <span class="hint">click a hospital, then a student, to match them</span></h3><svg id="ck-svg" class="bp" role="group" aria-label="Hospitals on the left, students on the right"></svg></div>
+          <div class="side">
+            <div class="card sidebox">
+              <h4>Is it stable?</h4>
+              <div class="verdict" id="ck-verdict" aria-live="polite"></div>
+              <div class="counters" id="ck-cnt"></div>
+            </div>
+            <div class="card sidebox">
+              <h4>Try this</h4>
+              <ol class="small-text" style="margin:0;padding-left:1.2em">
+                <li>Load the slide 6 matching. Which pair is unstable, and why?</li>
+                <li>Fix it by re-matching a few pairs. Can you find a stable matching by hand?</li>
+                <li>Then press <i>Use the Gale–Shapley matching</i>.</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+        <div id="ck-prefs"></div>
+        <div class="legend"><span><i class="sat" style="border-color:var(--lvl)"></i>matched pair</span><span><i class="hot" style="border-color:var(--cutc);border-top-style:dashed"></i>unstable (blocking) pair</span></div>
+      </section>
+
+      <!-- 2. lab -->
+      <section class="block" id="lab">
+        <p class="eyebrow">2 · The algorithm (slides 11–17)</p>
+        <h2 class="h2">Gale–Shapley lab</h2>
+        <p class="muted">
+          The idea is a courtship. While some hospital is free, it <b>proposes</b> to the best student it has not yet tried. A student who is free <b>accepts</b>.
+          A student who is already engaged <b>trades up</b> if the newcomer is better (her old hospital becomes free again) and otherwise <b>rejects</b>.
+          Two things never reverse: a hospital only moves <i>down</i> its list, and a student only moves <i>up</i> hers. That is why the algorithm must finish.
+        </p>
+        <div class="toolbar" role="group" aria-label="Lab controls">
+          <label class="field inline">Instance <select id="lb-pre"></select></label>
+          <label class="field inline">Free hospital goes first <select id="lb-order"><option value="first">lowest letter</option><option value="last">highest letter</option><option value="random">random</option></select></label>
+          <button class="btn small" id="lb-swap" type="button" aria-pressed="false">Students propose instead</button>
+          <button class="btn small" id="lb-new" type="button">🎲 New random instance</button>
+        </div>
+        <p class="preset-desc" id="lb-desc"></p>
+        <details class="edit"><summary>Edit the preferences</summary>
+          <div class="row" style="margin:6px 0"><label class="field inline">Size n <input type="range" id="lb-n" min="2" max="8" value="3" /> <output id="lb-nout">3</output></label><span class="small-text muted">Changing the size makes a new random instance. Every pick box keeps each list a ranking of everyone.</span></div>
+          <div id="lb-edit"></div></details>
+        <div id="lb-player"></div>
+        <div class="grid3">
+          <div class="vcard"><h3>Proposals and engagements <span class="hint">proposers on the left</span></h3><svg id="lb-svg" class="bp" role="img" aria-label="Bipartite picture of proposals and engagements"></svg></div>
+          <div class="side">
+            <div class="card sidebox" id="lb-inv"></div>
+            <div class="card"><h4 class="card-title">Proposals so far <span class="stats">click a row to jump there</span></h4><div class="log" id="lb-log"></div></div>
+          </div>
+        </div>
+        <div class="legend"><span><i class="sat" style="border-color:var(--lvl)"></i>engaged</span><span><i class="hot" style="border-top-style:dashed"></i>proposal now</span><span><i style="border-color:var(--line)"></i>already proposed</span></div>
+        <div class="narr" id="lb-narr" aria-live="polite"></div>
+        <div class="counters" id="lb-cnt"></div>
+        <div id="lb-prefs"></div>
+        <div class="pkey"><span><span class="pc eng">A</span>engaged</span><span><span class="pc now">A</span>proposing now</span><span><span class="pc rej">A</span>rejected or dropped (proposer side)</span><span><span class="pc next">A</span>next to try</span><span><span class="pc better">A</span>this proposer would make her trade up</span></div>
+      </section>
+
+      <!-- 3. play -->
+      <section class="block" id="play">
+        <p class="eyebrow">3 · Hands on (slides 11, 17)</p>
+        <h2 class="h2">You be the algorithm</h2>
+        <p class="muted">
+          Now you run the show. <b>Click a free hospital</b>, then <b>click the student</b> it should propose to. The only legal move is its favourite student it has not tried yet; if you click another one,
+          the page tells you which student is next. You choose <i>which</i> free hospital moves. When everyone is engaged, compare your result with the automatic run: do all execution orders end the same? (slide 17)
+        </p>
+        <div class="toolbar" role="group" aria-label="Play controls">
+          <label class="field inline">Instance <select id="pl-pre"></select></label>
+          <button class="btn small" id="pl-undo" type="button">↶ Undo</button>
+          <button class="btn small" id="pl-hint" type="button">Hint: a free hospital and its next student</button>
+          <button class="btn small" id="pl-reset" type="button">↺ Restart</button>
+          <button class="btn small" id="pl-new" type="button">🎲 New random instance</button>
+        </div>
+        <div class="grid3">
+          <div class="vcard"><h3>Your run <span class="hint">pick a free hospital, then a student</span></h3><svg id="pl-svg" class="bp" role="group" aria-label="Hospitals on the left, students on the right; click to propose"></svg></div>
+          <div class="side">
+            <div class="card sidebox">
+              <h4>Result</h4>
+              <div class="verdict" id="pl-verdict" aria-live="polite"></div>
+              <div class="counters" id="pl-cnt"></div>
+            </div>
+          </div>
+        </div>
+        <div class="narr" id="pl-narr" aria-live="polite"></div>
+        <div id="pl-prefs"></div>
+      </section>
+
+      <!-- 4. better -->
+      <section class="block" id="better">
+        <p class="eyebrow">4 · Understanding the solution (slides 19–25)</p>
+        <h2 class="h2">Who is better off?</h2>
+        <p class="muted">
+          An instance can have several stable matchings. A student <i>s</i> is a <b>valid partner</b> of hospital <i>h</i> if some stable matching pairs them.
+          Gale–Shapley with hospitals proposing gives <b>every hospital its best valid partner</b> (hospital-optimal), and, at the same time, gives <b>every student her worst valid partner</b> (student-pessimal).
+          Swap who proposes and the roles reverse. This section lists every stable matching (found by brute force over all n! matchings) so you can check the claim.
+        </p>
+        <div class="toolbar" role="group" aria-label="Optimality controls">
+          <label class="field inline">Instance <select id="bt-pre"></select></label>
+          <button class="btn small" id="bt-new" type="button">🎲 Random instance (n = 4)</button>
+          <button class="btn small" id="bt-multi" type="button">🎲 Random with several stable matchings</button>
+        </div>
+        <p class="preset-desc" id="bt-desc"></p>
+        <div class="grid3">
+          <div class="vcard"><h3>Selected matching</h3><svg id="bt-svg" class="bp" role="img" aria-label="A stable matching"></svg></div>
+          <div class="side">
+            <div class="card sidebox"><h4>All stable matchings</h4><div class="smlist" id="bt-list" role="group" aria-label="Stable matchings"></div><div class="small-text muted" id="bt-note"></div></div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card table-scroll"><h4 class="card-title">Hospitals: rank of the partner they get <span class="stats">1 = favourite</span></h4><table class="sb cmp" id="bt-th"></table></div>
+          <div class="card table-scroll"><h4 class="card-title">Students: rank of the partner they get <span class="stats">1 = favourite</span></h4><table class="sb cmp" id="bt-ts"></table></div>
+        </div>
+        <div class="narr" id="bt-narr" aria-live="polite"></div>
+        <div id="bt-prefs"></div>
+        <div class="pkey"><span><span class="pc best">1</span>best valid partner</span><span><span class="pc worst">1</span>worst valid partner</span></div>
+      </section>
+
+      <!-- 5. count -->
+      <section class="block" id="count">
+        <p class="eyebrow">5 · Running time (slides 13, 25–29 of Chapter 2)</p>
+        <h2 class="h2">How many proposals?</h2>
+        <p class="muted">
+          Each hospital proposes to each student at most once, so there are at most <i>n</i>² proposals, and the algorithm stops after at most <i>n</i>² rounds of its loop (slide 13).
+          Is that bound ever reached? Almost: the slide-13 instance forces <i>n</i>(<i>n</i>−1) + 1 proposals. The grid shows who proposed to whom; a full grid would be <i>n</i>² proposals.
+          Compare with random instances, which need far fewer.
+        </p>
+        <div class="toolbar" role="group" aria-label="Counting controls">
+          <label class="field inline">Size n <input type="range" id="ct-n" min="2" max="8" value="5" /> <output id="ct-nout">5</output></label>
+          <button class="btn small btn-primary" id="ct-worst" type="button">Worst-case instance</button>
+          <button class="btn small" id="ct-best" type="button">Best case (n proposals)</button>
+          <button class="btn small" id="ct-rand" type="button">🎲 Random instance</button>
+        </div>
+        <div class="grid2">
+          <div class="card">
+            <h4 class="card-title">Who proposed to whom <span class="stats" id="ct-which"></span></h4>
+            <div id="ct-grid" role="img" aria-label="Grid of proposals, hospitals in rows, students in columns"></div>
+            <div class="legend"><span>row = hospital, column = student; the number is the round in which that proposal was made</span></div>
+          </div>
+          <div class="card sidebox">
+            <h4>Proposals against the bound</h4>
+            <div class="counters" id="ct-cnt"></div>
+            <div id="ct-bar" style="margin-top:12px"></div>
+            <p class="small-text muted" id="ct-avg" style="margin-top:10px"></p>
+          </div>
+        </div>
+        <div class="narr" id="ct-narr" aria-live="polite"></div>
+      </section>
+
+      <!-- 6. summary -->
+      <section class="block" id="summary">
+        <p class="eyebrow">6 · Summary (slides 15, 26)</p>
+        <h2 class="h2">Cheat-sheet</h2>
+        <div class="card table-scroll">
+          <table class="sb">
+            <thead><tr><th>Fact</th><th>Why</th></tr></thead>
+            <tbody>
+              <tr><td>A stable matching always exists (n hospitals, n students).</td><td>Gale–Shapley builds one.</td></tr>
+              <tr><td>The algorithm stops after at most <i>n</i>² proposals.</td><td>Each hospital proposes to each student at most once.</td></tr>
+              <tr><td>It outputs a perfect matching.</td><td>A free hospital always has someone left to propose to; once engaged, a student stays engaged.</td></tr>
+              <tr><td>The matching is stable.</td><td>If h never proposed to s, h prefers its partner. If it did, s later got someone she likes at least as much.</td></tr>
+              <tr><td>The result does not depend on the order of free hospitals.</td><td>It is always the hospital-optimal stable matching.</td></tr>
+              <tr><td>The proposing side gets its best valid partners; the other side its worst.</td><td>Proof by contradiction (slides 22–23).</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3 class="h3" style="margin:26px 0 6px;font:600 1.15rem var(--serif)">Questions to explore</h3>
+        <ol class="try">
+          <li><b>Order does not matter.</b> In section 3 pick the free hospitals in different orders. How many different final matchings do you ever get on the slide 21 instance?</li>
+          <li><b>Lying.</b> Edit the preferences of one student so that she ranks her true favourite lower. Does she ever get a better partner? Does a hospital ever gain by lying when hospitals propose?</li>
+          <li><b>Unique or not?</b> Find, by editing, an instance with exactly one stable matching. What do the preference lists have in common?</li>
+          <li><b>Worst case.</b> Why does the slide 13 instance need so many proposals? Follow which student gets traded up again and again.</li>
+          <li><b>Swap the sides.</b> On slide 21, who gains most when the students propose instead of the hospitals?</li>
+          <li><b>Odd one out.</b> Why can the stable <i>roommate</i> problem (slide 10), with only one group of people, fail to have a stable matching, while this one never does?</li>
+        </ol>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>Algorithms and examples follow Kleinberg and Tardos, <i>Algorithm Design</i>, and Kevin Wayne’s lecture slides (Princeton). Animations by Vinh Dang.</p>
+        <p><a href="./algorithm-design.html">← Algorithm Design</a> · <a href="./algorithm-analysis.html">Next: Basics of algorithm analysis →</a></p>
+      </div>
+    </footer>
+
+    <script src="./stable-algo.js"></script>
+    <script src="./stable-matching.js"></script>
+  </body>
+</html>
