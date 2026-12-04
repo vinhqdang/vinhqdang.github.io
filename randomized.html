@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Randomized Algorithms | Algorithm Design | Vinh Dang</title>
+    <meta name="description" content="Interactive animations for randomized algorithms: contention resolution, randomized quicksort, and Karger's contraction algorithm for the global minimum cut. For Algorithm Design (FTU)." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./fetch-execute.css" />
+    <link rel="stylesheet" href="./algo.css" />
+    <link rel="stylesheet" href="./approx.css" />
+      <script src="./theme.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="./index.html">Vinh Dang</a>
+        <nav class="site-nav" aria-label="Primary">
+          <a href="./updates.html">News</a>
+          <a href="./index.html#research">Research</a>
+          <a href="./publications.html">Publications</a>
+          <a href="./teaching.html" aria-current="page">Teaching</a>
+          <a href="./talks.html">Talks</a>
+          <a href="./index.html#about">About</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap ad lab">
+      <p class="crumbs"><a href="./teaching.html">Teaching</a> / <a href="./algorithm-design.html">Algorithm Design</a> / Randomized Algorithms</p>
+      <div class="page-head">
+        <p class="eyebrow">Interactive lesson · Chapter 13 · Randomized Algorithms</p>
+        <h1>Randomized algorithms: let coin flips do the work</h1>
+        <p>
+          A randomized algorithm makes random choices while it runs. It may be unlucky on one run, but on <i>every</i> input it is good in expectation or with high probability, so no clever adversary can
+          pick a bad input in advance. Because computers use pseudo-random numbers, every run on this page starts from a <b>seed</b>: the same seed replays exactly the same run, and the “New random run” button picks a fresh seed.
+        </p>
+        <p class="course-note">
+          For <strong>Algorithm Design</strong> (FTU, undergraduate). This page goes with the lecture slides
+          <a href="https://www.cs.princeton.edu/~wayne/kleinberg-tardos/pdf/13RandomizedAlgorithms.pdf" target="_blank" rel="noopener">13 Randomized Algorithms</a>
+          by Kevin Wayne, which follow Kleinberg and Tardos, <i>Algorithm Design</i>. The animations are my own; slide numbers are given so you can switch between the two.
+          Randomized quicksort (section 2) is in the book (section 13.5) but not in these slides.
+        </p>
+        <p class="small-text muted">
+          Sections: <a href="#cr">1 Contention resolution</a> · <a href="#qs">2 Randomized quicksort</a> · <a href="#kg">3 Karger’s min cut</a> · <a href="#summary">4 Summary</a>
+        </p>
+      </div>
+
+      <noscript><p class="empty">These visualisations need JavaScript.</p></noscript>
+
+      <!-- 1. contention -->
+      <section class="block" id="cr">
+        <p class="eyebrow">1 · Contention resolution (slides 4–7)</p>
+        <h2 class="h2">Contention resolution: who gets the database?</h2>
+        <p class="muted">
+          <i>n</i> processes want to use one shared resource, and in each round the resource serves a process only if <b>exactly one</b> process asks. The processes cannot talk to each other.
+          The trick: in every round each process asks with probability <i>p</i> = 1/<i>n</i>, independently. The chance that a particular process gets through is (1/n)(1 − 1/n)<sup>n−1</sup>,
+          and the chance that <i>some</i> process gets through is (1 − 1/n)<sup>n−1</sup>, which is always between <b>1/e ≈ 0.368</b> and 1/2. Run it and watch the estimate settle.
+        </p>
+        <div class="toolbar" role="group" aria-label="Contention resolution controls">
+          <label class="field inline">Processes n = <input type="range" id="cr-n" min="2" max="60" value="20" aria-label="Number of processes" /> <output id="cr-nout">20</output></label>
+          <label class="field inline">p = <input type="range" id="cr-c" min="0.2" max="3" step="0.1" value="1" aria-label="Asking probability as a multiple of 1 over n" /> <output id="cr-cout">1/n</output></label>
+          <button class="btn small" id="cr-5000" type="button">Simulate 5000 rounds</button>
+          <button class="btn small" id="cr-new" type="button">🎲 New random run</button>
+          <label class="field inline">Seed <input type="number" class="seedbox" id="cr-seed" min="1" max="999999" aria-label="Random seed" /></label>
+        </div>
+        <div id="cr-player"></div>
+        <div class="grid3">
+          <div class="vcard"><h3>The processes <span class="hint">one circle per process</span></h3><svg id="cr-svg" class="fit" role="img" aria-label="Processes asking for the resource"></svg></div>
+          <div class="side">
+            <div class="vcard"><h3>Chance a round succeeds, as p changes</h3><svg id="cr-curve" class="chart fit" role="img" aria-label="Success probability against p"></svg></div>
+            <div class="card sidebox" id="cr-info" style="margin-top:12px"></div>
+          </div>
+        </div>
+        <div class="legend" aria-label="Legend"><span><i class="hot"></i>asked this round</span><span><i class="ok"></i>got through this round</span><span>filled green = has got through at least once</span></div>
+        <div class="vcard" style="margin-top:12px"><h3>Running success rate <span class="hint">fraction of rounds in which exactly one process asked</span></h3><svg id="cr-plot" class="chart wide" role="img" aria-label="Running estimate of the success probability"></svg></div>
+        <div class="narr" id="cr-narr" aria-live="polite"></div>
+        <div class="counters" id="cr-cnt"></div>
+      </section>
+
+      <!-- 2. quicksort -->
+      <section class="block" id="qs">
+        <p class="eyebrow">2 · Randomized quicksort (book section 13.5; not in the slides)</p>
+        <h2 class="h2">Randomized quicksort: a random pivot</h2>
+        <p class="muted">
+          Quicksort picks a pivot, splits the other items into “smaller” and “larger”, and sorts each part the same way. Every item in a part is compared once with the pivot, so the <b>comparison count</b> is the cost.
+          If the pivot is always the first item and the input is already sorted, each split removes only one item: n(n−1)/2 comparisons. With a <b>random pivot</b>, no input is bad: items <i>i</i> and <i>j</i> (in sorted order) are compared
+          only if one of them is the first pivot chosen among the <i>j − i + 1</i> items between them, which has probability 2/(j − i + 1). Adding up gives about 2n ln n comparisons on average.
+        </p>
+        <div class="toolbar" role="group" aria-label="Quicksort controls">
+          <label class="field inline">Input <select id="qs-in"><option value="perm">random order</option><option value="sorted">already sorted</option><option value="rev">reverse sorted</option><option value="custom">my own list</option></select></label>
+          <label class="field inline">Items n = <input type="range" id="qs-n" min="6" max="40" value="16" aria-label="Number of items" /> <output id="qs-nout">16</output></label>
+          <label class="field inline">Pivot <select id="qs-rule"><option value="random">random item</option><option value="first">first item</option></select></label>
+          <label class="field inline">List <input type="text" id="qs-list" class="wide-in" value="5, 2, 9, 1, 7, 3, 8, 4" aria-label="Your own list, separated by commas" hidden /></label>
+          <button class="btn small" id="qs-new" type="button">🎲 New random run</button>
+          <label class="field inline">Seed <input type="number" class="seedbox" id="qs-seed" min="1" max="999999" aria-label="Random seed" /></label>
+        </div>
+        <div id="qs-player"></div>
+        <div class="vcard"><h3>One run of quicksort <span class="hint">bar height = value</span></h3><svg id="qs-svg" class="fit wide" role="img" aria-label="Array being sorted by quicksort"></svg></div>
+        <div class="legend" aria-label="Legend"><span>orange = pivot</span><span>blue = smaller than the pivot</span><span>purple = larger than the pivot</span><span>green = in its final place</span><span>grey = waiting</span></div>
+        <div class="narr" id="qs-narr" aria-live="polite"></div>
+        <div class="counters" id="qs-cnt"></div>
+        <h3 class="h3" style="margin:22px 0 6px;font:600 1.1rem var(--serif)">Many runs: how much does luck matter?</h3>
+        <div class="toolbar" role="group" aria-label="Many runs controls">
+          <label class="field inline">Runs <select id="qs-runs"><option value="200">200</option><option value="1000" selected>1000</option><option value="5000">5000</option></select></label>
+          <button class="btn small btn-primary" id="qs-many" type="button">Sort again many times</button>
+          <span class="small-text muted">Uses the input and pivot rule chosen above. “Random order” draws a fresh random input in every run.</span>
+        </div>
+        <div class="vcard"><h3>Histogram of comparison counts</h3><svg id="qs-hist" class="chart wide" role="img" aria-label="Histogram of the number of comparisons over many runs"></svg></div>
+        <div class="card sidebox" id="qs-stats" style="margin-top:12px"></div>
+      </section>
+
+      <!-- 3. Karger -->
+      <section class="block" id="kg">
+        <p class="eyebrow">3 · Karger’s contraction algorithm (slides 9–16)</p>
+        <h2 class="h2">Global min cut by random contraction</h2>
+        <p class="muted">
+          A <b>cut</b> splits the nodes into two non-empty sets; its size is the number of edges between them. The <b>global min cut</b> is the smallest cut. Karger’s idea: pick a random edge and <b>contract</b> it
+          (merge its two ends into one super-node; parallel edges stay, self-loops vanish). Repeat until two super-nodes remain; the edges between them form a cut.
+          A min cut survives a step unless one of its edges is picked. That is unlikely, since each super-node has many edges, but over n − 2 steps the chance to survive all of them is at least
+          <b>2 / (n(n − 1))</b>. So repeat about C(n,2)·ln n times and keep the best cut: it is a minimum cut with probability at least 1 − 1/n.
+        </p>
+        <div class="toolbar" role="group" aria-label="Karger controls">
+          <label class="field inline">Graph <select id="kg-pre"></select></label>
+          <button class="btn small" id="kg-new" type="button">🎲 New random run</button>
+          <label class="field inline">Seed <input type="number" class="seedbox" id="kg-seed" min="1" max="999999" aria-label="Random seed" /></label>
+          <button class="btn small" id="kg-newg" type="button" hidden>🎲 New random graph</button>
+        </div>
+        <p class="preset-desc" id="kg-desc"></p>
+        <div id="kg-player"></div>
+        <div class="grid3">
+          <div class="vcard"><h3>Multigraph <span class="hint">×k = k parallel edges · drag nodes to rearrange</span></h3><svg id="kg-svg" role="img" aria-label="Graph being contracted"></svg></div>
+          <div class="side"><div class="card sidebox" id="kg-info"></div></div>
+        </div>
+        <div class="legend" aria-label="Legend"><span><i class="hot"></i>edge picked for contraction</span><span><i class="bd"></i>edges of the final cut</span><span>bigger node = several merged nodes</span></div>
+        <div class="narr" id="kg-narr" aria-live="polite"></div>
+        <div class="counters" id="kg-cnt"></div>
+        <h3 class="h3" style="margin:22px 0 6px;font:600 1.1rem var(--serif)">Repeated trials</h3>
+        <p class="muted small-text" style="max-width:52em">One run finds a minimum cut only sometimes. Run many independent trials (each from the same seeded generator) and keep the best cut found.</p>
+        <div class="toolbar" role="group" aria-label="Repeated trials controls">
+          <button class="btn small" data-t="1" type="button">+1 trial</button>
+          <button class="btn small" data-t="10" type="button">+10 trials</button>
+          <button class="btn small" data-t="100" type="button">+100 trials</button>
+          <button class="btn small btn-primary" id="kg-rec" type="button">Run C(n,2)·ln n trials</button>
+          <button class="btn small" id="kg-treset" type="button">↺ Reset trials</button>
+        </div>
+        <div class="grid2">
+          <div class="vcard"><h3>Cut sizes found by single trials</h3><svg id="kg-hist" class="chart fit" role="img" aria-label="Histogram of cut sizes found"></svg></div>
+          <div class="card sidebox" id="kg-tinfo"></div>
+        </div>
+        <div class="counters" id="kg-tcnt"></div>
+      </section>
+
+      <!-- 4. summary -->
+      <section class="block" id="summary">
+        <p class="eyebrow">4 · Summary (slides 2, 7, 12–14)</p>
+        <h2 class="h2">Cheat-sheet</h2>
+        <div class="card table-scroll">
+          <table class="sb">
+            <thead><tr><th>Algorithm</th><th>Randomness used for</th><th>Guarantee</th></tr></thead>
+            <tbody>
+              <tr><td><b>Contention resolution</b></td><td>Each process asks with probability 1/n</td><td>A round succeeds with probability ≥ 1/e; all n processes get through within 2⌈en⌉ ln n rounds with probability ≥ 1 − 1/n</td></tr>
+              <tr><td><b>Randomized quicksort</b></td><td>Random pivot</td><td>Expected 2(n+1)H<sub>n</sub> − 4n ≈ 2n ln n comparisons on every input (Las Vegas: always correct, running time random)</td></tr>
+              <tr><td><b>Karger contraction</b></td><td>Random edge to contract</td><td>Returns a min cut with probability ≥ 2/(n(n−1)); C(n,2) ln n repeats give ≥ 1 − 1/n (Monte Carlo: fast, sometimes wrong)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small-text muted" style="margin-top:10px">Monte Carlo algorithms are always fast but may be wrong; Las Vegas algorithms are always right but their running time is random (slides 30–31).</p>
+        <h3 class="h3" style="margin:26px 0 6px;font:600 1.15rem var(--serif)">Questions to explore</h3>
+        <ol class="try">
+          <li><b>Best p.</b> In section 1 change p. Which value of p gives the highest success chance? What happens when p is much bigger or much smaller than 1/n?</li>
+          <li><b>1/e.</b> Increase n from 2 to 60 with p = 1/n. How does the exact success chance move, and where does it settle?</li>
+          <li><b>Seeds.</b> Run section 1 with the same seed twice. What do you see? Why is that useful when debugging a randomized algorithm?</li>
+          <li><b>Adversary.</b> In section 2 choose “already sorted” with the first-item pivot and then the random pivot. Which is robust, and why can no input make the random pivot slow?</li>
+          <li><b>Spread.</b> How wide is the histogram for n = 40? Is the 2n ln n average a good prediction? How often is a run more than 50% above average?</li>
+          <li><b>One bad contraction.</b> In section 3 step through a run that fails. Which step destroyed the min cut, and what was the chance of that step?</li>
+          <li><b>Repeats.</b> How many trials does it take, on average, to hit a minimum cut on the cycle versus the two-cliques graph? Compare with the bound 2/(n(n−1)).</li>
+        </ol>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>Algorithms and examples follow Kleinberg and Tardos, <i>Algorithm Design</i>, and Kevin Wayne’s lecture slides (Princeton). Animations by Vinh Dang.</p>
+        <p><a href="./algorithm-design.html">← Algorithm Design</a> · <a href="./tractability.html">Next: Extending the limits of tractability →</a></p>
+      </div>
+    </footer>
+
+    <script src="./approx-viz.js"></script>
+    <script src="./random-algo.js"></script>
+    <script src="./random.js"></script>
+  </body>
+</html>

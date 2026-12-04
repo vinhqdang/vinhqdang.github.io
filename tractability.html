@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Extending the Limits of Tractability | Algorithm Design | Vinh Dang</title>
+    <meta name="description" content="Interactive animations for extending the limits of tractability: vertex cover by a bounded search tree with parameter k, and independent set on trees by dynamic programming. For Algorithm Design (FTU)." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./fetch-execute.css" />
+    <link rel="stylesheet" href="./algo.css" />
+    <link rel="stylesheet" href="./approx.css" />
+      <script src="./theme.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="./index.html">Vinh Dang</a>
+        <nav class="site-nav" aria-label="Primary">
+          <a href="./updates.html">News</a>
+          <a href="./index.html#research">Research</a>
+          <a href="./publications.html">Publications</a>
+          <a href="./teaching.html" aria-current="page">Teaching</a>
+          <a href="./talks.html">Talks</a>
+          <a href="./index.html#about">About</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap ad lab">
+      <p class="crumbs"><a href="./teaching.html">Teaching</a> / <a href="./algorithm-design.html">Algorithm Design</a> / Extending the Limits of Tractability</p>
+      <div class="page-head">
+        <p class="eyebrow">Interactive lesson · Chapter 10 · Extending the Limits of Tractability</p>
+        <h1>Extending tractability: hard problems with easy special cases</h1>
+        <p>
+          NP-complete does not mean hopeless on every input. Sometimes a <b>parameter</b> is small (we only look for a vertex cover of size k = 5), and sometimes the input has <b>structure</b> (the graph is a tree).
+          Then a clever algorithm can be fast. Explore both ideas here.
+        </p>
+        <p class="course-note">
+          For <strong>Algorithm Design</strong> (FTU, undergraduate). This page goes with the lecture slides
+          <a href="https://www.cs.princeton.edu/~wayne/kleinberg-tardos/pdf/10ExtendingTractability.pdf" target="_blank" rel="noopener">10 Extending Tractability</a>
+          by Kevin Wayne, which follow Kleinberg and Tardos, <i>Algorithm Design</i>. The animations are my own; slide numbers are given so you can switch between the two.
+          The slides also cover circular arc coloring (16–20) and König’s theorem (22–26), which this page skips.
+        </p>
+        <p class="small-text muted">
+          Sections: <a href="#vc">1 Small vertex covers</a> · <a href="#tree">2 Independent set on trees</a> · <a href="#summary">3 Summary</a>
+        </p>
+      </div>
+
+      <noscript><p class="empty">These visualisations need JavaScript.</p></noscript>
+
+      <!-- 1. vertex cover search tree -->
+      <section class="block" id="vc">
+        <p class="eyebrow">1 · Finding small vertex covers (slides 4–8)</p>
+        <h2 class="h2">Vertex cover with a small k: a search tree</h2>
+        <p class="muted">
+          Does the graph have a vertex cover with at most <i>k</i> nodes? Trying all subsets of size k takes about n<sup>k</sup> steps. But look at any edge (u, v): a cover must contain u or v.
+          So <b>branch</b>: put u in the cover (delete u and its edges, budget k − 1), or put v in the cover (budget k − 1). Each level of the tree spends one unit of budget, so the tree has depth at most k and at most
+          <b>2<sup>k</sup> leaves</b>. The total time is O(2<sup>k</sup>·kn): exponential only in the small number k, not in n.
+        </p>
+        <div class="toolbar" role="group" aria-label="Search tree controls">
+          <label class="field inline">Graph <select id="vc-pre"></select></label>
+          <label class="field inline">Budget k = <input type="range" id="vc-k" min="1" max="5" value="3" aria-label="Budget k" /> <output id="vc-kout">3</output></label>
+          <label class="field inline"><input type="checkbox" id="vc-stop" /> Stop at the first “yes”</label>
+          <button class="btn small" id="vc-new" type="button" hidden>🎲 New random graph</button>
+        </div>
+        <p class="preset-desc" id="vc-desc"></p>
+        <div id="vc-player"></div>
+        <div class="grid3">
+          <div class="vcard"><h3>The graph <span class="hint">shaded = already chosen for the cover · faded = deleted</span></h3><svg id="vc-svg" role="img" aria-label="Graph with chosen cover nodes"></svg></div>
+          <div class="side"><div class="card sidebox" id="vc-info"></div></div>
+        </div>
+        <div class="vcard tree-scroll" style="margin-top:12px"><h3>The recursion tree <span class="hint">number inside = budget left · label on a branch = node put into the cover</span></h3><svg id="vc-tree" role="img" aria-label="Recursion tree of the bounded search"></svg></div>
+        <div class="legend" aria-label="Legend"><span>✓ no edges left: success</span><span>✗ budget used up but edges remain: dead end</span><span>orange ring = the call being run now</span><span>faded = not visited yet</span></div>
+        <div class="narr" id="vc-narr" aria-live="polite"></div>
+        <div class="counters" id="vc-cnt"></div>
+      </section>
+
+      <!-- 2. tree DP -->
+      <section class="block" id="tree">
+        <p class="eyebrow">2 · Independent set on trees (slides 10–14)</p>
+        <h2 class="h2">Independent set on a tree: dynamic programming</h2>
+        <p class="muted">
+          An <b>independent set</b> is a set of nodes with no edge between two of them; we want the one of largest total weight. For general graphs this is NP-complete. On a <b>tree</b> it is easy, because
+          removing a node splits the tree into independent pieces. Root the tree. For each node v keep two numbers:
+          <b>in(v)</b> = best weight in v’s subtree if v is taken (so its children are not), and <b>out(v)</b> = best weight if v is not taken (each child is free).
+          Compute them from the leaves upward, then walk down from the root to read off the set.
+        </p>
+        <div class="toolbar" role="group" aria-label="Tree dynamic programming controls">
+          <label class="field inline">Tree <select id="tr-pre"></select></label>
+          <button class="btn small" id="tr-new" type="button" hidden>🎲 New random tree</button>
+          <button class="btn small" id="tr-cyc" type="button">Add an edge between two chosen nodes</button>
+          <button class="btn small" id="tr-undo" type="button" disabled>Remove the extra edge</button>
+        </div>
+        <p class="preset-desc" id="tr-desc"></p>
+        <div id="tr-player"></div>
+        <div class="grid3">
+          <div class="vcard"><h3>The tree <span class="hint">root at the top · drag nodes to rearrange</span></h3><svg id="tr-svg" role="img" aria-label="Tree with node weights"></svg></div>
+          <div class="side"><div class="card sidebox" id="tr-info"></div></div>
+        </div>
+        <div class="legend" aria-label="Legend"><span>shaded green = values computed</span><span>shaded orange = in the independent set</span><span>orange ring = node being handled</span><span><i class="bd"></i>extra edge (makes a cycle)</span></div>
+        <div class="narr" id="tr-narr" aria-live="polite"></div>
+        <div class="counters" id="tr-cnt"></div>
+      </section>
+
+      <!-- 3. summary -->
+      <section class="block" id="summary">
+        <p class="eyebrow">3 · Summary (slides 2, 14)</p>
+        <h2 class="h2">Cheat-sheet</h2>
+        <div class="card table-scroll">
+          <table class="sb">
+            <thead><tr><th>Idea</th><th>When it helps</th><th class="num">Running time</th></tr></thead>
+            <tbody>
+              <tr><td><b>Bounded search tree</b> for vertex cover</td><td>The cover size k is small</td><td class="num">O(2<sup>k</sup>·kn)</td></tr>
+              <tr><td><b>Dynamic programming</b> for independent set</td><td>The graph is a tree (more generally, has small tree width)</td><td class="num">O(n)</td></tr>
+              <tr><td>Brute force</td><td>Any graph</td><td class="num">O(2<sup>n</sup>·m)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small-text muted" style="margin-top:10px">Both are examples of making a hard problem easy by <i>restricting the input</i>: bounding a parameter, or requiring structure. A running time like 2<sup>k</sup>·poly(n) is called fixed-parameter tractable.</p>
+        <h3 class="h3" style="margin:26px 0 6px;font:600 1.15rem var(--serif)">Questions to explore</h3>
+        <ol class="try">
+          <li><b>Counting leaves.</b> In section 1 pick the Petersen graph with k = 5 (a “no” instance) and run the whole tree. How many leaves are there? Why not more than 2<sup>k</sup>?</li>
+          <li><b>Yes versus no.</b> Why does a “yes” answer often need far fewer calls than a “no” answer? Tick “stop at the first yes” to check.</li>
+          <li><b>Raise k by one.</b> How does the number of calls change? Compare with the number of subsets of size at most k that brute force would try.</li>
+          <li><b>Local choices.</b> The algorithm always branches on the first uncovered edge. Could branching on a different edge change the answer? The number of calls?</li>
+          <li><b>in and out.</b> In section 2, why does in(v) add out of the children but out(v) adds the <i>maximum</i> of in and out?</li>
+          <li><b>Breaking the tree.</b> Press “Add an edge between two chosen nodes”. Why does the table of in/out values stay the same, and why is its answer now wrong?</li>
+          <li><b>Counting work.</b> The DP does a constant amount of work per node. How many sums does it do for 9 nodes, compared with 2<sup>9</sup> subsets?</li>
+        </ol>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>Algorithms and examples follow Kleinberg and Tardos, <i>Algorithm Design</i>, and Kevin Wayne’s lecture slides (Princeton). Animations by Vinh Dang.</p>
+        <p><a href="./algorithm-design.html">← Algorithm Design</a> · <a href="./approximation.html">Next: Approximation algorithms →</a></p>
+      </div>
+    </footer>
+
+    <script src="./approx-viz.js"></script>
+    <script src="./approx-algo.js"></script>
+    <script src="./fpt-algo.js"></script>
+    <script src="./fpt.js"></script>
+  </body>
+</html>

@@ -96,7 +96,7 @@
 .ad .hint-line { font: 13px var(--sans); color: var(--muted); margin: 4px 6px; }
 .ad .pill { display: inline-block; font: 600 12px var(--sans); border: 1px solid var(--line); border-radius: 99px; padding: 1px 9px; background: var(--bg); }
 .ad .pill.hot { border-color: var(--hot); color: var(--hot); } .ad .pill.good { border-color: var(--lvl); color: var(--lvl); } .ad .pill.bad { border-color: var(--cutc); color: var(--cutc); }
-.ad .seedbox { width: 7em; }
+.ad .seedbox, .lab input[type="number"].seedbox { width: 8.5em; }
 @media (max-width: 600px) { .ad .toolbar { gap: 8px; } .ad .player { gap: 6px; } .ad .player .count { min-width: 0; } }
 
 .kc .kc-ring, .kc .kc-opt, .kc .kc-link, .kc .kc-rad { pointer-events: none; }
@@ -117,3 +117,37 @@
 
 .ad .side, .ad .grid2 > *, .ad .grid3 > * { min-width: 0; }
 .ad .side .vcard svg.fit { min-width: 0; }
+
+.gv .gv-n.hide, .gv .gv-e.hide { display: none; }
+
+/* randomised page */
+.cr-c { fill: var(--card); stroke: var(--muted); stroke-width: 2; transition: fill 0.2s, stroke 0.2s; }
+.cr-c.ask { fill: var(--soft-hot); stroke: var(--hot); stroke-width: 4; }
+.cr-c.win { stroke: var(--lvl); stroke-width: 5; fill: var(--soft-lvl); }
+.cr-c.done { fill: color-mix(in srgb, var(--lvl) 55%, var(--card)); stroke: var(--lvl); }
+.cr-c.done.ask { stroke: var(--hot); stroke-width: 4; }
+.cr-t { font: 700 11px var(--sans); fill: var(--ink); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.qb { fill: var(--flow); opacity: 0.9; stroke: var(--card); stroke-width: 1; transition: fill 0.2s; }
+.qb.dim { fill: var(--line); opacity: 1; }
+.qb.hot { fill: var(--hot); }
+.qb.lo { fill: var(--flow); }
+.qb.hi { fill: var(--back); }
+.qb.done { fill: var(--lvl); }
+.qb.plain { fill: var(--muted); opacity: 0.75; }
+.qt { font: 700 10.5px var(--sans); fill: var(--ink); text-anchor: middle; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .cr-c, .qb { transition: none; } }
+
+/* tractability page */
+.tt { width: 100%; height: auto; display: block; }
+.tt .tt-e { stroke: var(--muted); stroke-width: 2; }
+.tt .tt-el { font: 700 11px var(--sans); fill: var(--ink); paint-order: stroke; stroke: var(--card); stroke-width: 3px; text-anchor: middle; }
+.tt .tt-n circle { fill: var(--card); stroke: var(--ink); stroke-width: 2; }
+.tt .tt-n text { font: 700 12px var(--sans); fill: var(--ink); text-anchor: middle; dominant-baseline: central; }
+.tt .tt-n.yes circle { fill: var(--soft-lvl); stroke: var(--lvl); stroke-width: 3; }
+.tt .tt-n.no circle { fill: var(--soft-cut); stroke: var(--cutc); stroke-width: 3; }
+.tt .tt-n.rY circle { stroke: var(--lvl); stroke-width: 3.5; }
+.tt .tt-n.rN circle { stroke: var(--cutc); stroke-width: 3.5; }
+.tt .tt-n.cur circle { stroke: var(--hot); stroke-width: 5; }
+.tt .tt-n.future { opacity: 0.22; }
+.tt .tt-e.future { opacity: 0.18; }
+.gv .gv-n.done circle { fill: var(--soft-lvl); stroke: var(--lvl); }
