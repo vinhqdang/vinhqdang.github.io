@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dynamic Programming II: Alignment and Shortest Paths | Algorithm Design | Vinh Dang</title>
+    <meta name="description" content="Interactive animations for dynamic programming: sequence alignment and edit distance with editable penalties and traceback, and Bellman-Ford shortest paths with negative edges, negative-cycle detection and early stopping. For Algorithm Design (FTU)." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./fetch-execute.css" />
+    <link rel="stylesheet" href="./algo.css" />
+    <link rel="stylesheet" href="./dp.css" />
+      <script src="./theme.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="./index.html">Vinh Dang</a>
+        <nav class="site-nav" aria-label="Primary">
+          <a href="./updates.html">News</a>
+          <a href="./index.html#research">Research</a>
+          <a href="./publications.html">Publications</a>
+          <a href="./teaching.html" aria-current="page">Teaching</a>
+          <a href="./talks.html">Talks</a>
+          <a href="./index.html#about">About</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap ad dp lab">
+      <p class="crumbs"><a href="./teaching.html">Teaching</a> / <a href="./algorithm-design.html">Algorithm Design</a> / Dynamic Programming II</p>
+      <div class="page-head">
+        <p class="eyebrow">Interactive lesson · Chapter 6 · Dynamic Programming</p>
+        <h1>Dynamic Programming II: sequence alignment and shortest paths</h1>
+        <p>
+          Two classic tables. The first compares two strings, the way a spell checker or a DNA search does. The second finds shortest paths when some edges have <i>negative</i> length,
+          where Dijkstra’s algorithm breaks. Change the penalties and the graphs, run each table one cell at a time, and follow the traceback.
+        </p>
+        <p class="course-note">
+          For <strong>Algorithm Design</strong> (FTU, undergraduate). This page goes with the lecture slides
+          <a href="https://www.cs.princeton.edu/~wayne/kleinberg-tardos/pdf/06DynamicProgrammingII.pdf" target="_blank" rel="noopener">06 Dynamic Programming II</a>
+          by Kevin Wayne, which follow Kleinberg and Tardos, <i>Algorithm Design</i>. The animations are my own; slide numbers are given so you can switch between the two.
+        </p>
+        <p class="small-text muted">
+          Sections: <a href="#align">1 Sequence alignment</a> · <a href="#bf">2 Shortest paths with negative edges</a> · <a href="#cycles">3 Negative cycles and stopping early</a> · <a href="#summary">4 Summary</a>
+        </p>
+      </div>
+
+      <noscript><p class="empty">These visualisations need JavaScript.</p></noscript>
+
+      <!-- 1. alignment -->
+      <section class="block" id="align">
+        <p class="eyebrow">1 · Edit distance and alignment (slides 3–11)</p>
+        <h2 class="h2">How different are two strings?</h2>
+        <p class="muted">
+          To line up two strings we may <b>match</b> a letter of <i>x</i> with a letter of <i>y</i> (free if they are equal, <b>mismatch penalty α</b> if not), or leave a letter
+          <b>unmatched</b> against a gap (<b>gap penalty δ</b>). The cost of an alignment is the sum of its penalties; the cheapest one gives the <b>edit distance</b>.
+          Look at the last column of an optimal alignment: either <i>x<sub>i</sub></i> is matched with <i>y<sub>j</sub></i>, or <i>x<sub>i</sub></i> sits against a gap,
+          or <i>y<sub>j</sub></i> sits against a gap. Those are the only three cases, so
+        </p>
+        <div class="formula-box" aria-label="Alignment recurrence">
+          OPT(<i>i</i>, <i>j</i>) = min { <span style="color:var(--back);font-weight:600;font-style:normal">α(<i>x<sub>i</sub></i>, <i>y<sub>j</sub></i>) + OPT(<i>i</i>−1, <i>j</i>−1)</span> ,
+          &nbsp;<span style="color:var(--flow);font-weight:600;font-style:normal">δ + OPT(<i>i</i>−1, <i>j</i>)</span> ,
+          &nbsp;<span style="color:var(--sat);font-weight:600;font-style:normal">δ + OPT(<i>i</i>, <i>j</i>−1)</span> }
+          <br /><span class="small-text muted" style="font-family:var(--sans)">with OPT(<i>i</i>, 0) = <i>i</i>δ and OPT(0, <i>j</i>) = <i>j</i>δ. Purple = diagonal (match or mismatch), blue = from above (<i>x<sub>i</sub></i> against a gap), amber = from the left (<i>y<sub>j</sub></i> against a gap).</span>
+        </div>
+        <p class="muted small-text" style="max-width:52em">
+          Change the strings (letters only, up to 12) and the two penalties. Before you step, <b>predict</b> the edit distance and press <i>Check</i>.
+          Then fill the table and trace back from the bottom-right corner to the top-left: each step follows an arrow that gave the minimum.
+        </p>
+        <div class="toolbar" role="group" aria-label="Alignment controls">
+          <label class="field inline">Example <select id="al-pre"></select></label>
+          <label class="field inline">x (rows) <input class="txt" id="al-x" maxlength="12" spellcheck="false" autocomplete="off" aria-label="String x, shown down the rows" /></label>
+          <label class="field inline">y (columns) <input class="txt" id="al-y" maxlength="12" spellcheck="false" autocomplete="off" aria-label="String y, shown along the columns" /></label>
+          <label class="field inline">Gap δ <input class="num" type="number" id="al-d" min="0" max="9" value="2" /></label>
+          <label class="field inline">Mismatch α <input class="num" type="number" id="al-a" min="0" max="9" value="1" /></label>
+          <button class="btn small" id="al-rand" type="button">🎲 Random strings</button>
+          <button class="btn small" id="al-swap" type="button">⇄ Swap x and y</button>
+          <label class="field inline">One step is <select id="al-gran"><option value="cell">one cell</option><option value="row">one row</option></select></label>
+        </div>
+        <p class="preset-desc" id="al-desc"></p>
+        <div class="toolbar" role="group" aria-label="Predict the edit distance">
+          <label class="field inline">My guess for the edit distance <input class="num" type="number" id="al-guess" min="0" max="99" /></label>
+          <button class="btn small" id="al-check" type="button">Check</button>
+          <span class="small-text" id="al-verdict" aria-live="polite"></span>
+        </div>
+        <div id="al-player"></div>
+        <div class="grid3">
+          <div class="vcard wide"><h3>Table OPT(i, j) <span class="hint">rows: prefix of x · columns: prefix of y</span></h3><div class="gx-wrap"><table class="gx" id="al-grid" aria-label="Alignment table"></table></div></div>
+          <div class="side">
+            <div class="card sidebox" id="al-cand"></div>
+            <div class="card sidebox" style="margin-top:12px" id="al-info"></div>
+          </div>
+        </div>
+        <div class="legend"><span><i class="box cur"></i>cell being computed</span><span><i class="box b"></i>diagonal</span><span><i class="box a"></i>above</span><span><i class="box" style="border-color:var(--sat);background:color-mix(in srgb,var(--sat) 22%,var(--card))"></i>left</span><span><i class="box p"></i>traceback path</span><span>arrows in a cell show every choice that gives the minimum</span></div>
+        <div class="narr" id="al-narr" aria-live="polite"></div>
+        <div class="counters" id="al-cnt"></div>
+      </section>
+
+      <!-- 2. Bellman-Ford -->
+      <section class="block" id="bf">
+        <p class="eyebrow">2 · Negative edges (slides 32–41)</p>
+        <h2 class="h2">Shortest paths when edges can be negative</h2>
+        <p class="muted">
+          Dijkstra’s algorithm finishes a node as soon as it is the closest unfinished one, which is only safe if lengths are non-negative: a later, cheaper detour through a negative edge can still beat it.
+          Dynamic programming does not care. The slides ask for shortest paths <b>to a destination</b> <i>t</i> and use the sub-problem
+          <b>OPT(<i>i</i>, <i>v</i>) = length of a shortest path from <i>v</i> to <i>t</i> that uses at most <i>i</i> edges</b>.
+          A path with at most <i>i</i> edges either already has at most <i>i</i>−1 edges, or its first edge goes to some neighbour <i>w</i> and the rest is a path from <i>w</i> with at most <i>i</i>−1 edges:
+        </p>
+        <div class="formula-box" aria-label="Bellman-Ford recurrence">
+          OPT(<i>i</i>, <i>v</i>) = min { <span style="color:var(--back);font-weight:600;font-style:normal">OPT(<i>i</i>−1, <i>v</i>)</span> , &nbsp;
+          <span style="color:var(--hot);font-weight:600;font-style:normal">min over edges (<i>v</i>, <i>w</i>) of &nbsp;<i>c<sub>vw</sub></i> + OPT(<i>i</i>−1, <i>w</i>)</span> } &nbsp;&nbsp; with OPT(0, <i>t</i>) = 0 and OPT(0, <i>v</i>) = ∞ otherwise
+        </div>
+        <p class="muted">
+          If there is no negative cycle, a shortest path never repeats a node, so it has at most <i>n</i>−1 edges and the answer is in row <i>n</i>−1.
+          Each row costs <i>m</i> edge checks, so the whole table costs <b>O(<i>mn</i>)</b>. Run it below. Each step handles one node of the current round: look at its outgoing edges
+          (<span style="color:var(--back);font-weight:600">purple</span>), and if one gives a shorter path the table cell turns <span style="color:var(--lvl);font-weight:600">green</span> and that edge is drawn in
+          <span style="color:var(--hot);font-weight:600">orange</span>. Drag the nodes, edit the lengths in the list under the graph, add or delete edges.
+        </p>
+        <div id="bf1-root"></div>
+      </section>
+
+      <!-- 3. negative cycles + early stop -->
+      <section class="block" id="cycles">
+        <p class="eyebrow">3 · Negative cycles and early stopping (slides 34–36, 43–47, 61–65)</p>
+        <h2 class="h2">Negative cycles, and when to stop</h2>
+        <p class="muted">
+          A <b>negative cycle</b> is a directed cycle whose lengths add up to less than zero. Going round it again and again makes a walk as short as you like, so
+          “shortest path” stops making sense for every node that can reach the cycle and then reach <i>t</i>. The table shows it: with a negative cycle the numbers keep falling after row <i>n</i>−1.
+          That gives the test (slides 63–64): <b>compute row <i>n</i> as well</b>. If OPT(<i>n</i>, <i>v</i>) &lt; OPT(<i>n</i>−1, <i>v</i>) for some <i>v</i>, the shortest path found for <i>v</i> has exactly <i>n</i> edges, so it repeats a node,
+          and the part between the repeats is a negative cycle. We find it by following the stored first-edges from row <i>n</i> downwards.
+        </p>
+        <p class="muted">
+          Two practical improvements. <b>Early stopping</b>: if a whole round changes nothing, nothing can ever change again (each row depends only on the row before it), so stop.
+          <b>Virtual sink</b>: a negative cycle that cannot reach <i>t</i> is invisible to the table. Adding a new sink <i>t′</i> with a length-0 edge from every node makes every cycle reachable (slide 64).
+          Try the lecture’s cycle (slide 34) with the virtual sink switched off and then on.
+        </p>
+        <div id="bf2-root"></div>
+      </section>
+
+      <!-- 4. summary -->
+      <section class="block" id="summary">
+        <p class="eyebrow">4 · Summary (slides 11, 41, 55)</p>
+        <h2 class="h2">Cheat-sheet</h2>
+        <div class="card table-scroll">
+          <table class="sb">
+            <thead><tr><th>Problem</th><th>Sub-problem</th><th>Choice</th><th class="num">Time</th><th class="num">Space</th></tr></thead>
+            <tbody>
+              <tr><td><b>Sequence alignment</b></td><td>OPT(<i>i</i>, <i>j</i>): prefixes <i>x</i><sub>1..<i>i</i></sub>, <i>y</i><sub>1..<i>j</i></sub></td><td>three: diagonal, gap in <i>y</i>, gap in <i>x</i></td><td class="num">Θ(<i>mn</i>)</td><td class="num">Θ(<i>mn</i>) (Hirschberg: Θ(<i>m</i>+<i>n</i>))</td></tr>
+              <tr><td><b>Bellman–Ford</b></td><td>OPT(<i>i</i>, <i>v</i>): ≤ <i>i</i> edges from <i>v</i> to <i>t</i></td><td>keep the old path, or go through a neighbour <i>w</i></td><td class="num">O(<i>mn</i>)</td><td class="num">Θ(<i>n</i><sup>2</sup>), or Θ(<i>n</i>) with one array</td></tr>
+              <tr><td><b>Negative-cycle detection</b></td><td>the same table, one extra row</td><td>does row <i>n</i> still improve row <i>n</i>−1?</td><td class="num">O(<i>mn</i>)</td><td class="num">Θ(<i>n</i><sup>2</sup>)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small-text muted" style="margin-top:10px">
+          <i>m</i> = number of edges, <i>n</i> = number of nodes. Not animated here: Hirschberg’s linear-space trick (slides 14–27), longest common subsequence (slides 28–30), distance-vector routing (slides 57–59) and Floyd–Warshall for all pairs, which fills an <i>n</i> × <i>n</i> table <i>n</i> times in O(<i>n</i><sup>3</sup>).
+        </p>
+        <h3 class="h3" style="margin:26px 0 6px;font:600 1.15rem var(--serif)">Questions to explore</h3>
+        <ol class="try">
+          <li><b>Penalties.</b> With x = PALETTE, y = PALATE, set the gap penalty to 1 and the mismatch penalty to 3. What is the cheapest alignment now, and why does it avoid mismatches?</li>
+          <li><b>Ties.</b> Find two strings where the table has a cell with two arrows. How many optimal alignments are there? Which one does the traceback pick, and why?</li>
+          <li><b>Edit distance of equal strings.</b> What does the table look like when x = y? Which cells are zero?</li>
+          <li><b>Direct is not shortest.</b> In the “direct edge is not shortest” graph, after which round does node A first know its true distance? How is that number related to the number of edges on its best path?</li>
+          <li><b>Early stop.</b> Run the first graph with early stopping off, then on. How many rounds does it save? Make a long path graph (a chain of 6 nodes) and compare.</li>
+          <li><b>Cycle or not?</b> Change one edge length of the slide-34 cycle so that the cycle has total length exactly 0. Is it still reported? Why is a zero cycle harmless?</li>
+          <li><b>Invisible cycle.</b> In section 3 turn the virtual sink off for slide 34. Which node is <i>t</i>? Why can the table not see the cycle?</li>
+        </ol>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>Algorithms and examples follow Kleinberg and Tardos, <i>Algorithm Design</i>, and Kevin Wayne’s lecture slides (Princeton). Animations by Vinh Dang.</p>
+        <p><a href="./dp-1.html">← Part I, intervals and knapsack</a> · <a href="./algorithm-design.html">Algorithm Design</a></p>
+      </div>
+    </footer>
+
+    <script src="./dp-algo.js"></script>
+    <script src="./dp-viz.js"></script>
+    <script src="./dp-2.js"></script>
+  </body>
+</html>

@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dynamic Programming I: Intervals, Knapsack and Segments | Algorithm Design | Vinh Dang</title>
+    <meta name="description" content="Interactive animations for dynamic programming: weighted interval scheduling with memoisation and a bottom-up table, 0/1 knapsack and pseudo-polynomial time, and segmented least squares. For Algorithm Design (FTU)." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./fetch-execute.css" />
+    <link rel="stylesheet" href="./algo.css" />
+    <link rel="stylesheet" href="./dp.css" />
+      <script src="./theme.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="./index.html">Vinh Dang</a>
+        <nav class="site-nav" aria-label="Primary">
+          <a href="./updates.html">News</a>
+          <a href="./index.html#research">Research</a>
+          <a href="./publications.html">Publications</a>
+          <a href="./teaching.html" aria-current="page">Teaching</a>
+          <a href="./talks.html">Talks</a>
+          <a href="./index.html#about">About</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap ad dp lab">
+      <p class="crumbs"><a href="./teaching.html">Teaching</a> / <a href="./algorithm-design.html">Algorithm Design</a> / Dynamic Programming I</p>
+      <div class="page-head">
+        <p class="eyebrow">Interactive lesson · Chapter 6 · Dynamic Programming</p>
+        <h1>Dynamic Programming I: intervals, knapsack and segments</h1>
+        <p>
+          Dynamic programming solves a big problem by solving smaller versions of it once and writing the answers in a table.
+          Here you will drag intervals around, watch a recursion tree collapse when answers are remembered, fill a knapsack table cell by cell,
+          and see why “polynomial in the table size” is not always “polynomial in the input size”.
+        </p>
+        <p class="course-note">
+          For <strong>Algorithm Design</strong> (FTU, undergraduate). This page goes with the lecture slides
+          <a href="https://www.cs.princeton.edu/~wayne/kleinberg-tardos/pdf/06DynamicProgrammingI.pdf" target="_blank" rel="noopener">06 Dynamic Programming I</a>
+          by Kevin Wayne, which follow Kleinberg and Tardos, <i>Algorithm Design</i>. The animations are my own; slide numbers are given so you can switch between the two.
+        </p>
+        <p class="small-text muted">
+          Sections: <a href="#wis">1 Weighted intervals</a> · <a href="#tree">2 Recursion and memoisation</a> · <a href="#table">3 Bottom-up table</a> · <a href="#knap">4 Knapsack</a> · <a href="#pseudo">5 Pseudo-polynomial time</a> · <a href="#seg">6 Segmented least squares</a> · <a href="#summary">7 Summary</a>
+        </p>
+      </div>
+
+      <noscript><p class="empty">These visualisations need JavaScript.</p></noscript>
+
+      <!-- 1. weighted intervals -->
+      <section class="block" id="wis">
+        <p class="eyebrow">1 · The problem (slides 7–9)</p>
+        <h2 class="h2">Weighted interval scheduling</h2>
+        <p class="muted">
+          Each <b>job</b> is an interval on the time line with a start <i>s</i>, a finish <i>f</i> and a <b>weight</b> <i>w</i> (what it is worth).
+          Two jobs are <b>compatible</b> if they do not overlap (touching at an end point is fine). Pick a set of mutually compatible jobs with the largest total weight.
+          Earliest-finish-time-first, which is optimal when all weights are equal, can now fail, so we need a new idea.
+          First, number the jobs in order of finishing time: <i>f</i><sub>1</sub> ≤ <i>f</i><sub>2</sub> ≤ … ≤ <i>f</i><sub><i>n</i></sub>.
+          For each job <i>j</i>, let <b><i>p</i>(<i>j</i>)</b> be the <b>largest index <i>i</i> &lt; <i>j</i> that ends before <i>j</i> starts</b> (0 if there is none).
+          <b>Drag</b> a bar to move it, drag its edges to resize it, or focus it and use the arrow keys (Shift + arrows resize). Click a bar or a table row to see its <i>p</i>(<i>j</i>).
+        </p>
+        <div class="toolbar" role="group" aria-label="Interval controls">
+          <label class="field inline">Example <select id="iv-pre"></select></label>
+          <button class="btn small" id="iv-add" type="button">＋ Add a job</button>
+          <button class="btn small" id="iv-rand" type="button">🎲 Random jobs</button>
+          <button class="btn small" id="iv-reset" type="button">↺ Reset example</button>
+        </div>
+        <p class="preset-desc" id="iv-desc"></p>
+        <div class="grid3">
+          <div class="vcard wide"><h3>Jobs on the time line <span class="hint">sorted by finish time</span></h3><svg class="dpsvg" id="iv-svg" role="group" aria-label="Weighted intervals you can drag"></svg></div>
+          <div class="side">
+            <div class="card sidebox table-scroll">
+              <h4 style="text-transform:none;letter-spacing:0;font-size:14px">Jobs and <i>p</i>(<i>j</i>)</h4>
+              <table class="sb iv-tab" id="iv-tab"></table>
+            </div>
+          </div>
+        </div>
+        <div class="legend"><span><i></i>job</span><span><i style="border-color:var(--hot)"></i>selected job j</span><span><i class="cmp"></i>compatible with j (ends before j starts)</span><span><i class="cmp" style="border-top-width:7px"></i>p(j): the last of those</span></div>
+        <div class="narr" id="iv-narr" aria-live="polite"></div>
+        <div class="counters" id="iv-cnt"></div>
+      </section>
+
+      <!-- 2. recursion + memoisation -->
+      <section class="block" id="tree">
+        <p class="eyebrow">2 · The recurrence (slides 10–16)</p>
+        <h2 class="h2">Recursion, repeated work and memoisation</h2>
+        <p class="muted">
+          Let <b>OPT(<i>j</i>)</b> be the best total weight using only jobs 1 … <i>j</i>. The last job <i>j</i> is either <b>in</b> the best set or <b>out</b>:
+          if it is in, the rest must be compatible with it, so we are free to use any of jobs 1 … <i>p</i>(<i>j</i>) and nothing else; if it is out, we just solve OPT(<i>j</i>−1).
+          Take the better of the two. This is called a <b>binary choice</b>.
+        </p>
+        <div class="formula-box" aria-label="Recurrence">
+          OPT(<i>j</i>) = max { <span class="k"><i>w<sub>j</sub></i> + OPT(<i>p</i>(<i>j</i>))</span> , <span class="k2">OPT(<i>j</i> − 1)</span> } &nbsp;&nbsp; with OPT(0) = 0
+          <br /><span class="small-text muted" style="font-family:var(--sans)"><span style="color:var(--hot);font-weight:600">orange</span> = take job j (left child), <span style="color:var(--back);font-weight:600">purple</span> = skip job j (right child).</span>
+        </div>
+        <p class="muted">
+          Coding the recurrence directly looks fine, but the same sub-problem is solved again and again. Below is the <b>tree of recursive calls</b> for OPT(<i>n</i>) on the jobs from section 1.
+          A node is a call; a circle with a <b>pink outline</b> is a sub-problem that appears more than once. Switch to <b>memoised</b> and the repeats turn into instant look-ups (green, dashed):
+          each OPT(<i>j</i>) is computed once and remembered. Edit the jobs in section 1 (the “Fibonacci trap” example is the nastiest) and come back.
+        </p>
+        <div class="toolbar" role="group" aria-label="Recursion tree controls">
+          <label class="field inline">Algorithm
+            <select id="tr-mode"><option value="plain">Plain recursion (no memory)</option><option value="memo">Memoised recursion (remember answers)</option></select>
+          </label>
+        </div>
+        <div id="tr-player"></div>
+        <div class="vcard wide"><h3>Recursive calls for OPT(n) <span class="hint" id="tr-hint"></span></h3><svg class="dpsvg" id="tr-svg" role="img" aria-label="Recursion tree"></svg></div>
+        <div class="legend"><span><i style="border-color:var(--hot)"></i>being computed (on the call stack)</span><span><i class="rep"></i>repeated sub-problem</span><span><i class="cmp" style="border-top-style:dashed"></i>memo hit: answer reused</span><span><i style="border-color:var(--muted);border-top-style:dotted"></i>sub-tree not drawn (too big)</span></div>
+        <div class="narr" id="tr-narr" aria-live="polite"></div>
+        <div class="counters" id="tr-cnt"></div>
+      </section>
+
+      <!-- 3. bottom-up table -->
+      <section class="block" id="table">
+        <p class="eyebrow">3 · Bottom-up and traceback (slides 17–18)</p>
+        <h2 class="h2">The table, filled from the left</h2>
+        <p class="muted">
+          Memoisation fills in the answers in the order the recursion happens to ask for them. We can skip the recursion altogether: because OPT(<i>j</i>) only needs
+          smaller indices, just compute OPT(1), OPT(2), … in order. That is <b>bottom-up</b> dynamic programming, and it takes <b>O(<i>n</i> log <i>n</i>)</b> time
+          (sorting, plus computing every <i>p</i>(<i>j</i>) by binary search) and O(<i>n</i>) memory. The table holds only the <i>value</i>.
+          To recover the <i>jobs</i>, walk backwards from <i>n</i>: if taking job <i>j</i> was at least as good as skipping it, job <i>j</i> is in the answer and we jump to <i>p</i>(<i>j</i>);
+          otherwise we move to <i>j</i>−1.
+        </p>
+        <div id="bu-player"></div>
+        <div class="grid3">
+          <div class="vcard wide"><h3>Chosen jobs <span class="hint">traceback colours them green</span></h3><svg class="dpsvg" id="bu-svg" role="img" aria-label="Jobs with the chosen ones highlighted"></svg></div>
+          <div class="card sidebox table-scroll"><h4>Table M[j]</h4><table class="sb" id="bu-tab"></table></div>
+        </div>
+        <div class="narr" id="bu-narr" aria-live="polite"></div>
+        <div class="counters" id="bu-cnt"></div>
+      </section>
+
+      <!-- 4. knapsack -->
+      <section class="block" id="knap">
+        <p class="eyebrow">4 · Two variables (slides 32–38)</p>
+        <h2 class="h2">The 0/1 knapsack as a table</h2>
+        <p class="muted">
+          Items have a <b>value</b> <i>v<sub>i</sub></i> and an integer <b>weight</b> <i>w<sub>i</sub></i>; the knapsack holds total weight at most <b><i>W</i></b>. Each item is taken whole or not at all.
+          Now one index is not enough: if we only know “items 1 … <i>i</i>”, we do not know how much room is left. So the sub-problem has <b>two</b> parameters:
+          <b>OPT(<i>i</i>, <i>w</i>)</b> = the best value using items 1 … <i>i</i> with weight limit <i>w</i>.
+        </p>
+        <div class="formula-box" aria-label="Knapsack recurrence">
+          OPT(<i>i</i>, <i>w</i>) = 0 if <i>i</i> = 0; &nbsp; OPT(<i>i</i>−1, <i>w</i>) if <i>w<sub>i</sub></i> &gt; <i>w</i>;
+          &nbsp; otherwise max { <span style="color:var(--flow);font-weight:600;font-style:normal">skip: OPT(<i>i</i>−1, <i>w</i>)</span> , <span style="color:var(--back);font-weight:600;font-style:normal">take: <i>v<sub>i</sub></i> + OPT(<i>i</i>−1, <i>w</i> − <i>w<sub>i</sub></i>)</span> }
+        </div>
+        <p class="muted small-text" style="max-width:52em">
+          Each cell is the better of <b>“skip item <i>i</i>”</b> (copy the cell above, <span style="color:var(--flow);font-weight:600">blue</span>, small arrow ↑) or
+          <b>“take item <i>i</i>”</b> (add its value to the cell above and <i>w<sub>i</sub></i> to the left, <span style="color:var(--back);font-weight:600">purple</span>, small arrow ↖).
+          You can change the items and <i>W</i>; the table is recomputed from scratch.
+        </p>
+        <div class="toolbar" role="group" aria-label="Knapsack controls">
+          <label class="field inline">Example <select id="kn-pre"></select></label>
+          <label class="field inline">Capacity W <input class="num" type="number" id="kn-W" min="1" max="120" value="11" /></label>
+          <button class="btn small" id="kn-add" type="button">＋ Item</button>
+          <button class="btn small" id="kn-del" type="button">− Item</button>
+          <button class="btn small" id="kn-rand" type="button">🎲 Random items</button>
+          <button class="btn small" id="kn-x10" type="button">Scale weights and W by 10</button>
+          <button class="btn small" id="kn-reset" type="button">↺ Reset example</button>
+          <label class="field inline">One step is <select id="kn-gran"><option value="cell">one cell</option><option value="row">one row</option></select></label>
+        </div>
+        <p class="preset-desc" id="kn-desc"></p>
+        <div class="two-cols">
+          <div class="card sidebox table-scroll"><h4>Items <span class="stats">edit values and weights</span></h4><table class="sb" id="kn-items"></table></div>
+          <div class="card sidebox" id="kn-info"></div>
+        </div>
+        <div id="kn-player"></div>
+        <div class="vcard wide"><h3>Table OPT(i, w) <span class="hint">rows: items 1 … i · columns: weight limit w</span></h3><div class="gx-wrap"><table class="gx" id="kn-grid" aria-label="Knapsack table"></table></div></div>
+        <div class="legend"><span><i class="box cur"></i>cell being computed</span><span><i class="box a"></i>skip: cell above</span><span><i class="box b"></i>take: cell up-left</span><span><i class="box p"></i>traceback path</span></div>
+        <div class="narr" id="kn-narr" aria-live="polite"></div>
+        <div class="counters" id="kn-cnt"></div>
+      </section>
+
+      <!-- 5. pseudo-polynomial -->
+      <section class="block" id="pseudo">
+        <p class="eyebrow">5 · Running time (slides 38–39)</p>
+        <h2 class="h2">Pseudo-polynomial: polynomial in the table, exponential in the input</h2>
+        <p class="muted">
+          The table has <i>n</i>(<i>W</i>+1) cells and each takes constant time, so the running time is <b>Θ(<i>nW</i>)</b>. That looks polynomial, but <b>what is the size of the input?</b>
+          The number <i>W</i> is written in binary, so it takes only <b><i>b</i> ≈ log₂ <i>W</i></b> bits. Add one bit and <i>W</i> doubles, and so does the table. The running time is
+          exponential in the number of bits. An algorithm whose running time is polynomial in the <i>numeric value</i> of the input, as here, is called <b>pseudo-polynomial</b>.
+          Nobody knows a truly polynomial algorithm for knapsack, and it is NP-complete (Chapter 8), so this is the best we can expect to do.
+        </p>
+        <div class="toolbar" role="group" aria-label="Pseudo-polynomial calculator">
+          <label class="field inline">Items n <input type="range" id="ps-n" min="1" max="1000" value="100" aria-label="Number of items" /> <output id="ps-nout">100</output></label>
+          <label class="field inline">Bits in W <input type="range" id="ps-b" min="1" max="64" value="20" aria-label="Number of bits of the capacity W" /> <output id="ps-bout">20</output></label>
+          <button class="btn small" id="ps-plus" type="button">＋ one bit</button>
+        </div>
+        <div class="pseudo-out" id="ps-out" aria-live="polite"></div>
+        <div class="card table-scroll"><table class="sb" id="ps-tab"></table></div>
+        <p class="small-text muted" style="margin-top:10px">
+          Try this in section 4: pick the slide example and press <i>Scale weights and W by 10</i>. The answer (which items, and the value) is exactly the same,
+          but the table needs about ten times as many cells. The input grew by about three bits.
+        </p>
+      </section>
+
+      <!-- 6. segmented least squares -->
+      <section class="block" id="seg">
+        <p class="eyebrow">6 · Multiway choice (slides 25–30)</p>
+        <h2 class="h2">Segmented least squares</h2>
+        <p class="muted">
+          Fit a line to points that clearly bend. One line misses the shape; one line <i>per pair of points</i> fits perfectly but explains nothing.
+          We pay <b>c</b> for every line we use plus the <b>squared error</b> of each line, and ask for the cheapest set of lines for points sorted left to right.
+          Now the last segment can start at <i>any</i> earlier point <i>i</i>: <b>OPT(<i>j</i>) = min over <i>i</i> ≤ <i>j</i> of { <i>e</i><sub><i>ij</i></sub> + <i>c</i> + OPT(<i>i</i>−1) }</b>,
+          where <i>e<sub>ij</sub></i> is the error of the best line through points <i>i</i> … <i>j</i>. That is a <b>multiway choice</b> instead of a binary one.
+          <b>Drag</b> the points, click empty space to add one (Alt-click or right-click a point to remove it), and move the slider for <i>c</i>.
+        </p>
+        <div class="toolbar" role="group" aria-label="Segmented least squares controls">
+          <label class="field inline">Example <select id="sl-pre"></select></label>
+          <label class="field inline">Cost per line c <input type="range" id="sl-c" min="0" max="40" step="0.5" value="2" aria-label="Penalty c per segment" /> <output id="sl-cout">2</output></label>
+          <button class="btn small" id="sl-rand" type="button">🎲 Random points</button>
+          <button class="btn small" id="sl-undo" type="button">− Last point</button>
+        </div>
+        <div id="sl-player"></div>
+        <div class="grid3">
+          <div class="vcard wide"><h3>Points and the best lines for the first j points <span class="hint">grey = not yet considered</span></h3><svg class="dpsvg sl-plot" id="sl-svg" role="group" aria-label="Points you can drag"></svg></div>
+          <div class="card sidebox" id="sl-info"></div>
+        </div>
+        <div class="narr" id="sl-narr" aria-live="polite"></div>
+        <div class="counters" id="sl-cnt"></div>
+      </section>
+
+      <!-- 7. summary -->
+      <section class="block" id="summary">
+        <p class="eyebrow">7 · Summary (slide 55)</p>
+        <h2 class="h2">Cheat-sheet</h2>
+        <div class="card table-scroll">
+          <table class="sb">
+            <thead><tr><th>Problem</th><th>Sub-problem</th><th>Choice</th><th class="num">Time</th></tr></thead>
+            <tbody>
+              <tr><td><b>Weighted interval scheduling</b></td><td>OPT(<i>j</i>): jobs 1 … <i>j</i></td><td>binary: take <i>j</i> (go to <i>p</i>(<i>j</i>)) or skip</td><td class="num">O(<i>n</i> log <i>n</i>)</td></tr>
+              <tr><td><b>0/1 knapsack</b></td><td>OPT(<i>i</i>, <i>w</i>): items 1 … <i>i</i>, limit <i>w</i></td><td>binary: take <i>i</i> or skip</td><td class="num">Θ(<i>nW</i>) pseudo-polynomial</td></tr>
+              <tr><td><b>Segmented least squares</b></td><td>OPT(<i>j</i>): points 1 … <i>j</i></td><td>multiway: where the last segment starts</td><td class="num">O(<i>n</i><sup>2</sup>) after the errors <i>e<sub>ij</sub></i></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small-text muted" style="margin-top:10px">
+          The recipe: (1) define the sub-problem so that the answer you want is one of them; (2) write a recurrence that relates it to smaller sub-problems;
+          (3) there should be only polynomially many sub-problems; (4) fill them in an order that respects the dependencies; (5) trace back to recover the solution itself.
+        </p>
+        <h3 class="h3" style="margin:26px 0 6px;font:600 1.15rem var(--serif)">Questions to explore</h3>
+        <ol class="try">
+          <li><b>Greedy fails.</b> In section 1 load the “Greedy trap”. Which single job does a greedy rule that takes the heaviest job first pick? What does the table give instead?</li>
+          <li><b>Blow-up.</b> Load the “Fibonacci trap” and compare the number of calls of plain and memoised recursion in section 2. Add one more job: how does each count change?</li>
+          <li><b>All disjoint.</b> Load “All jobs compatible”. What are all the <i>p</i>(<i>j</i>)? Why does the plain recursion stay small here?</li>
+          <li><b>Ties.</b> Make two sets of jobs with equal total weight. Which one does the traceback return, and which comparison (≥ or &gt;) decides?</li>
+          <li><b>Greedy by ratio.</b> In the knapsack, load “Value per kg is not enough” and compute value/weight for each item. Does taking the best ratios first give 220?</li>
+          <li><b>Scaling.</b> Why does multiplying every weight and <i>W</i> by 10 not change the answer but change the running time? What does that say about “polynomial”?</li>
+          <li><b>The penalty c.</b> In section 6 slide <i>c</i> from 0 to 40. How many segments appear at each end? Find a value of <i>c</i> where the number of segments changes.</li>
+        </ol>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>Algorithms and examples follow Kleinberg and Tardos, <i>Algorithm Design</i>, and Kevin Wayne’s lecture slides (Princeton). Animations by Vinh Dang.</p>
+        <p><a href="./algorithm-design.html">← Algorithm Design</a> · <a href="./dp-2.html">Next: Part II, alignment and shortest paths →</a></p>
+      </div>
+    </footer>
+
+    <script src="./dp-algo.js"></script>
+    <script src="./dp-viz.js"></script>
+    <script src="./dp-1.js"></script>
+  </body>
+</html>
