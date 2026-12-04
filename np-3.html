@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PSPACE: Quantified Formulas as Games | Algorithm Design | Vinh Dang</title>
+    <meta name="description" content="Chapter 9: PSPACE. Play quantified Boolean formulas as a two-player game tree (existential against universal moves) and watch the brute-force evaluator use exponential time but only linear space. For Algorithm Design (FTU)." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./fetch-execute.css" />
+    <link rel="stylesheet" href="./algo.css" />
+    <link rel="stylesheet" href="./np.css" />
+      <script src="./theme.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="./index.html">Vinh Dang</a>
+        <nav class="site-nav" aria-label="Primary">
+          <a href="./updates.html">News</a>
+          <a href="./index.html#research">Research</a>
+          <a href="./publications.html">Publications</a>
+          <a href="./teaching.html" aria-current="page">Teaching</a>
+          <a href="./talks.html">Talks</a>
+          <a href="./index.html#about">About</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap ad lab np">
+      <p class="crumbs"><a href="./teaching.html">Teaching</a> / <a href="./algorithm-design.html">Algorithm Design</a> / PSPACE</p>
+      <div class="page-head">
+        <p class="eyebrow">Interactive lesson · Chapter 9 · PSPACE</p>
+        <h1>PSPACE: quantified formulas as games</h1>
+        <p>
+          NP asks for <i>one</i> good choice (an assignment, a set, a tour). PSPACE covers problems where choices alternate with an opponent&rsquo;s choices:
+          &ldquo;can I move so that for every reply there is a move for me so that &hellip;&rdquo;. Play such a game on a tree, then watch a brute-force evaluator solve it using very little memory.
+        </p>
+        <p class="course-note">
+          For <strong>Algorithm Design</strong> (FTU, undergraduate). This page goes with the lecture slides
+          <a href="https://www.cs.princeton.edu/~wayne/kleinberg-tardos/pdf/09PSPACE.pdf" target="_blank" rel="noopener">09 PSPACE</a>
+          by Kevin Wayne, which follow Kleinberg and Tardos, <i>Algorithm Design</i>, chapter 9. The animations are my own; slide numbers are given so you can switch between the two.
+          Earlier pages: <a href="./np-1.html">NP I</a>, <a href="./np-2.html">NP II</a>.
+        </p>
+        <p class="small-text muted">
+          Sections: <a href="#game">1 Play the game</a> · <a href="#eval">2 The brute-force evaluator</a> · <a href="#space">3 Time against space</a> · <a href="#summary">4 Summary</a>
+        </p>
+      </div>
+      <noscript><p class="empty">These visualisations need JavaScript.</p></noscript>
+
+      <section class="block" id="game">
+        <p class="eyebrow">1 · Quantified satisfiability (slides 2 and 7)</p>
+        <h2 class="h2">QSAT as a game</h2>
+        <p class="muted">
+          A quantified Boolean formula (QBF) puts quantifiers in front of a CNF formula Φ, for example <b>∃x₁ ∀x₂ ∃x₃ Φ(x₁, x₂, x₃)</b>.
+          Read it as a game with one round per variable, in order: at <b>∃ (&ldquo;there exists&rdquo;)</b> the <b>existential player</b> sets that variable to true or false; at <b>∀ (&ldquo;for all&rdquo;)</b> the <b>universal player</b> does.
+          At the end, ∃ wins if Φ is true and ∀ wins if Φ is false. The formula is <b>true</b> exactly when ∃ has a strategy that wins <i>whatever</i> ∀ does.
+          Choose a side, click the node you want to move to (or press Enter on it), and the computer plays the other side.
+        </p>
+        <div class="toolbar" role="group" aria-label="Game setup">
+          <label class="field inline">Formula <select id="q-pre"></select></label>
+          <label class="field inline">I play <select id="q-role"><option value="E">∃ (wants Φ true)</option><option value="A">∀ (wants Φ false)</option></select></label>
+          <label class="field inline">Opponent <select id="q-opp"><option value="best">plays perfectly</option><option value="rand">plays at random</option></select></label>
+          <button class="btn small" id="q-new" type="button">↺ New game</button>
+          <button class="btn small" id="q-undo" type="button">Undo move</button>
+        </div>
+        <div class="toolbar" role="group" aria-label="Formula editor">
+          <label class="field inline grow">Prefix (E = ∃, A = ∀) <input class="np-in" id="q-prefix" type="text" autocomplete="off" spellcheck="false" aria-describedby="q-err" /></label>
+          <label class="field inline grow">Matrix Φ (CNF) <input class="np-in" id="q-in" type="text" autocomplete="off" spellcheck="false" aria-describedby="q-err" /></label>
+        </div>
+        <div class="err" id="q-err" role="alert"></div>
+        <div class="vcard"><h3>Game tree <span class="hint">each level is one variable; left branch = false, right branch = true; leaves show the value of Φ</span></h3>
+          <svg class="tr wide" id="q-svg" role="group" aria-label="Game tree of the quantified formula"></svg>
+          <div class="legend"><span><i class="hot"></i>moves played</span><span><i class="sat" style="border-color:var(--accent)"></i>your choices (click)</span><span>circle = ∃ moves, square = ∀ moves</span><span><i style="border-color:var(--lvl)"></i>true</span><span><i class="cut" style="opacity:1"></i>false</span></div>
+        </div>
+        <div class="narr" id="q-narr" aria-live="polite"></div>
+        <div class="counters" id="q-cnt"></div>
+        <div class="row" style="margin-top:10px"><button class="btn small" id="q-reveal" type="button">Reveal who wins each node (brute force)</button><span class="small-text muted" id="q-reveal-note"></span></div>
+      </section>
+
+      <section class="block" id="eval">
+        <p class="eyebrow">2 · QSAT is in PSPACE (slide 8)</p>
+        <h2 class="h2">The brute-force evaluator</h2>
+        <p class="muted">
+          How do we decide whether ∃ wins? Recurse. To evaluate a ∃ node, evaluate both children and return <b>true if either</b> is true; for a ∀ node return <b>true only if both</b> are. A leaf just evaluates Φ.
+          Step through it: the node being processed is outlined, the nodes already finished show their value, and the <b>call stack</b> (the path from the root to the current node) is what the algorithm must remember.
+        </p>
+        <div class="toolbar"><span class="small-text muted">This evaluates the formula in the game above. Edit it there.</span></div>
+        <div id="e-player"></div>
+        <div class="vcard" style="margin-top:10px"><h3>Evaluator <span class="hint">outlined = current call, green/red = returned true/false</span></h3><svg class="tr wide" id="e-svg" role="img" aria-label="Game tree during evaluation"></svg></div>
+        <div class="narr" id="e-narr" aria-live="polite"></div>
+        <div class="counters" id="e-cnt"></div>
+      </section>
+
+      <section class="block" id="space">
+        <p class="eyebrow">3 · The class PSPACE (slides 4–5 and 18–23)</p>
+        <h2 class="h2">Exponential time, polynomial space</h2>
+        <p class="muted">
+          <b>PSPACE</b> is the set of decision problems solvable using a polynomial amount of memory, with no limit on time. The evaluator above took about 2<sup>n</sup> steps, but it only ever stores <b>one path</b>: n variable values and n stack frames. Space can be <b>reused</b>; time cannot.
+          A binary counter shows the same effect (slide 5): counting from 0 to 2<sup>n</sup> − 1 takes 2<sup>n</sup> steps but only n bits.
+        </p>
+        <div class="toolbar" role="group" aria-label="Counter"><label class="field inline">Bits n <input type="range" id="b-n" min="2" max="6" value="4" /> <output id="b-nout" for="b-n">4</output></label></div>
+        <div id="b-player"></div>
+        <div class="card sidebox" style="margin-top:10px"><div class="row" id="b-bits" style="gap:6px" aria-live="polite"></div><div class="counters" id="b-cnt"></div></div>
+        <div class="grid2" style="margin-top:12px">
+          <div class="vcard"><h3>How the classes fit <span class="hint">all inclusions are believed to be strict, none is proved</span></h3>
+            <svg class="cls" viewBox="0 0 420 270" role="img" aria-label="Nested classes: P inside NP inside PSPACE inside EXP">
+              <ellipse class="e" cx="210" cy="140" rx="200" ry="122"/><text class="ttl" x="210" y="36">EXP</text>
+              <ellipse class="e ps" cx="210" cy="152" rx="165" ry="98"/><text class="ttl" x="210" y="72">PSPACE</text>
+              <ellipse class="e np" cx="210" cy="168" rx="125" ry="72"/><text class="ttl" x="210" y="106">NP</text>
+              <ellipse class="e p" cx="210" cy="190" rx="68" ry="38"/><text x="210" y="194">P</text>
+            </svg>
+          </div>
+          <div class="card sidebox"><h4>What is known</h4>
+            <ul class="small-text" style="margin:0;padding-left:1.2em;line-height:1.6">
+              <li>P ⊆ NP ⊆ PSPACE ⊆ EXP (a polynomial-space algorithm runs for at most exponentially many steps, because it cannot repeat a configuration).</li>
+              <li>We know P ≠ EXP, but we do <b>not</b> know whether any of the other inclusions is strict. P = PSPACE is open, as is P = NP.</li>
+              <li>QSAT is <b>PSPACE-complete</b>: it is in PSPACE, and every PSPACE problem reduces to it (slides 18–19).</li>
+              <li>Other PSPACE-complete problems: generalised board games and puzzles, planning problems (slides 11–16), and <b>competitive facility location</b> (slides 20–23), which is QSAT in disguise: two players alternately pick locations under some rules, and the second player wants to reach a target value.</li>
+              <li>Why NP is inside: a QBF with only ∃ quantifiers is exactly SAT, so ∃-only games are the &ldquo;one good choice&rdquo; problems of NP.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="block" id="summary">
+        <p class="eyebrow">4 · Summary</p>
+        <h2 class="h2">Cheat-sheet and questions</h2>
+        <div class="card scroll-x">
+          <table class="np-t">
+            <thead><tr><th>Idea</th><th>Meaning</th></tr></thead>
+            <tbody>
+              <tr><td>QSAT</td><td>Is ∃x₁ ∀x₂ ∃x₃ … Φ true? Equivalently: does the existential player have a winning strategy?</td></tr>
+              <tr><td>Evaluation</td><td>Recursion over the 2<sup>n</sup> leaves: ∃ node = OR of children, ∀ node = AND of children.</td></tr>
+              <tr><td>Time / space</td><td>About 2<sup>n</sup> calls, but the stack holds only n frames: QSAT ∈ PSPACE.</td></tr>
+              <tr><td>PSPACE-complete</td><td>In PSPACE and every PSPACE problem reduces to it. QSAT is the standard example.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3 class="h3" style="margin:26px 0 6px;font:600 1.15rem var(--serif)">Questions to explore</h3>
+        <ol class="try">
+          <li><b>Both sides.</b> Choose the &ldquo;Amy wins&rdquo; formula and play as ∀ against a perfect opponent. Can you ever win? Then play as ∃ and find ∃&rsquo;s strategy: how does its third move depend on ∀&rsquo;s second?</li>
+          <li><b>Order matters.</b> Change the prefix of the first formula from E x1 A x2 E x3 to A x2 E x1 E x3 (keep the matrix). Does the answer change? Why does moving a ∀ earlier help ∃ or hurt it?</li>
+          <li><b>NP inside.</b> Make every quantifier E. What does the tree evaluation then compute?</li>
+          <li><b>Counting.</b> The evaluator makes 2<sup>n+1</sup> − 1 calls but the stack depth is only n. What are n and 2<sup>n+1</sup> − 1 for 5 variables? For 50 variables?</li>
+          <li><b>Short-cut.</b> Which nodes could an evaluator skip once one child of a ∃ node is true? How many nodes does that save in the worst case?</li>
+        </ol>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>Algorithms and examples follow Kleinberg and Tardos, <i>Algorithm Design</i>, and Kevin Wayne&rsquo;s lecture slides (Princeton). Animations by Vinh Dang.</p>
+        <p><a href="./algorithm-design.html">← Algorithm Design</a> · <a href="./np-1.html">NP I</a> · <a href="./np-2.html">NP II</a></p>
+      </div>
+    </footer>
+
+    <script src="./np-algo.js"></script>
+    <script src="./np-viz.js"></script>
+    <script src="./np-3.js"></script>
+  </body>
+</html>

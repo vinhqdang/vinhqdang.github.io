@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NP II: The Map of NP-Complete Problems | Algorithm Design | Vinh Dang</title>
+    <meta name="description" content="An interactive map of NP-complete problems and the reductions between them, a SAT solver race (brute force against backtracking and DPLL), and an honest look at P versus NP. For Algorithm Design (FTU)." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./fetch-execute.css" />
+    <link rel="stylesheet" href="./algo.css" />
+    <link rel="stylesheet" href="./np.css" />
+      <script src="./theme.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="./index.html">Vinh Dang</a>
+        <nav class="site-nav" aria-label="Primary">
+          <a href="./updates.html">News</a>
+          <a href="./index.html#research">Research</a>
+          <a href="./publications.html">Publications</a>
+          <a href="./teaching.html" aria-current="page">Teaching</a>
+          <a href="./talks.html">Talks</a>
+          <a href="./index.html#about">About</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap ad lab np">
+      <p class="crumbs"><a href="./teaching.html">Teaching</a> / <a href="./algorithm-design.html">Algorithm Design</a> / NP II: The map</p>
+      <div class="page-head">
+        <p class="eyebrow">Interactive lesson · Chapter 8 · NP-completeness</p>
+        <h1>NP II: the map of NP-complete problems</h1>
+        <p>
+          One reduction shows two problems are related. Chain them and you get a <i>map</i>: starting from one hard problem, every problem you can reach is hard too.
+          Click an arrow to see how a reduction works, race a clever SAT solver against brute force, and then ask the big question: is P = NP?
+        </p>
+        <p class="course-note">
+          For <strong>Algorithm Design</strong> (FTU, undergraduate). This page goes with the lecture slides
+          <a href="https://www.cs.princeton.edu/~wayne/kleinberg-tardos/pdf/08IntractabilityI.pdf" target="_blank" rel="noopener">08 Intractability I</a>
+          and
+          <a href="https://www.cs.princeton.edu/~wayne/kleinberg-tardos/pdf/08IntractabilityII.pdf" target="_blank" rel="noopener">08 Intractability II</a>
+          by Kevin Wayne, which follow Kleinberg and Tardos, <i>Algorithm Design</i>, chapter 8. Start with <a href="./np-1.html">NP I</a> if the word “reduction” is new.
+          The last section leads to <a href="./np-3.html">PSPACE</a> (chapter 9).
+        </p>
+        <p class="small-text muted">
+          Sections: <a href="#web">1 The reduction web</a> · <a href="#race">2 SAT solver race</a> · <a href="#pnp">3 P versus NP</a> · <a href="#summary">4 Summary</a>
+        </p>
+      </div>
+      <noscript><p class="empty">These visualisations need JavaScript.</p></noscript>
+
+      <section class="block" id="web">
+        <p class="eyebrow">1 · NP-completeness (Intractability II, slides 27–34 and 36; Intractability I, slides 7–11 and 78)</p>
+        <h2 class="h2">The reduction web</h2>
+        <p class="muted">
+          A problem is <b>NP-complete</b> if it is in NP and <i>every</i> problem in NP reduces to it. <b>Cook and Levin</b> showed this for SAT (slide 29). After that,
+          one reduction from a known NP-complete problem is enough. An arrow <b>X → Y</b> below means <b>X ≤<sub>P</sub> Y</b>: an instance of X can be turned into an instance of Y with the same answer.
+          Everything on the map is also in NP, so everything reachable from the top is NP-complete.
+          Click an <b>arrow</b> for the idea of the reduction, or click a <b>problem</b> to see the chain of arrows that proves it NP-complete.
+        </p>
+        <div class="toolbar" role="group" aria-label="Choose a reduction">
+          <label class="field inline">Reduction <select id="w-sel"></select></label>
+          <label class="field inline">Why is this NP-complete? <select id="w-node"></select></label>
+          <button class="btn small" id="w-clear" type="button">Clear</button>
+        </div>
+        <div class="vcard" style="margin-top:10px"><h3>Reductions <span class="hint">arrow X → Y means X ≤<sub>P</sub> Y</span></h3><svg class="rw wide" id="w-svg" role="group" aria-label="Map of reductions between NP-complete problems"></svg>
+            <div class="legend"><span><i style="border-color:var(--muted)"></i>reduction from the book / slides</span><span><i class="back" style="border-top-color:var(--muted)"></i>standard reduction (Karp 1972), not worked out in the book</span><span><i class="hot"></i>chain of reductions</span></div>
+          </div>
+        <div class="grid2">
+            <div class="card sidebox"><h4>Explanation</h4><div id="w-info" aria-live="polite"></div></div>
+            <div class="card sidebox"><h4>How to read an arrow</h4><p class="small-text" style="margin:0">If X ≤<sub>P</sub> Y: a fast algorithm for Y would give a fast algorithm for X (so Y is <b>at least as hard</b>), and a proof that X is hard would show Y is hard. We always reduce <i>from</i> the known-hard problem.</p></div>
+          </div>
+      </section>
+
+      <section class="block" id="race">
+        <p class="eyebrow">2 · Living with NP-completeness (Intractability II, slide 14)</p>
+        <h2 class="h2">SAT solver race: brute force against clever search</h2>
+        <p class="muted">
+          “NP-complete” does not mean “hopeless on every instance”. Exhaustive search tries all 2<sup>n</sup> assignments. <b>Backtracking</b> assigns variables one at a time and abandons a branch as soon as some clause is already false.
+          <b>DPLL</b> (Davis–Putnam–Logemann–Loveland) adds <b>unit propagation</b>: if a clause has only one unassigned literal left and the rest are false, that literal is forced. Each solver counts the work it does.
+          Random 3-SAT is hardest when the number of clauses is about 4.3 times the number of variables.
+        </p>
+        <div class="toolbar" role="group" aria-label="Race controls">
+          <label class="field inline">Variables n <input type="range" id="r-n" min="6" max="22" value="16" /> <output id="r-nout" for="r-n">16</output></label>
+          <label class="field inline">Clauses per variable <select id="r-ratio"><option value="2.5">2.5 (easy, mostly satisfiable)</option><option value="4.26" selected>4.26 (the hard region)</option><option value="6">6 (mostly unsatisfiable)</option></select></label>
+          <button class="btn small btn-primary" id="r-run" type="button">🏁 Race on a new random formula</button>
+          <button class="btn small" id="r-scale" type="button">Scaling experiment</button>
+        </div>
+        <div class="card sidebox">
+          <div id="r-info" class="small-text muted" aria-live="polite"></div>
+          <div class="bars" id="r-bars"></div>
+        </div>
+        <div class="narr" id="r-narr" aria-live="polite"></div>
+        <div class="vcard" style="margin-top:12px" id="r-chart-wrap" hidden>
+          <h3>Scaling: average work against n <span class="hint" id="r-chart-hint"></span></h3>
+          <svg class="chart" id="r-chart" viewBox="0 0 640 300" role="img" aria-label="Average number of assignments or nodes against number of variables, logarithmic scale"></svg>
+          <div class="key-row"><span><i class="bf"></i>brute force</span><span><i class="bt"></i>backtracking</span><span><i class="dp"></i>DPLL</span></div>
+        </div>
+      </section>
+
+      <section class="block" id="pnp">
+        <p class="eyebrow">3 · P versus NP (Intractability II, slides 4–22)</p>
+        <h2 class="h2">P, NP, and what we do not know</h2>
+        <p class="muted">
+          <b>P</b>: yes/no problems solvable in polynomial time. <b>NP</b>: yes/no problems whose “yes” answers can be <i>checked</i> in polynomial time.
+          Every problem in P is in NP (just solve it, ignore the certificate), so P ⊆ NP. The big question is whether the two are equal.
+        </p>
+        <div class="grid2">
+          <div class="vcard"><h3>If P ≠ NP <span class="hint">what most researchers expect</span></h3>
+            <svg class="cls" viewBox="0 0 400 240" role="img" aria-label="Diagram: P inside NP, NP-complete problems at the edge of NP outside P">
+              <ellipse class="e np" cx="200" cy="125" rx="185" ry="105"/><text class="ttl" x="200" y="38">NP</text>
+              <ellipse class="e p" cx="130" cy="145" rx="88" ry="58"/><text x="130" y="140">P</text><text class="s" x="130" y="160">sorting, shortest paths, max flow</text>
+              <ellipse class="e cc" cx="300" cy="140" rx="70" ry="52"/><text x="300" y="132">NP-complete</text><text class="s" x="300" y="150">3-SAT, Independent Set,</text><text class="s" x="300" y="166">Subset Sum, ...</text>
+            </svg>
+          </div>
+          <div class="vcard"><h3>If P = NP <span class="hint">unknown</span></h3>
+            <svg class="cls" viewBox="0 0 400 240" role="img" aria-label="Diagram: P and NP are the same set and all NP-complete problems are inside P">
+              <ellipse class="e p" cx="200" cy="125" rx="185" ry="105"/><text class="ttl" x="200" y="38">P = NP</text>
+              <ellipse class="e cc" cx="200" cy="140" rx="110" ry="52"/><text x="200" y="136">NP-complete problems</text><text class="s" x="200" y="156">would all have polynomial algorithms</text>
+            </svg>
+          </div>
+        </div>
+        <div class="card sidebox" style="margin-top:12px">
+          <h4>What if P = NP? A short, honest answer</h4>
+          <ul class="small-text" style="margin:0;padding-left:1.2em;line-height:1.6">
+            <li><b>Nobody knows.</b> It is the most famous open problem in computer science (a Millennium Prize problem, slide 22). Nobody has a proof either way.</li>
+            <li>Because all NP-complete problems reduce to each other, <b>one</b> polynomial algorithm for 3-SAT, Independent Set or any problem on the map would give polynomial algorithms for <b>all</b> of them (slides 32–34).</li>
+            <li>It would not automatically be practical: a polynomial running time such as n<sup>100</sup> is still useless, and an algorithm might exist without anyone finding it (slide 21).</li>
+            <li>Much of modern cryptography assumes some problems are hard to invert, so P = NP would put it in serious doubt.</li>
+            <li>Most experts <i>believe</i> P ≠ NP, because decades of effort found no fast algorithm for any of thousands of NP-complete problems. A belief is not a proof, so we plan around the evidence: assume these problems are hard, and use special cases, approximation or heuristics.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="block" id="summary">
+        <p class="eyebrow">4 · Summary</p>
+        <h2 class="h2">Cheat-sheet</h2>
+        <div class="card scroll-x">
+          <table class="np-t">
+            <thead><tr><th>Term</th><th>Meaning</th></tr></thead>
+            <tbody>
+              <tr><td>P</td><td>Decision problems with a polynomial-time algorithm.</td></tr>
+              <tr><td>NP</td><td>Decision problems whose yes-instances have certificates checkable in polynomial time.</td></tr>
+              <tr><td>NP-hard</td><td>At least as hard as every problem in NP (everything in NP reduces to it). May itself lie outside NP.</td></tr>
+              <tr><td>NP-complete</td><td>In NP <i>and</i> NP-hard. To prove Y is NP-complete: show Y ∈ NP, pick a known NP-complete X, and show X ≤<sub>P</sub> Y.</td></tr>
+              <tr><td>Direction of a reduction</td><td>Reduce <i>from</i> the known-hard problem <i>to</i> the new one. The common mistake is to go the other way.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3 class="h3" style="margin:26px 0 6px;font:600 1.15rem var(--serif)">Questions to explore</h3>
+        <ol class="try">
+          <li><b>Chains.</b> Pick “Partition” in “Why is this NP-complete?”. List the problems on its chain. Which reduction would you need to add to prove it from Independent Set instead?</li>
+          <li><b>Direction.</b> Hamiltonian Cycle reduces to TSP. Does this show TSP is hard, or Hamiltonian Cycle is hard? Which statement would follow if you had a TSP algorithm?</li>
+          <li><b>Race.</b> At 4.26 clauses per variable raise n from 12 to 20. By what factor does brute force grow, and by what factor DPLL? Does DPLL ever stop growing exponentially?</li>
+          <li><b>Easy formulas.</b> With 2.5 clauses per variable, why can DPLL solve large formulas in almost no nodes?</li>
+          <li><b>Unsatisfiable.</b> With 6 clauses per variable the formula is almost always unsatisfiable. Why must brute force then try every assignment, while backtracking can stop early?</li>
+        </ol>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>Algorithms and examples follow Kleinberg and Tardos, <i>Algorithm Design</i>, and Kevin Wayne’s lecture slides (Princeton). Animations by Vinh Dang.</p>
+        <p><a href="./algorithm-design.html">← Algorithm Design</a> · <a href="./np-1.html">Part I</a> · <a href="./np-3.html">Next: PSPACE →</a></p>
+      </div>
+    </footer>
+
+    <script src="./np-algo.js"></script>
+    <script src="./np-viz.js"></script>
+    <script src="./np-2.js"></script>
+  </body>
+</html>

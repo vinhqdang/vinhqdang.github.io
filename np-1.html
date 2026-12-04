@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NP I: Polynomial-Time Reductions | Algorithm Design | Vinh Dang</title>
+    <meta name="description" content="Interactive animations for polynomial-time reductions: Independent Set, Vertex Cover and Set Cover on an editable graph, SAT to 3-SAT clause splitting, the 3-SAT to Independent Set gadget, and why NP is about checking certificates. For Algorithm Design (FTU)." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./fetch-execute.css" />
+    <link rel="stylesheet" href="./algo.css" />
+    <link rel="stylesheet" href="./np.css" />
+      <script src="./theme.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="./index.html">Vinh Dang</a>
+        <nav class="site-nav" aria-label="Primary">
+          <a href="./updates.html">News</a>
+          <a href="./index.html#research">Research</a>
+          <a href="./publications.html">Publications</a>
+          <a href="./teaching.html" aria-current="page">Teaching</a>
+          <a href="./talks.html">Talks</a>
+          <a href="./index.html#about">About</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap ad lab np">
+      <p class="crumbs"><a href="./teaching.html">Teaching</a> / <a href="./algorithm-design.html">Algorithm Design</a> / NP I: Reductions</p>
+      <div class="page-head">
+        <p class="eyebrow">Interactive lesson · Chapter 8 · NP-completeness</p>
+        <h1>NP I: polynomial-time reductions</h1>
+        <p>
+          Some problems seem to need exhaustive search, and nobody knows a shortcut. We cannot prove most of them hard, but we can show that
+          they are <i>exactly as hard as each other</i>, by turning one into another. Edit a graph, type a formula, and watch the transformations happen.
+        </p>
+        <p class="course-note">
+          For <strong>Algorithm Design</strong> (FTU, undergraduate). This page goes with the lecture slides
+          <a href="https://www.cs.princeton.edu/~wayne/kleinberg-tardos/pdf/08IntractabilityI.pdf" target="_blank" rel="noopener">08 Intractability I</a>
+          and
+          <a href="https://www.cs.princeton.edu/~wayne/kleinberg-tardos/pdf/08IntractabilityII.pdf" target="_blank" rel="noopener">08 Intractability II</a>
+          by Kevin Wayne, which follow Kleinberg and Tardos, <i>Algorithm Design</i>, chapter 8. The animations are my own; slide numbers are given so you can switch between the two.
+          The next page, <a href="./np-2.html">NP II</a>, draws the whole map of NP-complete problems.
+        </p>
+        <p class="small-text muted">
+          Sections: <a href="#is">1 Independent Set, Vertex Cover, Set Cover</a> · <a href="#sat3">2 SAT to 3-SAT</a> · <a href="#gadget">3 3-SAT to Independent Set</a> · <a href="#cert">4 Checking is easy, finding is hard</a> · <a href="#summary">5 Summary</a>
+        </p>
+      </div>
+
+      <noscript><p class="empty">These visualisations need JavaScript.</p></noscript>
+
+      <!-- 1 -->
+      <section class="block" id="is">
+        <p class="eyebrow">1 · Three problems, one problem (Intractability I, slides 7–23)</p>
+        <h2 class="h2">Independent Set, Vertex Cover and Set Cover</h2>
+        <p class="muted">
+          <b>Reduction.</b> Problem X <i>reduces</i> to problem Y (written X ≤<sub>P</sub> Y) if we can solve X using a black box for Y, plus a polynomial amount of extra work.
+          So if Y is easy then X is easy, and (the useful direction) if X is hard then Y is hard.
+          Here is the first example. In a graph, an <b>independent set</b> is a set S of vertices with no edge inside S. A <b>vertex cover</b> is a set C of vertices that touches every edge.
+          The key fact: <b>S is independent exactly when everything else, V − S, is a vertex cover.</b>
+          An edge is missed by V − S only if both its ends are in S, and that is precisely what “not independent” means.
+        </p>
+        <div class="toolbar" role="group" aria-label="Graph editor">
+          <label class="field inline">Graph <select id="g-preset"></select></label>
+          <label class="field inline">Click does <select id="g-mode">
+            <option value="pick">pick vertices for S</option>
+            <option value="edge">add / remove an edge (click two vertices)</option>
+            <option value="add">add a vertex (click empty space)</option>
+            <option value="del">delete a vertex</option>
+          </select></label>
+          <button class="btn small" id="g-random" type="button">🎲 Random graph</button>
+          <button class="btn small" id="g-clear" type="button">Clear S</button>
+        </div>
+        <div class="toolbar" role="group" aria-label="Edge list">
+          <label class="field inline grow">Edges (vertex numbers) <input class="np-in" id="g-edges" type="text" autocomplete="off" spellcheck="false" aria-describedby="g-err" /></label>
+          <button class="btn small" id="g-apply" type="button">Apply</button>
+          <span class="small-text muted">Drag a vertex to move it. Up to 16 vertices. Keyboard: Tab to a vertex, Enter to use it.</span>
+        </div>
+        <div class="err" id="g-err" role="alert"></div>
+        <div class="grid3">
+          <div class="vcard"><h3>Your graph <span class="hint">orange = S, green = V − S</span></h3><svg class="gv" id="g-svg" role="group" aria-label="Graph you can edit"></svg>
+            <div class="legend"><span><i class="hot"></i>in S (candidate independent set)</span><span><i class="sat" style="border-color:var(--lvl)"></i>in V − S (candidate vertex cover)</span><span><i class="cut" style="opacity:1"></i>edge with both ends in S: breaks both</span></div>
+          </div>
+          <div class="side">
+            <div class="card sidebox">
+              <h4>Is S independent? Is V − S a cover?</h4>
+              <div class="verdict" id="g-verdict" aria-live="polite"></div>
+              <div class="counters" id="g-cnt"></div>
+            </div>
+            <div class="card sidebox">
+              <h4>Decision versions with the same k</h4>
+              <label class="field inline">Independent set of size ≥ <input id="g-k" type="number" min="0" max="16" value="3" aria-label="k" /></label>
+              <div id="g-dec" aria-live="polite"></div>
+              <p class="small-text muted" style="margin:8px 0 0">The same yes/no answer three times: slides 16–23 prove it. The numbers come from brute force on your graph.</p>
+            </div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card sidebox">
+            <h4>Vertex Cover → Set Cover (slides 21–23)</h4>
+            <p class="small-text muted" style="margin:0 0 6px">The universe <i>U</i> is the set of edges. Each vertex <i>v</i> becomes the set <i>S<sub>v</sub></i> of edges touching it. Choosing vertices that cover the edges is the same as choosing sets that cover <i>U</i>.</p>
+            <div class="scroll-x"><table class="np-t" id="g-sc"></table></div>
+          </div>
+          <div class="card sidebox">
+            <h4>Brute force and exponential growth</h4>
+            <p class="small-text muted" style="margin:0 0 6px">To find the best S we can try <b>all 2<sup>n</sup> subsets</b> of the n vertices. Each added vertex doubles the work.</p>
+            <div class="row"><button class="btn small btn-primary" id="g-solve" type="button">Solve by brute force</button><button class="btn small" id="g-time" type="button">Time it for n = 8 … 24</button></div>
+            <div class="verdict info" id="g-solved" aria-live="polite" style="margin-top:10px">Press “Solve” to run brute force on your graph.</div>
+            <div class="scroll-x"><table class="np-t growth" id="g-growth"></table></div>
+          </div>
+        </div>
+
+        <h3 class="h3" style="margin:26px 0 6px;font:600 1.15rem var(--serif)">Watch brute force enumerate</h3>
+        <p class="muted small-text" style="max-width:52em">Every step looks at one subset S (shown in orange) and asks whether it is independent. The best one so far is remembered. This works for graphs of up to 7 vertices (128 subsets).</p>
+        <div id="g-player"></div>
+        <div class="narr" id="g-narr" aria-live="polite"></div>
+        <div class="counters" id="g-wcnt"></div>
+      </section>
+
+      <!-- 2 -->
+      <section class="block" id="sat3">
+        <p class="eyebrow">2 · SAT ≤<sub>P</sub> 3-SAT (Intractability I, slides 25–26; book §8.2)</p>
+        <h2 class="h2">Splitting long clauses</h2>
+        <p class="muted">
+          A <b>literal</b> is a variable or its negation. A <b>clause</b> is an OR of literals, and a <b>CNF formula</b> is an AND of clauses.
+          <b>SAT</b> asks: is there a true/false assignment that makes every clause true? <b>3-SAT</b> is the same question when every clause has exactly 3 literals.
+          Long clauses can be cut up using fresh variables. A clause (ℓ₁ ∨ ℓ₂ ∨ … ∨ ℓ<sub>k</sub>) becomes a <b>chain</b>: (ℓ₁ ∨ ℓ₂ ∨ z₁), (¬z₁ ∨ ℓ₃ ∨ z₂), …, (¬z<sub>k−3</sub> ∨ ℓ<sub>k−1</sub> ∨ ℓ<sub>k</sub>).
+          Think of z<sub>j</sub> as “the true literal is further to the right”. Short clauses are padded with extra variables so that padding never changes the answer.
+        </p>
+        <div class="toolbar" role="group" aria-label="Formula input">
+          <label class="field inline">Example <select id="s-pre"></select></label>
+          <button class="btn small" id="s-solve" type="button">Find an assignment and extend it</button>
+        </div>
+        <label class="field grow" style="margin-top:8px">Your formula. Write clauses in parentheses joined by &amp;, literals joined by |, negation with ~ or !
+          <textarea class="np-in" id="s-in" spellcheck="false" aria-describedby="s-err"></textarea></label>
+        <div class="err" id="s-err" role="alert"></div>
+        <div class="grid3">
+          <div class="vcard scroll-x"><h3>Original clause → its 3-SAT clauses <span class="hint">new variables in purple</span></h3><table class="np-t" id="s-tab"></table></div>
+          <div class="side">
+            <div class="card sidebox"><h4>Size and truth</h4><div class="counters" id="s-cnt"></div><div class="verdict info" id="s-ver" aria-live="polite" style="margin-top:10px"></div></div>
+            <div class="card sidebox"><h4>Try this</h4>
+              <ol class="small-text" style="margin:0;padding-left:1.2em"><li>Type a clause with 6 literals and watch the chain grow.</li><li>Make the formula unsatisfiable, e.g. (x) &amp; (~x). Is the new formula too?</li><li>Press “Find an assignment”: each z-variable is set by the first true literal.</li></ol>
+            </div>
+          </div>
+        </div>
+        <div class="narr" id="s-narr" aria-live="polite"></div>
+        <p class="small-text muted" style="margin-top:8px">A clause with k literals becomes k − 2 clauses and uses k − 3 new variables, so the new formula is only a constant factor longer and the transformation takes polynomial time.</p>
+      </section>
+
+      <!-- 3 -->
+      <section class="block" id="gadget">
+        <p class="eyebrow">3 · 3-SAT ≤<sub>P</sub> Independent Set (Intractability I, slides 24–29)</p>
+        <h2 class="h2">The triangle gadget</h2>
+        <p class="muted">
+          Given a formula Φ with <i>k</i> clauses we build a graph. <b>(1)</b> Each clause gets one vertex per literal, joined in a triangle: an independent set can take at most <b>one</b> vertex per triangle, and that vertex says “this literal makes the clause true”.
+          <b>(2)</b> Vertices for x and for ¬x are joined by a dashed <b>conflict</b> edge, so we cannot claim both are true.
+          Then Φ is satisfiable <b>exactly when the graph has an independent set of size k</b>. Step through the construction, then convert in both directions.
+        </p>
+        <div class="toolbar" role="group" aria-label="Gadget input">
+          <label class="field inline">Example <select id="m-pre"></select></label>
+          <span class="small-text muted">At most 6 clauses with up to 3 literals each.</span>
+        </div>
+        <label class="field grow" style="margin-top:8px">Your 3-SAT formula
+          <textarea class="np-in" id="m-in" spellcheck="false" aria-describedby="m-err" style="min-height:3.4em"></textarea></label>
+        <div class="err" id="m-err" role="alert"></div>
+        <div id="m-player"></div>
+        <div class="grid3">
+          <div class="vcard"><h3>Gadget graph <span class="hint">click vertices to choose a set yourself</span></h3><svg class="gv" id="m-svg" role="group" aria-label="3-SAT gadget graph"></svg>
+            <div class="legend"><span><i style="border-color:var(--ink);opacity:.6"></i>triangle edge</span><span><i class="back"></i>conflict edge (x and ¬x)</span><span><i class="hot"></i>chosen vertex</span></div>
+          </div>
+          <div class="side">
+            <div class="card sidebox">
+              <h4>Truth assignment</h4>
+              <div class="vchips" id="m-chips" role="group" aria-label="Truth values"></div>
+              <div class="row"><button class="btn small" id="m-find" type="button">Find one (brute force)</button><button class="btn small" id="m-isbtn" type="button">Max independent set (brute force)</button><button class="btn small" id="m-clear" type="button">Clear</button></div>
+              <div class="verdict" id="m-ver" aria-live="polite" style="margin-top:10px"></div>
+            </div>
+            <div class="counters" id="m-cnt"></div>
+          </div>
+        </div>
+        <div class="narr" id="m-narr" aria-live="polite"></div>
+      </section>
+
+      <!-- 4 -->
+      <section class="block" id="cert">
+        <p class="eyebrow">4 · Why these problems are in NP (Intractability II, slides 6–12)</p>
+        <h2 class="h2">Checking is easy, finding is hard</h2>
+        <p class="muted">
+          <b>NP</b> is the class of yes/no problems where a “yes” answer has a <b>short certificate</b> that a <b>polynomial-time certifier</b> can check.
+          For SAT the certificate is a truth assignment; for Independent Set it is the set S (section 1 checked it by looking at every edge once).
+          Verifying costs about as much as reading the formula. <i>Finding</i> a certificate, as far as anyone knows, may take 2<sup>n</sup> tries.
+          Walk through the verification below, then let the computer search.
+        </p>
+        <div class="toolbar" role="group" aria-label="Certificate checker">
+          <label class="field inline">Variables n <input type="range" id="c-n" min="4" max="20" value="12" /> <output id="c-nout" for="c-n">12</output></label>
+          <button class="btn small" id="c-new" type="button">🎲 New 3-SAT instance</button>
+          <button class="btn small" id="c-guess" type="button">Random guess</button>
+          <button class="btn small btn-primary" id="c-search" type="button">Search for a certificate</button>
+        </div>
+        <div class="grid3">
+          <div class="vcard"><h3>Certificate = truth assignment <span class="hint">click a variable to flip it</span></h3>
+            <div class="vchips" id="c-chips" role="group" aria-label="Truth values"></div>
+            <div class="scroll-x" style="max-height:340px;overflow-y:auto"><table class="np-t" id="c-tab"></table></div>
+          </div>
+          <div class="side">
+            <div class="card sidebox"><h4>Cost of checking vs. finding</h4><div class="counters" id="c-cnt"></div><div class="verdict info" id="c-ver" aria-live="polite" style="margin-top:10px"></div></div>
+          </div>
+        </div>
+        <div id="c-player"></div>
+        <div class="narr" id="c-narr" aria-live="polite"></div>
+        <p class="small-text muted" style="margin-top:8px">The certifier is <i>C(s, t)</i>: s is the formula, t the assignment. It runs in time linear in the size of the formula. A problem is in <b>NP</b> if such a C exists and t is polynomially short.
+          (Beware: “NP” means <i>nondeterministic polynomial</i>, not “non-polynomial”.)</p>
+      </section>
+
+      <!-- 5 -->
+      <section class="block" id="summary">
+        <p class="eyebrow">5 · Summary</p>
+        <h2 class="h2">Cheat-sheet</h2>
+        <div class="card table-scroll scroll-x">
+          <table class="np-t">
+            <thead><tr><th>Idea</th><th>Meaning</th></tr></thead>
+            <tbody>
+              <tr><td>X ≤<sub>P</sub> Y</td><td>An instance of X can be turned into an instance of Y in polynomial time, with the same yes/no answer. Y is at least as hard as X.</td></tr>
+              <tr><td>Independent Set ≡<sub>P</sub> Vertex Cover</td><td>S is independent ⇔ V − S is a cover, so (G, k) ↔ (G, n − k). Both directions are easy.</td></tr>
+              <tr><td>Vertex Cover ≤<sub>P</sub> Set Cover</td><td>Universe = edges, one set per vertex (its edges), same k.</td></tr>
+              <tr><td>SAT ≤<sub>P</sub> 3-SAT</td><td>Chain of 3-clauses with fresh variables z<sub>j</sub>; padding for short clauses.</td></tr>
+              <tr><td>3-SAT ≤<sub>P</sub> Independent Set</td><td>Triangle per clause, conflict edge between x and ¬x, k = number of clauses.</td></tr>
+              <tr><td>NP</td><td>Yes-instances have short certificates checkable in polynomial time. It contains all of the above problems.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3 class="h3" style="margin:26px 0 6px;font:600 1.15rem var(--serif)">Questions to explore</h3>
+        <ol class="try">
+          <li><b>Complement.</b> Choose S = a single vertex of a triangle. Is S independent? Is V − S a cover? Find a graph where the largest independent set has size 1.</li>
+          <li><b>Both ends in S.</b> Pick two adjacent vertices. Which edges turn red? Why are these the same edges that V − S fails to cover?</li>
+          <li><b>Growth.</b> Use “Time it”. How many times longer does n = 24 take than n = 20? What would n = 40 take at one billion subsets per second?</li>
+          <li><b>Chains.</b> Write a clause with 5 literals. Find an assignment that makes only the last literal true. Which z-values appear in the extension, and why must they look like that?</li>
+          <li><b>Gadget.</b> In the 3-SAT gadget, what is the largest independent set when Φ is unsatisfiable? Try (x) &amp; (~x) as a 1-literal-per-clause formula.</li>
+          <li><b>Certificates.</b> Why does the certificate checker never need more than a few dozen steps even though “search” may need hundreds of thousands?</li>
+        </ol>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>Algorithms and examples follow Kleinberg and Tardos, <i>Algorithm Design</i>, and Kevin Wayne’s lecture slides (Princeton). Animations by Vinh Dang.</p>
+        <p><a href="./algorithm-design.html">← Algorithm Design</a> · <a href="./np-2.html">Next: NP II, the map of NP-complete problems →</a></p>
+      </div>
+    </footer>
+
+    <script src="./np-algo.js"></script>
+    <script src="./np-viz.js"></script>
+    <script src="./np-1.js"></script>
+  </body>
+</html>
