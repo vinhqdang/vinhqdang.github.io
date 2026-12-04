@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Greedy Algorithms II: Graphs and Codes | Algorithm Design | Vinh Dang</title>
+    <meta name="description" content="Interactive animations for greedy graph algorithms: Dijkstra's shortest paths, Prim and Kruskal minimum spanning trees with the cut and cycle properties, single-link clustering, and Huffman codes. For Algorithm Design (FTU)." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./fetch-execute.css" />
+    <link rel="stylesheet" href="./algo.css" />
+    <link rel="stylesheet" href="./greedy.css" />
+      <script src="./theme.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="./index.html">Vinh Dang</a>
+        <nav class="site-nav" aria-label="Primary">
+          <a href="./updates.html">News</a>
+          <a href="./index.html#research">Research</a>
+          <a href="./publications.html">Publications</a>
+          <a href="./teaching.html" aria-current="page">Teaching</a>
+          <a href="./talks.html">Talks</a>
+          <a href="./index.html#about">About</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap ad lab greedy">
+      <p class="crumbs"><a href="./teaching.html">Teaching</a> / <a href="./algorithm-design.html">Algorithm Design</a> / Greedy Algorithms II</p>
+      <div class="page-head">
+        <p class="eyebrow">Interactive lesson · Chapter 4 · Greedy Algorithms</p>
+        <h1>Greedy Algorithms II: graphs and codes</h1>
+        <p>
+          Greedy works beautifully on graphs. Dijkstra grows a set of nodes whose shortest distance is settled. Prim and Kruskal grow a cheapest connecting network, and the same idea,
+          stopped early, groups points into clusters. Huffman's algorithm builds the best possible code by always merging the two rarest symbols.
+          All of them rest on the same kind of argument: one simple fact about a <b>cut</b> or a <b>cycle</b>.
+        </p>
+        <p class="course-note">
+          For <strong>Algorithm Design</strong> (FTU, undergraduate). This page goes with the lecture slides
+          <a href="https://www.cs.princeton.edu/~wayne/kleinberg-tardos/pdf/04GreedyAlgorithmsII.pdf" target="_blank" rel="noopener">04 Greedy Algorithms II</a>
+          by Kevin Wayne, which follow Kleinberg and Tardos, <i>Algorithm Design</i>. The animations are my own; slide numbers are given so you can switch between the two.
+          Huffman codes (book section 4.8) are not in these slides. Start with <a href="./greedy-1.html">Part I (scheduling)</a> if you have not seen greedy algorithms before.
+        </p>
+        <p class="small-text muted">
+          Sections: <a href="#dijkstra">1 Dijkstra</a> · <a href="#mst">2 Prim and Kruskal</a> · <a href="#cluster">3 Clustering</a> · <a href="#huffman">4 Huffman codes</a> · <a href="#summary">5 Summary</a>
+        </p>
+      </div>
+
+      <noscript><p class="empty">These visualisations need JavaScript.</p></noscript>
+
+      <!-- 1. Dijkstra -->
+      <section class="block" id="dijkstra">
+        <p class="eyebrow">1 · Dijkstra's algorithm (slides 3–13)</p>
+        <h2 class="h2">Shortest paths from one source</h2>
+        <p class="muted">
+          Given a graph with non-negative edge lengths and a source node, find the shortest route to every other node. Dijkstra keeps a <b>label</b> d(v) for each node (the best route found so far)
+          and a set <b>S</b> of explored nodes whose labels are final. It repeatedly picks the unexplored node with the <b>smallest label</b> (that is the job of the <b>priority queue</b>),
+          adds it to S, and <b>relaxes</b> its outgoing edges: if going through it gives a shorter route to a neighbour, the neighbour's label is lowered.
+          Drag nodes to rearrange, change lengths in the table, or try your own graph.
+        </p>
+        <div class="toolbar" role="group" aria-label="Dijkstra controls">
+          <label class="field inline">Graph <select id="d-pre"></select></label>
+          <label class="field inline">Source <select id="d-src"></select></label>
+          <button class="btn small" id="d-pred" type="button" aria-pressed="false">Predict the next node</button>
+        </div>
+        <p class="preset-desc" id="d-desc"></p>
+        <p class="small-text" id="d-pred-out" aria-live="polite"></p>
+        <div id="d-player"></div>
+        <div class="grid3">
+          <div class="vcard"><h3>Graph <span class="hint">number above a node = its label d · green = explored · green edges = shortest-path tree</span></h3><svg id="d-svg" role="group" aria-label="Weighted graph with distance labels"></svg></div>
+          <div class="side">
+            <div class="card sidebox"><h4>Labels and priority queue</h4><div class="table-scroll"><table class="sb" id="d-tab"></table></div>
+              <p class="small-text muted" style="margin:10px 0 4px">Priority queue, smallest label first:</p><div class="gchips" id="d-pq"></div></div>
+          </div>
+        </div>
+        <div class="legend"><span><i class="tree"></i>edge of the shortest-path tree</span><span><i class="hot"></i>edge being relaxed</span></div>
+        <div class="narr" id="d-narr" aria-live="polite"></div>
+        <div class="counters" id="d-cnt"></div>
+        <details class="card" style="margin-top:12px"><summary><b>Edit the graph</b> (lengths, edges, nodes)</summary><div id="d-edit"></div></details>
+        <p class="muted small-text" style="max-width:52em;margin-top:10px">
+          <b>Why it is correct</b> (slide 10): the invariant is that for every node u in S, d(u) is the length of a true shortest path. When we add the unexplored node with the smallest label, any other route to it
+          has to leave S through an edge into some other unexplored node, which already costs at least as much, and lengths are never negative. <b>Negative edges break this argument.</b>
+          With a binary heap the running time is <b>O(m log n)</b>: n extract-mins and at most m decrease-keys, each O(log n).
+        </p>
+      </section>
+
+      <!-- 2. MST -->
+      <section class="block" id="mst">
+        <p class="eyebrow">2 · Minimum spanning trees (slides 21–29, 31, 36–41, 43–46)</p>
+        <h2 class="h2">Prim and Kruskal side by side</h2>
+        <p class="muted">
+          A <b>spanning tree</b> connects all nodes with no cycle; the <b>minimum spanning tree</b> (MST) is the one with the smallest total weight. Two simple facts explain every greedy MST algorithm:
+          the <b>cut property</b> (for any split of the nodes into two sides, the cheapest edge crossing the split is in the MST) and the <b>cycle property</b>
+          (the heaviest edge on any cycle is not in the MST). <b>Prim</b> grows one tree from a start node using the cut property. <b>Kruskal</b> adds edges in order of weight and skips those that close a cycle.
+          Both pictures advance together, one new tree edge per round. Choose below which of the two facts to highlight.
+        </p>
+        <div class="toolbar" role="group" aria-label="Minimum spanning tree controls">
+          <label class="field inline">Graph <select id="m-pre"></select></label>
+          <label class="field inline">Prim starts at <select id="m-start"></select></label>
+          <span class="radio-row" role="radiogroup" aria-label="Highlight"><b>Highlight:</b>
+            <label><input type="radio" name="m-mode" value="cut" checked /> the cut for the new edge</label>
+            <label><input type="radio" name="m-mode" value="cycle" /> the cycles (rejected edges)</label></span>
+          <button class="btn small" id="m-pred" type="button" aria-pressed="false">Predict Kruskal's next edge</button>
+        </div>
+        <p class="preset-desc" id="m-desc"></p>
+        <p class="small-text" id="m-pred-out" aria-live="polite"></p>
+        <p class="small-text bad-t" id="m-conn" hidden>This graph is not connected, so it has no spanning tree: both algorithms build a spanning forest of each connected piece (Prim only the piece containing its start node).</p>
+        <div id="m-player"></div>
+        <div class="cmp-grid">
+          <div>
+            <div class="vcard"><h3>Prim <span class="hint">shaded = the tree so far</span></h3><svg id="m-svg-p" role="group" aria-label="Prim's algorithm"></svg></div>
+            <div class="narr" id="m-narr-p" aria-live="polite"></div>
+            <div class="gchips" id="m-chips-p"></div>
+          </div>
+          <div>
+            <div class="vcard"><h3>Kruskal <span class="hint">click an edge in prediction mode</span></h3><svg id="m-svg-k" role="group" aria-label="Kruskal's algorithm"></svg></div>
+            <div class="narr" id="m-narr-k" aria-live="polite"></div>
+            <div class="gchips" id="m-chips-k" aria-label="Edges in sorted order"></div>
+          </div>
+        </div>
+        <div class="legend"><span><i class="tree"></i>tree edge</span><span><i class="hot"></i>edge added this round</span><span><i class="cross"></i>other edges across the cut (all heavier)</span><span><i class="cycle"></i>cycle that made Kruskal skip an edge</span></div>
+        <div class="counters" id="m-cnt"></div>
+        <details class="card" style="margin-top:12px"><summary><b>Edit the graph</b> (weights, edges, nodes)</summary><div id="m-edit"></div></details>
+        <p class="muted small-text" style="max-width:52em;margin-top:10px">
+          Both algorithms always give the same total weight (the tree itself can differ when weights tie). Prim with a heap runs in <b>O(m log n)</b>; Kruskal runs in <b>O(m log n)</b> as well, dominated by sorting the edges,
+          using a union-find structure to test “would this edge close a cycle?”.
+        </p>
+      </section>
+
+      <!-- 3. clustering -->
+      <section class="block" id="cluster">
+        <p class="eyebrow">3 · Clustering (slides 59–62)</p>
+        <h2 class="h2">Kruskal, stopped early</h2>
+        <p class="muted">
+          Suppose we want to split points into <b>k groups</b> so that points in different groups are as far apart as possible. The <b>spacing</b> of a clustering is the smallest distance between two points in
+          different groups; we want the largest spacing. The answer is surprisingly simple: run Kruskal on the complete graph of the points (closest pairs first), but <b>stop when k clusters remain</b>.
+          This is <b>single-link clustering</b>. Drag the points, click an empty spot to add one, and slide k.
+        </p>
+        <div class="toolbar" role="group" aria-label="Clustering controls">
+          <label class="field inline">Points <select id="c-pre"></select></label>
+          <label class="field inline">k = <input type="range" id="c-k" min="1" max="15" value="3" aria-label="Number of clusters k" /> <output id="c-kout">3</output></label>
+          <button class="btn small" id="c-add" type="button">+ Point</button>
+          <button class="btn small" id="c-del" type="button">− Point</button>
+          <button class="btn small" id="c-rand" type="button">🎲 Random points</button>
+        </div>
+        <p class="preset-desc" id="c-desc"></p>
+        <div id="c-player"></div>
+        <div class="vcard"><h3>Points <span class="hint">colour and number = cluster · coloured lines = merges so far · dashed red = next merge</span></h3><svg id="c-svg" role="group" aria-label="Points being clustered"></svg></div>
+        <div class="narr" id="c-narr" aria-live="polite"></div>
+        <div class="counters" id="c-cnt"></div>
+        <p class="muted small-text" style="max-width:52em;margin-top:10px">
+          <b>Why this is optimal</b> (slide 62): the merges Kruskal has made form a forest of k components, and the next edge it would add has length equal to the spacing. Any other k-clustering must put
+          two points that are linked by one of Kruskal's short edges into different groups, so it has a smaller spacing. Equivalently: build the MST and delete its <i>k − 1</i> most expensive edges.
+        </p>
+      </section>
+
+      <!-- 4. Huffman -->
+      <section class="block" id="huffman">
+        <p class="eyebrow">4 · Huffman codes (Kleinberg and Tardos, section 4.8)</p>
+        <h2 class="h2">The best prefix code</h2>
+        <p class="muted">
+          To store text in bits, give every letter a <b>codeword</b>. A fixed-length code uses the same number of bits for each letter. Better: short codewords for common letters and long ones for rare letters.
+          The codewords must form a <b>prefix code</b> (no codeword is the start of another) so that a stream of bits can be decoded without separators. Such a code is a binary tree with the letters at the leaves.
+          <b>Huffman's algorithm</b> builds the best tree <i>bottom-up</i>: repeatedly merge the two trees of smallest total frequency.
+        </p>
+        <div class="toolbar" role="group" aria-label="Huffman controls">
+          <label class="field inline">Example <select id="h-pre"></select></label>
+          <button class="btn small" id="h-add" type="button">+ Letter</button>
+          <button class="btn small" id="h-rand" type="button">🎲 Random frequencies</button>
+          <label class="field inline" id="h-msgrow" hidden>Message <input type="text" id="h-msg" maxlength="200" value="abracadabra" aria-label="Message to encode" style="width:16em" /></label>
+        </div>
+        <p class="preset-desc" id="h-desc"></p>
+        <div id="h-player"></div>
+        <div class="vcard"><h3>Forest of trees <span class="hint">number = total frequency · 0 = left edge, 1 = right edge</span></h3><svg class="gv" id="h-svg" role="img" aria-label="Huffman tree being built from the leaves up"></svg></div>
+        <div class="narr" id="h-narr" aria-live="polite"></div>
+        <div class="counters" id="h-cnt"></div>
+        <div class="cmp-grid">
+          <div class="card table-scroll"><h4 class="card-title">Code table</h4><table class="sb" id="h-codes"></table></div>
+          <div class="card sidebox"><h4>Compressed length against fixed length</h4><div id="h-cmp"></div></div>
+        </div>
+        <details class="card" style="margin-top:12px" open><summary><b>Letter frequencies</b> (edit to try your own)</summary><div class="table-scroll"><table class="sb" id="h-tab" style="max-width:26em"></table></div></details>
+        <p class="muted small-text" style="max-width:52em;margin-top:10px">
+          The sum of all merged weights equals the compressed length: every merge adds one more bit to each letter below it, so a letter pays its frequency once for each level it sits below the root.
+          That is the quantity Huffman minimises; the proof is an exchange argument showing that the two rarest letters can be made siblings at the deepest level. With a heap the algorithm runs in <b>O(n log n)</b>.
+        </p>
+      </section>
+
+      <!-- 5. summary -->
+      <section class="block" id="summary">
+        <p class="eyebrow">5 · Summary</p>
+        <h2 class="h2">Cheat-sheet</h2>
+        <div class="card table-scroll">
+          <table class="sb">
+            <thead><tr><th>Problem</th><th>Greedy rule</th><th>Time</th><th>Why it works</th></tr></thead>
+            <tbody>
+              <tr><td>Single-source shortest paths (lengths ≥ 0)</td><td>Extract the unexplored node with smallest label, relax its edges</td><td class="num">O(m log n)</td><td>Invariant: labels in S are true distances</td></tr>
+              <tr><td>Minimum spanning tree (Prim)</td><td>Cheapest edge leaving the tree</td><td class="num">O(m log n)</td><td>Cut property</td></tr>
+              <tr><td>Minimum spanning tree (Kruskal)</td><td>Cheapest edge that closes no cycle</td><td class="num">O(m log n)</td><td>Cut and cycle properties</td></tr>
+              <tr><td>k-clustering of maximum spacing</td><td>Kruskal, stop at k components</td><td class="num">O(m log n)</td><td>Next MST edge = spacing</td></tr>
+              <tr><td>Optimal prefix code</td><td>Merge the two rarest trees</td><td class="num">O(n log n)</td><td>Exchange argument</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3 class="h3" style="margin:26px 0 6px;font:600 1.15rem var(--serif)">Questions to explore</h3>
+        <ol class="try">
+          <li><b>Predict.</b> Turn on “Predict the next node” and play Dijkstra on the random graph. After a few tries, state the rule you are using. Is it ever “nearest to the source in number of edges”?</li>
+          <li><b>Labels move.</b> On the first graph, which node's label changes twice before it is extracted? Why does the final label never change again after extraction?</li>
+          <li><b>Negative edges.</b> Dijkstra needs non-negative lengths. Which sentence of the correctness argument fails if an edge has length −5? (The table caps lengths at 1 on purpose; try to imagine a 3-node graph that fools it.)</li>
+          <li><b>Two orders, one tree.</b> On the example graph, compare the order in which Prim and Kruskal add edges. Which edges does Kruskal skip, and what cycle explains each?</li>
+          <li><b>Ties.</b> Load “Many equal weights”. Both algorithms give the same total, but are the trees the same? Change one weight by 1 and see what happens.</li>
+          <li><b>Chaining.</b> In the clustering “chain” example, why does single-link cut the chain at its largest gap rather than into two compact blobs? When might you prefer a different method?</li>
+          <li><b>Huffman limits.</b> With equal frequencies, why can Huffman not beat a fixed-length code? What happens to the code lengths when frequencies double each time?</li>
+        </ol>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>Algorithms and examples follow Kleinberg and Tardos, <i>Algorithm Design</i>, and Kevin Wayne’s lecture slides (Princeton). Animations by Vinh Dang.</p>
+        <p><a href="./greedy-1.html">← Part I: scheduling</a> · <a href="./algorithm-design.html">Algorithm Design</a></p>
+      </div>
+    </footer>
+
+    <script src="./greedy-algo.js"></script>
+    <script src="./greedy-2.js"></script>
+  </body>
+</html>

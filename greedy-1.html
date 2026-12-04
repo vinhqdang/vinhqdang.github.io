@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Greedy Algorithms I: Scheduling | Algorithm Design | Vinh Dang</title>
+    <meta name="description" content="Interactive animations for greedy algorithms: interval scheduling and why only earliest finish time works, interval partitioning, and minimising lateness with the exchange argument. For Algorithm Design (FTU)." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./fetch-execute.css" />
+    <link rel="stylesheet" href="./algo.css" />
+    <link rel="stylesheet" href="./greedy.css" />
+      <script src="./theme.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="./index.html">Vinh Dang</a>
+        <nav class="site-nav" aria-label="Primary">
+          <a href="./updates.html">News</a>
+          <a href="./index.html#research">Research</a>
+          <a href="./publications.html">Publications</a>
+          <a href="./teaching.html" aria-current="page">Teaching</a>
+          <a href="./talks.html">Talks</a>
+          <a href="./index.html#about">About</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap ad lab greedy">
+      <p class="crumbs"><a href="./teaching.html">Teaching</a> / <a href="./algorithm-design.html">Algorithm Design</a> / Greedy Algorithms I</p>
+      <div class="page-head">
+        <p class="eyebrow">Interactive lesson · Chapter 4 · Greedy Algorithms</p>
+        <h1>Greedy Algorithms I: scheduling</h1>
+        <p>
+          A <b>greedy algorithm</b> builds a solution one irrevocable choice at a time, always taking what looks best right now. It is easy to write and fast,
+          but most greedy ideas are wrong. This page shows how to tell the difference: break the bad rules with counterexamples,
+          and see <i>why</i> the good ones work.
+        </p>
+        <p class="course-note">
+          For <strong>Algorithm Design</strong> (FTU, undergraduate). This page goes with the lecture slides
+          <a href="https://www.cs.princeton.edu/~wayne/kleinberg-tardos/pdf/04GreedyAlgorithmsI.pdf" target="_blank" rel="noopener">04 Greedy Algorithms I</a>
+          by Kevin Wayne, which follow Kleinberg and Tardos, <i>Algorithm Design</i>. The animations are my own; slide numbers are given so you can switch between the two.
+          Part II (<a href="./greedy-2.html">shortest paths, spanning trees, clustering, Huffman codes</a>) covers the second set of slides.
+        </p>
+        <p class="small-text muted">
+          Sections: <a href="#sched">1 Interval scheduling</a> · <a href="#part">2 Interval partitioning</a> · <a href="#late">3 Minimising lateness</a> · <a href="#exchange">4 The exchange argument</a> · <a href="#summary">5 Summary</a>
+        </p>
+      </div>
+
+      <noscript><p class="empty">These visualisations need JavaScript.</p></noscript>
+
+      <!-- 1. interval scheduling -->
+      <section class="block" id="sched">
+        <p class="eyebrow">1 · Interval scheduling (slides 10–15)</p>
+        <h2 class="h2">Which rule picks the most jobs?</h2>
+        <p class="muted">
+          Job <i>j</i> runs from a start time to a finish time. Two jobs <b>conflict</b> if they overlap in time. One machine, many requests: choose a set of
+          <b>pairwise compatible</b> jobs that is as large as possible. The greedy template is: pick a job by some rule, accept it, throw away everything that conflicts with it, repeat.
+          The only question is <b>which rule</b>. Try all four. You can <b>drag the bars</b> to change the instance (drag an end to resize; with the keyboard, arrows move a focused bar,
+          Shift+arrow changes its finish, Alt+arrow its start, Delete removes it).
+        </p>
+        <div class="toolbar" role="group" aria-label="Interval scheduling controls">
+          <label class="field inline">Instance <select id="s1-pre"></select></label>
+          <label class="field inline">Greedy rule <select id="s1-rule"></select></label>
+          <button class="btn small" id="s1-add" type="button">+ Job</button>
+          <button class="btn small" id="s1-del" type="button">− Job</button>
+          <button class="btn small" id="s1-rand" type="button">🎲 Random</button>
+          <button class="btn small" id="s1-find" type="button">Find a counterexample for this rule</button>
+          <label class="check"><input type="checkbox" id="s1-opt" /> Outline an optimal solution</label>
+        </div>
+        <p class="preset-desc" id="s1-desc"></p>
+        <div id="s1-player"></div>
+        <div class="vcard"><h3>Jobs on a timeline <span class="hint">drag to move · drag an end to resize · green = accepted · dashed = deleted</span></h3><svg id="s1-svg" role="group" aria-label="Jobs on a timeline, draggable"></svg></div>
+        <div class="legend" aria-label="Legend"><span><i class="cand"></i>job the rule picks now</span><span><i class="chosen"></i>accepted</span><span><i class="gone"></i>deleted: conflicts with an accepted job</span><span><i class="opt"></i>an optimal solution (if shown)</span></div>
+        <div class="narr" id="s1-narr" aria-live="polite"></div>
+        <div class="counters" id="s1-cnt"></div>
+        <div class="predict">
+          <b>Predict, then check:</b>
+          <button class="btn small" id="s1-yes" type="button">I think this rule is optimal on this instance</button>
+          <button class="btn small" id="s1-no" type="button">I think it fails here</button>
+          <span class="out" id="s1-pred-out" aria-live="polite"></span>
+        </div>
+        <h3 class="h3" style="margin:22px 0 6px;font:600 1.15rem var(--serif)">All four rules on this instance</h3>
+        <p class="muted small-text" style="max-width:52em">Click a rule's name to run it above. A rule is only correct if it is optimal on <i>every</i> instance, so one failing row, on any instance, kills it. Earliest finish time never fails.</p>
+        <div class="card table-scroll"><table class="sb" id="s1-tab"></table></div>
+        <p class="muted small-text" style="max-width:52em;margin-top:10px">
+          <b>Why earliest finish time works</b> (slides 13–14): it leaves the machine free again as early as possible. Compare greedy's picks <i>i</i><sub>1</sub>, <i>i</i><sub>2</sub>, … with any optimal solution's picks
+          <i>j</i><sub>1</sub>, <i>j</i><sub>2</sub>, … in order of time. By induction greedy's <i>k</i>-th job never finishes later than the optimum's <i>k</i>-th job
+          (“greedy stays ahead”), so if the optimum had one more job, greedy could have taken it too. The run time is <b>O(n log n)</b>, dominated by sorting by finish time.
+        </p>
+      </section>
+
+      <!-- 2. interval partitioning -->
+      <section class="block" id="part">
+        <p class="eyebrow">2 · Interval partitioning (slides 17–23)</p>
+        <h2 class="h2">Fewest rooms for all the lectures</h2>
+        <p class="muted">
+          Now every lecture <i>must</i> be scheduled, and we want to use as few classrooms (resources) as possible. Two overlapping lectures cannot share a room, so
+          if <i>d</i> lectures overlap at one moment we need at least <i>d</i> rooms. That number is the <b>depth</b>. Surprisingly, a simple sweep always achieves it:
+          go through lectures in order of <b>start time</b> and give each the lowest-numbered room that is free.
+        </p>
+        <div class="toolbar" role="group" aria-label="Interval partitioning controls">
+          <label class="field inline">Instance <select id="s2-pre"></select></label>
+          <button class="btn small" id="s2-add" type="button">+ Lecture</button>
+          <button class="btn small" id="s2-del" type="button">− Lecture</button>
+          <button class="btn small" id="s2-rand" type="button">🎲 Random</button>
+        </div>
+        <p class="preset-desc" id="s2-desc"></p>
+        <div id="s2-player"></div>
+        <div>
+          <div class="vcard"><h3>Lectures <span class="hint">colour = room once assigned · drag to edit</span></h3><svg id="s2-svg" role="group" aria-label="Lectures on a timeline, draggable"></svg></div>
+          <div class="vcard" style="margin-top:10px"><h3>Rooms <span class="hint">each row is one room</span></h3><svg class="tl" id="s2-lanes" role="img" aria-label="Rooms and the lectures assigned to them"></svg></div>
+        </div>
+        <div class="narr" id="s2-narr" aria-live="polite"></div>
+        <div class="counters" id="s2-cnt"></div>
+        <p class="muted small-text" style="max-width:52em;margin-top:10px">
+          <b>Why it is optimal</b> (slides 22–23): suppose lecture <i>j</i> is the first to need room number <i>d</i>+1. That means rooms 1 to <i>d</i> are all busy at <i>j</i>'s start time, and those lectures started no later than <i>j</i>.
+          So <i>d</i>+1 lectures overlap at that moment, which means the depth is at least <i>d</i>+1. The sweep never opens a room unless the depth forces it.
+          The red line in the final picture marks a moment of maximum overlap.
+        </p>
+      </section>
+
+      <!-- 3. lateness -->
+      <section class="block" id="late">
+        <p class="eyebrow">3 · Scheduling to minimise lateness (slides 25–27)</p>
+        <h2 class="h2">Which job should go first?</h2>
+        <p class="muted">
+          Now jobs have a <b>length</b> <i>t</i> and a <b>deadline</b> <i>d</i>, and one machine runs them back to back from time 0. A job finishing at time <i>f</i> is
+          <b>late</b> by <i>max(0, f − d)</i>. We want to minimise the <b>maximum lateness</b> over all jobs. Again there are several tempting rules; only one is right.
+          Edit the numbers in the table to build your own instance.
+        </p>
+        <div class="toolbar" role="group" aria-label="Lateness controls">
+          <label class="field inline">Instance <select id="s3-pre"></select></label>
+          <label class="field inline">Greedy rule <select id="s3-rule"></select></label>
+          <button class="btn small" id="s3-add" type="button">+ Job</button>
+          <button class="btn small" id="s3-rand" type="button">🎲 Random</button>
+        </div>
+        <p class="preset-desc" id="s3-desc"></p>
+        <div id="s3-player"></div>
+        <div class="grid3">
+          <div>
+            <div class="vcard"><h3>Schedule <span class="hint">circles and dashed lines = deadlines · red = time past the deadline</span></h3><svg class="gt" id="s3-svg" role="img" aria-label="Schedule of jobs with deadlines"></svg></div>
+            <div class="narr" id="s3-narr" aria-live="polite"></div>
+            <div class="counters" id="s3-cnt"></div>
+          </div>
+          <div class="card table-scroll"><table class="sb" id="s3-tab"></table></div>
+        </div>
+        <h3 class="h3" style="margin:22px 0 6px;font:600 1.15rem var(--serif)">The three rules side by side</h3>
+        <div class="card table-scroll"><table class="sb" id="s3-cmp"></table></div>
+        <p class="muted small-text" style="max-width:52em;margin-top:10px">
+          <b>Earliest deadline first</b> ignores how long a job is and looks only at its deadline. The schedule has <b>no idle time</b> (a gap can only hurt) and runs in O(n log n) after sorting.
+          Why is it right? That is the next section.
+        </p>
+      </section>
+
+      <!-- 4. exchange -->
+      <section class="block" id="exchange">
+        <p class="eyebrow">4 · Why earliest deadline first is optimal (slides 28–32)</p>
+        <h2 class="h2">The exchange argument</h2>
+        <p class="muted">
+          Take <i>any</i> schedule with no idle time. If it is not in deadline order it has an <b>inversion</b>: a job with a later deadline scheduled before a job with an earlier one.
+          Whenever there is an inversion there is an <b>adjacent</b> one, and <b>swapping two adjacent inverted jobs never increases the maximum lateness</b>.
+          So we can fix inversions one swap at a time, never getting worse, until none are left: that is exactly earliest deadline first. Hence EDF is at least as good as every other schedule.
+          The jobs below are the ones from the table in section 3.
+        </p>
+        <div class="toolbar" role="group" aria-label="Exchange argument controls">
+          <label class="field inline">Start from <select id="s4-start"></select></label>
+          <button class="btn small" id="s4-again" type="button">↺ Restart (reshuffle)</button>
+        </div>
+        <div id="s4-player"></div>
+        <div class="vcard"><h3>Schedule <span class="hint">the two jobs being swapped are outlined</span></h3><svg class="gt" id="s4-svg" role="img" aria-label="Schedule being repaired by swaps"></svg></div>
+        <div class="narr" id="s4-narr" aria-live="polite"></div>
+        <div class="counters" id="s4-cnt"></div>
+        <p class="muted small-text" style="max-width:52em;margin-top:10px">
+          The proof in one line: before the swap job <i>j</i> (deadline <i>d<sub>j</sub></i>) finishes last at time <i>F</i>, with lateness <i>F − d<sub>j</sub></i>. After the swap job <i>i</i> finishes last at <i>F</i>,
+          with lateness <i>F − d<sub>i</sub></i>. Because <i>d<sub>i</sub> &gt; d<sub>j</sub></i> (that is the inversion), this is smaller. Job <i>j</i> finishes earlier than before. All other jobs are unaffected.
+        </p>
+      </section>
+
+      <!-- 5. summary -->
+      <section class="block" id="summary">
+        <p class="eyebrow">5 · Summary (slide 33)</p>
+        <h2 class="h2">Cheat-sheet</h2>
+        <div class="card table-scroll">
+          <table class="sb">
+            <thead><tr><th>Problem</th><th>Greedy rule</th><th>Time</th><th>Proof technique</th></tr></thead>
+            <tbody>
+              <tr><td>Interval scheduling (max number of compatible jobs)</td><td>Earliest finish time first</td><td class="num">O(n log n)</td><td>Greedy stays ahead</td></tr>
+              <tr><td>Interval partitioning (fewest rooms)</td><td>Earliest start time first, lowest free room</td><td class="num">O(n log n)</td><td>Structural bound: rooms ≥ depth</td></tr>
+              <tr><td>Minimise maximum lateness</td><td>Earliest deadline first</td><td class="num">O(n log n)</td><td>Exchange argument</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small-text muted" style="margin-top:10px">Three proof styles for greedy algorithms: <b>stays ahead</b> (greedy is never behind the optimum, step by step), a <b>structural bound</b> (a simple lower bound that greedy meets), and an <b>exchange argument</b> (turn any optimum into the greedy solution without making it worse).</p>
+        <h3 class="h3" style="margin:26px 0 6px;font:600 1.15rem var(--serif)">Questions to explore</h3>
+        <ol class="try">
+          <li><b>Break it.</b> Choose <i>Fewest conflicts</i> and press “Find a counterexample”. Why does a job with few conflicts still hurt? Try to build your own smaller counterexample by dragging bars.</li>
+          <li><b>Ties.</b> Make two jobs with the same finish time. Does earliest finish still give the optimum whichever one it picks? Why?</li>
+          <li><b>Depth.</b> In the partitioning demo, drag one lecture so the depth increases by one. How many rooms does the sweep use now? Can you make the sweep use more rooms than the depth?</li>
+          <li><b>Idle time.</b> Why can adding a gap before a job never reduce the maximum lateness?</li>
+          <li><b>Exchange.</b> Give two jobs the <i>same</i> deadline. Is that an inversion? Does the order between them matter for the maximum lateness?</li>
+          <li><b>Weights.</b> If each interval had a value and we wanted the most total value, would earliest finish time still work? (Think of the lecture example with one very valuable long job. This is why Chapter 6 uses dynamic programming.)</li>
+        </ol>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>Algorithms and examples follow Kleinberg and Tardos, <i>Algorithm Design</i>, and Kevin Wayne’s lecture slides (Princeton). Animations by Vinh Dang.</p>
+        <p><a href="./algorithm-design.html">← Algorithm Design</a> · <a href="./greedy-2.html">Next: Part II, graphs and codes →</a></p>
+      </div>
+    </footer>
+
+    <script src="./greedy-algo.js"></script>
+    <script src="./greedy-1.js"></script>
+  </body>
+</html>
