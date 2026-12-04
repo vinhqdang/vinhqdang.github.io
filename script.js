@@ -7,12 +7,14 @@
     Publication: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>',
     Research: '<path d="M9 3v6L4 19a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3l-5-10V3M8 3h8"/><path d="M8 15h8"/>',
     Site: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+    Award: '<path d="M8 4h8v6a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 14v4M9 20h6"/>',
     Talk: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/>'
   };
   const COLORS = {
     Publication: ["var(--accent)", "#7a4fd1"],
     Research: ["#17855a", "#2457d6"],
     Site: ["#b7791f", "#d9480f"],
+    Award: ["#b7791f", "#c8362f"],
     Talk: ["#c8362f", "#7a4fd1"]
   };
   const hash = (str) => { let h = 2166136261; for (const c of str) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
