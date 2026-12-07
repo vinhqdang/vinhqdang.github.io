@@ -1,7 +1,20 @@
 \documentclass[aspectratio=169,10pt]{beamer}
 \input{../common/preamble}
 \setlength{\srccpad}{0.8mm}
-\talkfooter{Trustworthy AI for Smart Systems \,|\, Tay Do University, 15 Dec 2026}
+% source lines: four narrow columns so slides with several sources stay compact
+\renewcommand{\srcc}[2]{\par\vfill\begingroup\fontsize{4.3}{4.9}\selectfont\color{tdMuted}\setlength{\columnsep}{2.5mm}\raggedright\setlength{\parindent}{0pt}\begin{multicols}{4}\ifx\relax#1\relax\else #1\ \fi\ifx\relax#2\relax\else\scite{#2}\fi\end{multicols}\vspace{\srccpad}\endgroup}
+% footline: current section, talk name, page
+\setbeamertemplate{footline}{\hfill\tiny\color{tdMuted}{\bfseries\insertsectionhead}\ifx\insertsectionhead\empty\else\ \,|\, \fi Trustworthy AI for Smart Systems \,|\, Tay Do University, 15 Dec 2026\hspace{1.6em}\insertframenumber\hspace{0.8em}\vspace{4pt}}
+% agenda styling: large type, current section in the accent colour, others greyed
+\setbeamerfont{section in toc}{size=\Large,series=\bfseries}
+\setbeamercolor{section in toc}{fg=tdBlue}
+\setbeamercolor{section in toc shaded}{fg=tdMuted!55}
+\setbeamertemplate{section in toc shaded}[default][100]
+\setbeamertemplate{section in toc}{\hspace*{14mm}\inserttocsection\par\vspace{1.2mm}}
+\newcommand{\cue}{}
+\newcommand{\agenda}[1][]{\begin{frame}{Agenda}\vfill\tableofcontents[#1]\vfill\ifx\cue\empty\else{\centering\small\color{tdMuted}\itshape\cue\par}\vspace{3mm}\fi\end{frame}}
+% the four questions, as a small label in the slide body
+\newcommand{\qtag}[2]{{\setlength{\fboxsep}{1.5pt}\colorbox{#1}{\textcolor{white}{\scriptsize\bfseries\ #2\ }}}}
 
 \title{Trustworthy AI for Smart Systems}
 \subtitle{From Explainability and Uncertainty to Verification and Resilience}
@@ -12,152 +25,85 @@
 \begin{document}
 \begin{frame}[plain]\titlepage\end{frame}
 
+\section{Why it matters}
+\renewcommand{\cue}{One alarm on one bridge, followed through four questions.}
+\agenda
+\AtBeginSection[]{\agenda[currentsection]}
+
 %% ======================================================================
-%%  PROLOGUE
-%% ======================================================================
-\begin{frame}{One alarm, four questions}
-\begin{columns}[c]
+\begin{frame}{A bridge raises an alarm: four questions before acting}
+\vspace{2mm}
+\begin{columns}[T]
 \begin{column}{0.5\textwidth}
-\begin{sfig}[0.7]
+\begin{sfig}[0.42]
 \begin{tikzpicture}[x=1mm,y=1mm]
-  % bridge
   \fill[tdMuted!25] (0,0) rectangle (80,3);
   \draw[very thick,tdInk] (0,14) -- (80,14);
   \foreach \xx in {0,26.7,53.3,80}{\fill[tdMuted!60] (\xx-2,3) rectangle (\xx+2,14);}
   \draw[thick,tdInk] (0,14) .. controls (13,26) .. (26.7,14) .. controls (40,26) .. (53.3,14) .. controls (66,26) .. (80,14);
   \foreach \xx in {10,40,68}{\node[draw=tdAmber,fill=tdAmber!20,minimum size=3mm,inner sep=0] at (\xx,16.5) {};}
   \node[font=\tiny,text=tdAmber!70!black,anchor=west] at (70,19) {sensors};
-  % alarm
   \node[pill=tdRed,font=\small\bfseries] (al) at (40,36) {\faBell\ ``damage at span 2''};
   \draw[->,thick,tdRed] (40,18) -- (al.south);
 \end{tikzpicture}
 \end{sfig}
 \vspace{2mm}
 
-{\footnotesize A monitoring system on a bridge raises an alarm. An engineer must decide: \textbf{close a lane and send a crew, or not?}}
+{\footnotesize A monitoring model on a bridge raises an alarm. The engineer must decide: \textbf{close a lane and send a crew, or not?}}
 \end{column}
 \begin{column}{0.47\textwidth}
-\begin{tikzpicture}[node distance=2.5mm]
-  \node[card=tdBlue,text width=56mm,align=left] (a) {\textbf{1. Why?}\ \ {\footnotesize which evidence produced the alarm}};
+\begin{tikzpicture}[node distance=2mm]
+  \node[card=tdBlue,text width=56mm,align=left] (a) {\textbf{1. Why did it fire?}\ \ {\footnotesize which evidence produced the alarm}};
   \node[card=tdAmber,text width=56mm,align=left,below=of a] (b) {\textbf{2. How sure?}\ \ {\footnotesize how often are such alarms wrong}};
   \node[card=tdGreen,text width=56mm,align=left,below=of b] (c) {\textbf{3. Is it true?}\ \ {\footnotesize can the claim be checked}};
-  \node[card=tdRed,text width=56mm,align=left,below=of c] (d) {\textbf{4. Attacked?}\ \ {\footnotesize could a sensor or update be lying}};
+  \node[card=tdRed,text width=56mm,align=left,below=of c] (d) {\textbf{4. Attacked?}\ \ {\footnotesize could a sensor, a partner or an agent be lying}};
 \end{tikzpicture}
-\vspace{2mm}
-
-{\footnotesize The four parts of this talk's title are the order in which the field \key{learned to ask} these questions. Each answer was invented because the previous one was not enough.}
 \end{column}
 \end{columns}
+\vspace{2mm}
+\begin{center}
+\begin{tikzpicture}\node[rounded corners=4pt,draw=tdInk!70,fill=tdInk!5,text width=128mm,align=center,inner sep=6pt]{\normalsize Before acting on an AI alarm, an engineer needs \key{four answers}.\\ Each question now has \key{tools that can answer it}.};\end{tikzpicture}
+\end{center}
 \end{frame}
 
-\begin{frame}{Eighty years of answers, in one picture}
+%% ======================================================================
+\begin{frame}{Why now: AI runs infrastructure, agents act, and the rules have dates}
 \centering
-\begin{sfig}[0.86]
-\begin{tikzpicture}[x=1mm,y=1mm]
-  % axis
-  \draw[tdMuted] (0,-4) -- (150,-4);
-  \foreach \t in {1940,1960,1980,2000,2005,2010,2015,2020,2025}{\pgfmathsetmacro{\xx}{\t<2000 ? (\t-1940)*0.34 : 20.4+(\t-2000)*4.9}\draw[tdMuted] (\xx,-4) -- (\xx,-5.2) node[below,font=\tiny,text=tdMuted] {\t};}
-  \draw[tdLine,dashed] (20.4,-4) -- (20.4,66);
-  % rows
-  \foreach \yy/\nm/\cc in {58/{1 Why?}/tdBlue,44/{2 How sure?}/tdAmber,30/{3 Is it true?}/tdGreen,16/{4 Attacked?}/tdRed,2/{our work}/tdInk}{
-     \draw[\cc!35,line width=2pt] (0,\yy) -- (150,\yy); \node[font=\tiny\bfseries,text=\cc,anchor=east] at (-1,\yy) {\nm};}
-  \ms{2001}{58}{tdBlue}{two cultures}{above=1mm}
-  \ms{2014}{58}{tdBlue}{saliency}{below=1mm}
-  \ms{2016}{58}{tdBlue}{LIME}{above=1mm}
-  \ms{2017}{58}{tdBlue}{SHAP, IG}{below=1mm}
-  \ms{2018}{58}{tdBlue}{sanity checks}{above=1mm}
-  \ms{2019}{58}{tdBlue}{GNN explainers}{below=1mm}
-  \ms{1945}{44}{tdAmber}{SPRT}{above=1mm}
-  \ms{1954}{44}{tdAmber}{CUSUM}{below=1mm}
-  \ms{2005}{44}{tdAmber}{conformal}{above=1mm}
-  \ms{2016}{44}{tdAmber}{MC dropout}{below=1mm}
-  \ms{2017}{44}{tdAmber}{calibration}{above=1mm}
-  \ms{2019}{44}{tdAmber}{CQR, shift}{below=1mm}
-  \ms{2021}{44}{tdAmber}{test by betting}{above=1mm}
-  \ms{2023}{44}{tdAmber}{anytime-valid}{below=1mm}
-  \ms{2017}{30}{tdGreen}{SMT (Reluplex)}{above=1mm}
-  \ms{2018}{30}{tdGreen}{FEVER, CHAIR}{below=1mm}
-  \ms{2020}{30}{tdGreen}{RAG}{above=1mm}
-  \ms{2021}{30}{tdGreen}{risk control}{below=1mm}
-  \ms{2023}{30}{tdGreen}{FActScore, POPE}{above=1mm}
-  \ms{2024}{30}{tdGreen}{conformal factuality}{below=1mm}
-  \ms{1964}{16}{tdRed}{robust stats}{above=1mm}
-  \ms{1982}{16}{tdRed}{Byzantine}{below=1mm}
-  \ms{2006}{16}{tdRed}{diff.\ privacy}{above=1mm}
-  \ms{2014}{16}{tdRed}{adversarial ex.}{below=1mm}
-  \ms{2017}{16}{tdRed}{FL, Krum}{above=1mm}
-  \ms{2019}{16}{tdRed}{smoothing}{below=1mm}
-  \ms{2021}{16}{tdRed}{unlearning}{above=1mm}
-  \ms{2023}{16}{tdRed}{prompt injection}{below=1mm}
-  \foreach \t/\l/\p in {2018/{trust (PhD)}/above,2020/{IDS explained}/below,2024/{conformal botnets}/above,2026/{certificates}/below}{
-     \pgfmathsetmacro{\xx}{20.4+(\t-2000)*4.9}\node[star,star points=5,fill=tdInk,minimum size=3mm,inner sep=0] at (\xx,2) {};
-     \node[font=\tiny\bfseries,text=tdInk,\p=1.5mm] at (\xx,2) {\l};}
+\begin{tikzpicture}[node distance=4mm]
+  \node[card=tdBlue,text width=38mm,align=left,minimum height=17mm] (a) {{\scriptsize\bfseries\color{tdBlue!80!black}AI in infrastructure is high-risk}\\[2pt]{\scriptsize EU AI Act, Annex III: AI as a \textbf{safety component} in road traffic or the supply of water, gas, heating, electricity.}};
+  \node[card=tdPurple,text width=38mm,align=left,minimum height=17mm,right=of a] (b) {{\scriptsize\bfseries\color{tdPurple!80!black}Agents now act on systems}\\[2pt]{\scriptsize DARPA AI Cyber Challenge: autonomous systems found \textbf{86\%} of planted flaws and patched \textbf{68\%}.}};
+  \node[card=tdRed,text width=38mm,align=left,minimum height=17mm,right=of b] (c) {{\scriptsize\bfseries\color{tdRed!80!black}Agents can be steered}\\[2pt]{\scriptsize NIST red-teaming competition, 2026: \textbf{all 13} frontier models were attacked successfully at least once.}};
 \end{tikzpicture}
-\end{sfig}
-{\scriptsize Note the scale: 1940--2000 is compressed. Almost everything in rows 3 and 4 is less than ten years old.}
-\srcc{Milestones cited on the following slides.}{}
+
+\vspace{2mm}
+{\footnotesize\bfseries\color{tdMuted} When the rules apply}\par
+\begin{tikzpicture}[x=0.9mm,y=1mm,font=\scriptsize]
+  \draw[tdMuted!50,line width=2pt] (0,0) -- (142,0);
+  \foreach \xx/\yy in {0/2026,50/2027,100/2028}{\draw[tdMuted] (\xx,-1.5) -- (\xx,1.5); \node[font=\scriptsize\bfseries,text=tdMuted,anchor=north west] at (\xx,-1.5) {\yy};}
+  \foreach \xx/\cc/\pos/\txt in {8.3/tdAmber/above/{\textbf{1 Mar 2026}\\ Vietnam AI Law in force},
+                                 28/tdBlue/below/{\textbf{27 Jul 2026}\\ EU AI Omnibus in force; dates move},
+                                 58.3/tdAmber/above/{\textbf{1 Mar 2027}\\ Vietnam: transition ends for existing high-risk systems (not healthcare)},
+                                 95.8/tdBlue/above/{\textbf{2 Dec 2027}\\ EU: stand-alone high-risk systems (Annex III)},
+                                 129/tdBlue/below/{\textbf{2 Aug 2028}\\ EU: AI inside regulated products (Annex I)}}{
+    \fill[\cc] (\xx,0) circle (1.2mm);
+    \node[text width=28mm,align=center,\pos=2mm,font=\tiny] at (\xx,0) {\txt};}
+  \draw[tdRed,dashed] (48,1.5) -- (48,-7); \node[font=\tiny\bfseries,text=tdRed,anchor=north] at (48,-7) {today};
+\end{tikzpicture}
+
+\srcc{Regulation (EU) 2024/1689, Annex III point 2, Arts 9--15, amended by Regulation (EU) 2026/1744. Vietnam: Law No.\ 134/2025/QH15 (Hogan Lovells; Morrison Foerster tracker). Law-firm summaries; official texts govern. DARPA AI Cyber Challenge results (Aug 2025). NIST CAISI agent red-teaming competition (23 Mar 2026).}{}
 \end{frame}
 
 %% ======================================================================
-%%  CHAPTER 1: WHY?
-%% ======================================================================
-\begin{frame}{Why? \,|\, The simple solution: build a model a person can read}
-\chapstrip{1}
+\renewcommand{\cue}{First question: which evidence made the model raise the alarm?}
+\section{Why did it fire?}
+
+\begin{frame}{Explanations can be wrong, or gamed}
 \begin{columns}[T]
 \begin{column}{0.5\textwidth}
-\begin{sfig}[0.6]
-\begin{tikzpicture}[x=1mm,y=1mm,font=\footnotesize]
-  \node[card=tdBlue] (r) at (30,40) {vibration RMS $>$ 2.3?};
-  \node[card=tdBlue] (l) at (12,22) {temperature $<$ 4\,$^\circ$C?};
-  \node[pill=tdRed] (a1) at (48,22) {alarm};
-  \node[pill=tdGreen] (a2) at (2,5) {normal};
-  \node[pill=tdAmber] (a3) at (24,5) {inspect};
-  \draw[arr] (r) -- node[left,font=\tiny] {no} (l); \draw[arr] (r) -- node[right,font=\tiny] {yes} (a1);
-  \draw[arr] (l) -- node[left,font=\tiny] {yes} (a2); \draw[arr] (l) -- node[right,font=\tiny] {no} (a3);
-\end{tikzpicture}
-\end{sfig}
-\vspace{1mm}
-
-{\footnotesize\centering Rules, scorecards, trees, linear models: \key{the model is its own explanation}.\par}
-\end{column}
-\begin{column}{0.47\textwidth}
-{\footnotesize
-Early intrusion detection was built this way: a statistical profile per user and \textbf{rules} on deviations \cit{denning1987}.
-
+{\footnotesize Simplest answer: a model a person can read, such as rules or a tree \cit{rudin2019}. Black-box models are explained after the fact: LIME and SHAP score how much each input pushed the output \cit{lime2016,lundberg2017}.}
 \vspace{2mm}
-\textbf{The catch.} Breiman's ``two cultures'': algorithmic models (forests, networks) often predict better than the data models people can read \cit{breiman2001}.
 
-\vspace{2mm}
-So accuracy pushed us to \bad{black boxes}, and the question became: \emph{can we explain a model we did not design to be read?}}
-\end{column}
-\end{columns}
-\srcc{}{denning1987,breiman2001,rudin2019}
-\end{frame}
-
-\begin{frame}{Why? \,|\, Development: explain the black box after the fact}
-\chapstrip{1}
-\begin{columns}[T]
-\begin{column}{0.49\textwidth}
-\fcard{tdBlue}{2014 \quad Gradient saliency}{$S_i(x)=\left|\dfrac{\partial f_c(x)}{\partial x_i}\right|$}{which inputs the score is most sensitive to}
-\vspace{1mm}
-\fcard{tdBlue}{2016 \quad LIME: a local surrogate}{$g^\star=\arg\min_{g\in G}\ \mathcal L(f,g,\pi_x)+\Omega(g)$}{fit a simple model $g$ to $f$ on samples weighted by closeness $\pi_x$}
-\end{column}
-\begin{column}{0.49\textwidth}
-\fcard{tdBlue}{2017 \quad Integrated gradients}{$\mathrm{IG}_i(x)=(x_i-x'_i)\displaystyle\int_0^1\frac{\partial f(x'+t(x-x'))}{\partial x_i}\,dt$}{attributions sum to $f(x)-f(x')$ (completeness)}
-\vspace{1mm}
-\fcard{tdBlue}{2017 \quad SHAP: Shapley values}{$\phi_i=\displaystyle\sum_{S\subseteq F\setminus\{i\}}w_S\big[f(S\cup\{i\})-f(S)\big]$}{$w_S=\frac{|S|!(|F|-|S|-1)!}{|F|!}$: fair share of the prediction, from cooperative game theory}
-\end{column}
-\end{columns}
-\vspace{1mm}
-{\footnotesize Each step added an \key{axiom} the previous one lacked: locality, completeness, then fairness of attribution.}
-\srcc{}{simonyan2014,lime2016,sundararajan2017,lundberg2017}
-\end{frame}
-
-\begin{frame}{Why? \,|\, The crisis: explanations can be wrong, or gamed}
-\chapstrip{1}
-\begin{columns}[T]
-\begin{column}{0.52\textwidth}
-\begin{sfig}[0.62]
+\begin{sfig}[0.34]
 \begin{tikzpicture}[x=1mm,y=1mm,font=\footnotesize]
   \node[card=tdBlue,minimum width=26mm] (m1) at (0,30) {trained model};
   \node[card=tdRed,minimum width=26mm] (m2) at (0,6) {\textbf{random} weights};
@@ -170,76 +116,31 @@ So accuracy pushed us to \bad{black boxes}, and the question became: \emph{can w
   \draw[tdRed,thick,decorate,decoration={brace,amplitude=4pt}] (50,34) -- (50,2);
 \end{tikzpicture}
 \end{sfig}
-{\scriptsize\illus: the sanity-check idea. If randomising the model does not change the map, the map is not explaining the model.}
-\end{column}
-\begin{column}{0.46\textwidth}
-{\footnotesize
-\textbf{Sanity checks} (2018): several saliency methods produce nearly the same maps for a trained network and for one with randomised weights \cit{adebayo2018}.
-
-\vspace{2mm}
-\textbf{Fooling LIME and SHAP} (2020): a classifier can behave unfairly on real inputs yet show innocuous explanations on the perturbed samples these methods query \cit{slack2020}.
-
-\vspace{2mm}
-\key{Lesson:} an explanation is itself a claim. It needs a test (fidelity, randomisation), or a model that is interpretable by design \cit{rudin2019}.}
-\end{column}
-\end{columns}
-\srcc{}{adebayo2018,slack2020,rudin2019}
-\end{frame}
-
-\begin{frame}{Why? \,|\, The present: explaining systems made of relations}
-\chapstrip{1}
-\begin{columns}[T]
-\begin{column}{0.5\textwidth}
-{\footnotesize Sensors, devices, accounts and transactions form \textbf{graphs}. A graph neural network updates each node from its neighbours:}
-\[h_v^{(\ell+1)}=\sigma\Big(W^{(\ell)}\cdot\operatorname{AGG}\big\{h_u^{(\ell)}:u\in\mathcal N(v)\cup\{v\}\big\}\Big)\]
-{\footnotesize \textbf{GNNExplainer} finds the small subgraph $G_S$ and features $X_S$ that keep the prediction:}
-\[\max_{G_S}\ \operatorname{MI}\big(Y,(G_S,X_S)\big)\]
+{\tiny\illus: the sanity-check idea.}
 \end{column}
 \begin{column}{0.47\textwidth}
-{\footnotesize\textbf{Hidden assumption: homophily.} Averaging helps only if neighbours resemble you; bots and intruders connect to normal nodes on purpose \cit{zhu2020}.}
-\begin{center}\includegraphics[width=0.92\linewidth,height=0.3\textheight,keepaspectratio]{figs/heterophily.jpg}\end{center}
-{\footnotesize Prediction \emph{and} explanation mislead. Our work starts here.}
+\begin{block}{Wrong}
+{\footnotesize Several saliency methods give nearly the same map for a trained network and for one with \textbf{random weights} \cit{adebayo2018}.}
+\end{block}
+\begin{alertblock}{Gamed}
+{\footnotesize A classifier can be unfair on real inputs yet show harmless LIME and SHAP explanations on the perturbed samples they query \cit{slack2020}.}
+\end{alertblock}
+\vspace{1mm}
+{\footnotesize\key{So an explanation is itself a claim.} Test it (fidelity, randomisation) before an engineer acts on it.}
 \end{column}
 \end{columns}
-\srcc{}{kipf2017,ying2019,zhu2020}
+\srcc{}{rudin2019,lime2016,lundberg2017,adebayo2018,slack2020}
 \end{frame}
 
-\begin{frame}{Why? \,|\, Our work: XHBot, explaining bots that hide among humans}
-\chapstrip{1}
+%% ======================================================================
+\begin{frame}{Explaining relational systems: when does averaging neighbours start to hurt?}
 \begin{columns}[T]
 \begin{column}{0.5\textwidth}
-\begin{sfig}[0.66]
-\begin{tikzpicture}[node distance=2.2mm,font=\scriptsize]
-  \node[card=tdBlue,text width=50mm,align=left] (a) {\textbf{1. Spectral edge refinement}\\ score each edge's mismatch, \(E(u,v)=\sigma(W[x_u\Vert x_v\Vert(x_u-x_v)^2])\);\\ soften: \(\tilde A_{uv}=A_{uv}(1-E)\) if \(E>\tau\)};
-  \node[card=tdAmber,text width=50mm,align=left,below=of a] (b) {\textbf{2. Three channels, per-node attention}\\ smooth (refined graph) \(\cdot\) \textbf{max}-pool (raw graph) \(\cdot\) self;\ \ \(h_v=\sum_k\alpha_k h^k_v\)};
-  \node[card=tdGreen,text width=50mm,align=left,below=of b] (c) {\textbf{3. Disentangle} behaviour from social position (orthogonality + prototype loss)};
-  \node[card=tdPurple,text width=50mm,align=left,below=of c] (d) {\textbf{4. Explain} at two levels: sparse edge mask \(\min_M -\log P(y\mid G\odot M)+\lambda\|M\|_1\), then communities and motifs};
-\end{tikzpicture}
-\end{sfig}
-\end{column}
-\begin{column}{0.47\textwidth}
-{\footnotesize\textbf{Idea.} Camouflage edges carry high-frequency ``energy'' (large \(f_u-f_v\)). Smoothing over them hides the bot; \key{max-pooling over the raw graph keeps the spike}.
-
-\vspace{2mm}
-\textbf{Ablation:} the heterophilic channel matters most.
-
-\vspace{2mm}
-\textbf{Explanation quality:} measured by \emph{fidelity} (does removing the explanation change the output?), the test that chapter's crisis asked for.
-
-\vspace{2mm}
-\bad{Caveat:} benchmark results so far are on controlled heterophily settings; real-corpus evaluation is in progress.}
-\end{column}
-\end{columns}
-\srcc{}{own2026xhbotexplainableheterophily,ying2019,zhu2020}
-\end{frame}
-
-\begin{frame}{Why? \,|\, Our work: when does averaging neighbours start to hurt?}
-\chapstrip{1}
-\begin{columns}[T]
-\begin{column}{0.5\textwidth}
-\begin{sfig}[0.64]
+{\footnotesize Sensors, devices and accounts form \textbf{graphs}. A graph neural network judges each node partly by \textbf{averaging its neighbours}. Intruders and bots link to normal nodes on purpose \cit{zhu2020}.}
+\vspace{1mm}
+\begin{sfig}[0.42]
 \begin{tikzpicture}
-\begin{axis}[width=7.8cm,height=5.6cm,xlabel={camouflage ratio \(\rho\) (share of a bot's ties to humans)},ylabel={Bayes error},xmin=0,xmax=0.8,ymin=0,ymax=0.5,axis lines=left,ytick={0,0.25,0.5},legend pos=north west,legend cell align=left,legend style={font=\tiny}]
+\begin{axis}[width=7.8cm,height=5.4cm,xlabel={camouflage ratio \(\rho\) (share of a bot's ties to humans)},ylabel={Bayes error},xmin=0,xmax=0.8,ymin=0,ymax=0.5,axis lines=left,ytick={0,0.25,0.5},legend pos=north west,legend cell align=left,legend style={font=\tiny}]
   \addplot[tdMuted,very thick,dashed] coordinates {(0,0.24)(0.8,0.24)};
   \addplot[tdBlue,very thick,domain=0:0.72,samples=60] {1/(1+exp(3.49*(1-x/0.707)))};
   \addplot[tdRed,thick] coordinates {(0.4644,0)(0.4644,0.5)};
@@ -248,99 +149,31 @@ So accuracy pushed us to \bad{black boxes}, and the question became: \emph{can w
 \end{axis}
 \end{tikzpicture}
 \end{sfig}
-{\tiny\illus\ shape of the crossover; the vertical line is the predicted \(\rho^\star\) at \(D=16\).}
+{\tiny\illus\ shape of the crossover; vertical line: predicted \(\rho^\star\) at \(D=16\).}
 \end{column}
 \begin{column}{0.47\textwidth}
-{\footnotesize Bot share \(\pi_B\), degree \(D\), \(c=\tfrac{\pi_B}{1-\pi_B}\). Averaging shrinks the class gap to \((1-(1+c)\rho)\|\Delta\|\) but cuts noise by \(\sqrt D\). Break-even:}
+{\footnotesize\textbf{Break-even point}, for degree \(D\) and bot-to-human ratio \(c\):}
 \[\rho^\star=\frac{1-D^{-1/2}}{1+c}\]
-{\footnotesize (\(c=1\): Ma et al.\ 2022). \textbf{Checks:} simulation 0.464 vs measured 0.46--0.47; on MGTAB (10{,}199 real accounts) averaging is worse than features alone on every relation.
+{\footnotesize Simulation 0.464 vs measured 0.46--0.47. On MGTAB (10{,}199 real accounts), averaging is worse than features alone on every relation.
 
-\vspace{1mm}
-\key{Lesson:} ``your neighbours look normal'' is evidence of camouflage, not innocence.}
+\vspace{2mm}
+\textbf{XHBot} keeps the signal (max-pooling over the raw graph) and explains at edge and community level, checked by \emph{fidelity}.
+
+\vspace{2mm}
+\key{Lesson:} ``its neighbours look normal'' is evidence of camouflage, not of innocence.}
 \end{column}
 \end{columns}
-\srcc{Working paper (camouflage ratio).}{dang2026camo,ma2022homophily,own2026xhbotexplainableheterophily}
-\end{frame}
-
-\begin{frame}{Why? \,|\, Hand-off to the next question}
-\chapstrip{1}
-\centering
-\begin{tikzpicture}[node distance=6mm]
-  \node[card=tdBlue,text width=48mm,align=center,minimum height=18mm] (w) {\textbf{An explanation tells us}\\[2pt]\small which evidence the model used};
-  \node[card=tdAmber,text width=48mm,align=center,minimum height=18mm,right=of w] (h) {\textbf{It does not tell us}\\[2pt]\small whether this output is right, or how often such outputs are wrong};
-  \draw[arr,very thick] (w) -- (h);
-\end{tikzpicture}
-
-\vspace{6mm}
-{\footnotesize A perfectly faithful explanation of a wrong prediction is still a wrong prediction.\\ Our early intrusion-detection work hit exactly this: explaining the decision \cit{own2020understandingdecisionmachine} was useful, but operators also asked \emph{``how sure are you?''}}
-\srcc{}{own2020understandingdecisionmachine,own2021improvingperformanceintrusion}
+\srcc{XHBot: published. Camouflage ratio: working paper.}{own2026xhbotexplainableheterophily,dang2026camo,ma2022homophily,zhu2020}
 \end{frame}
 
 %% ======================================================================
-%%  CHAPTER 2: HOW SURE?
-%% ======================================================================
-\begin{frame}{How sure? \,|\, The simple solution: trust the test score}
-\chapstrip{2}
-\begin{columns}[T]
-\begin{column}{0.48\textwidth}
-{\footnotesize Hold out a test set, report accuracy. This silently assumes the future looks like the test set: $(X,Y)_{\text{deploy}}\sim(X,Y)_{\text{test}}$.
+\renewcommand{\cue}{A faithful explanation of a wrong alarm is still a wrong alarm. How often are such alarms wrong?}
+\section{How sure?}
 
-\vspace{2mm}
-In security this assumption fails by design. Sommer and Paxson called it the \textbf{closed-world} problem: anomaly detectors are judged on data that never contains tomorrow's traffic \cit{sommer2010}. Arp et al.\ list sampling bias and lab-only evaluation among the commonest pitfalls \cit{arp2022}.
-
-\vspace{2mm}
-\key{Our measurement}: across seven public flow datasets, a detector's test score does not transfer.}
-\end{column}
-\begin{column}{0.49\textwidth}
-\begin{sfig}[0.66]
-\begin{tikzpicture}[x=1mm,y=1mm]
-  \node[font=\small\bfseries,anchor=west] at (0,60) {Intrusion detection, ROC-AUC};
-  \draw[tdMuted] (6,0) -- (6,52); \draw[tdMuted] (6,0) -- (66,0);
-  \foreach \v in {0.5,0.75,1.0}{\pgfmathsetmacro{\yy}{(\v-0.4)*83}\draw[tdLine] (6,\yy) -- (66,\yy);\node[font=\tiny,anchor=east] at (5,\yy) {\v};}
-  \fill[tdBlue!75] (10,0) rectangle (24,{(0.985-0.4)*83}); \node[font=\scriptsize\bfseries,above] at (17,{(0.985-0.4)*83}) {0.985};
-  \fill[tdRed!75] (28,0) rectangle (42,{(0.55-0.4)*83}); \node[font=\scriptsize\bfseries,above] at (35,{(0.55-0.4)*83}) {0.54--0.56};
-  \fill[tdMuted!60] (46,0) rectangle (60,{(0.5-0.4)*83}); \node[font=\scriptsize\bfseries,above] at (53,{(0.5-0.4)*83}) {0.50};
-  \node[font=\scriptsize,align=center] at (17,-6) {same\\dataset}; \node[font=\scriptsize,align=center] at (35,-6) {another\\dataset}; \node[font=\scriptsize,align=center] at (53,-6) {chance};
-\end{tikzpicture}
-\end{sfig}
-\end{column}
-\end{columns}
-\srcc{Transfer benchmark: our repository cross\_ids.}{sommer2010,arp2022,own2023learningtransferknowledge}
-\end{frame}
-
-\begin{frame}{How sure? \,|\, Next: let the model say how sure it is}
-\chapstrip{2}
-\begin{columns}[T]
-\begin{column}{0.5\textwidth}
-\begin{sfig}[0.62]
-\begin{tikzpicture}
-\begin{axis}[width=7.6cm,height=5.6cm,xlabel={stated confidence},ylabel={actual accuracy},xmin=0,xmax=1,ymin=0,ymax=1,xtick={0,0.5,1},ytick={0,0.5,1},axis lines=left,legend pos=north west,legend cell align=left]
-  \addplot[tdRed,very thick,mark=*,mark size=1.3pt] coordinates {(0.15,0.12)(0.25,0.20)(0.35,0.28)(0.45,0.37)(0.55,0.44)(0.65,0.50)(0.75,0.57)(0.85,0.63)(0.95,0.70)};
-  \addplot[tdGreen,very thick,mark=square*,mark size=1.3pt] coordinates {(0.15,0.14)(0.25,0.24)(0.35,0.34)(0.45,0.44)(0.55,0.54)(0.65,0.63)(0.75,0.73)(0.85,0.83)(0.95,0.92)};
-  \addplot[tdInk,dashed] coordinates {(0,0)(1,1)};
-  \legend{raw softmax,after temperature scaling}
-\end{axis}
-\end{tikzpicture}
-\end{sfig}
-{\tiny\illus}
-\end{column}
-\begin{column}{0.47\textwidth}
-{\footnotesize Read $\hat p=\max_k \operatorname{softmax}(z)_k$ as confidence. Deep networks are \bad{overconfident} \cit{guo2017}. Expected calibration error:}
-\[\mathrm{ECE}=\sum_b\frac{|B_b|}{n}\,\big|\operatorname{acc}(B_b)-\operatorname{conf}(B_b)\big|\]
-{\footnotesize \textbf{Fix:} temperature scaling, $\operatorname{softmax}(z/T)$ with one fitted $T$.
-
-\vspace{1mm}
-\bad{But} it is fitted on familiar data: unfamiliar inputs still get high confidence \cit{nguyen2015,hendrycks2017}.}
-\end{column}
-\end{columns}
-\srcc{}{niculescu2005,guo2017,nguyen2015,hendrycks2017}
-\end{frame}
-
-\begin{frame}{How sure? \,|\, Development: separate noise from ignorance}
-\chapstrip{2}
+\begin{frame}{From a test score to calibrated doubt: separate noise from ignorance}
 \begin{columns}[T]
 \begin{column}{0.52\textwidth}
-\begin{sfig}[0.62]
+\begin{sfig}[0.45]
 \begin{tikzpicture}
 \begin{axis}[width=8.2cm,height=5.4cm,xlabel={input $x$},ylabel={prediction},ymin=-3.2,ymax=3.6,xmin=0,xmax=10,xtick=\empty,ytick=\empty,axis lines=left,clip=true]
   \addplot[name path=ue,draw=none] coordinates {\fanUp};
@@ -357,189 +190,55 @@ In security this assumption fails by design. Sommer and Paxson called it the \te
 \end{tikzpicture}
 \end{sfig}
 {\tiny\illus}
+
+\vspace{1mm}
+{\footnotesize Ensembles estimate both parts \cit{lakshminarayanan2017,kendall2017}.}
 \end{column}
 \begin{column}{0.45\textwidth}
-{\footnotesize Treat the weights $\theta$ as uncertain. By the law of total variance:}
-\[\operatorname{Var}[y\mid x]=\underbrace{\mathbb E_\theta\operatorname{Var}[y\mid x,\theta]}_{\text{aleatoric}}+\underbrace{\operatorname{Var}_\theta\mathbb E[y\mid x,\theta]}_{\text{epistemic}}\]
-{\footnotesize Approximate the posterior over $\theta$ by \textbf{MC dropout} or by \textbf{deep ensembles} \cit{gal2016,lakshminarayanan2017,kendall2017}.
+{\footnotesize\textbf{A test score does not travel.} Our intrusion detector: ROC-AUC \textbf{0.985} on its own dataset, \bad{0.54--0.56} on another, where 0.50 is chance.
 
-\vspace{1mm}
-\bad{But} under distribution shift every method's quality degrades, and none comes with a guarantee \cit{ovadia2019}.}
+\vspace{2mm}
+\textbf{Confidence is not calibrated.} Deep networks are overconfident; temperature scaling fixes this only on familiar data \cit{guo2017}.
+
+\vspace{2mm}
+\textbf{Our first steps.} \textbf{Route} unsure intrusion alerts to an analyst; give botnet detection a set with a stated error rate.
+
+\vspace{2mm}
+\bad{Limit:} under shift, uncertainty degrades with accuracy \cit{ovadia2019}. We need guarantees that assume less.}
 \end{column}
 \end{columns}
-\srcc{}{kendall2017,gal2016,lakshminarayanan2017,ovadia2019}
+\srcc{Transfer result: our cross-dataset benchmark (working paper).}{dang2026crossids,guo2017,kendall2017,lakshminarayanan2017,ovadia2019,own2026utilizinguncertaintymeasures,own2024kernelmethodsconformal}
 \end{frame}
 
-\begin{frame}{How sure? \,|\, Our first steps: uncertainty inside intrusion and botnet detection}
-\chapstrip{2}
+%% ======================================================================
+\begin{frame}{The conformal guarantee, and monitoring over time}
 \begin{columns}[T]
-\begin{column}{0.5\textwidth}
-\begin{block}{Use uncertainty as a signal}
-{\footnotesize Rather than reporting one label, keep the model's uncertainty and \textbf{route} the uncertain flows: abstain, ask an analyst, or pass to a second model. Uncertain predictions are where most errors sit \cit{own2026utilizinguncertaintymeasures}.}
+\begin{column}{0.4\textwidth}
+\begin{block}{Conformal prediction}
+{\footnotesize If the data are exchangeable, for any model:
+\[\mathbb P\big(Y\in\mathcal C(X)\big)\ \ge\ 1-\alpha\]
+\bad{On average only:} with \(n=20\), one deployment covers from about 0.7 to 1.0. Report \(n\).}
 \end{block}
-\begin{block}{Conformal sets for botnets}
-{\footnotesize Kernel-based nonconformity scores give botnet detection a set-valued output with a stated error rate, instead of a bare score \cit{own2024kernelmethodsconformal}.}
+\begin{block}{Monitoring by betting}
+{\footnotesize Bet against ``healthy''; alarm when wealth \(W_t\ge1/\alpha\). However long we watch, \(\mathbb P_{\text{healthy}}(\text{ever an alarm})\le\alpha\).}
 \end{block}
 \end{column}
-\begin{column}{0.47\textwidth}
-\begin{sfig}[0.6]
-\begin{tikzpicture}[node distance=4mm,font=\footnotesize]
-  \node[card=tdInk] (x) {network flow};
-  \node[card=tdBlue,below=of x] (m) {detector + uncertainty};
-  \node[pill=tdGreen,below left=7mm and -6mm of m] (a) {confident: act};
-  \node[pill=tdAmber,below right=7mm and -6mm of m] (b) {unsure: escalate};
-  \draw[arr] (x) -- (m); \draw[arr] (m) -- (a); \draw[arr] (m) -- (b);
-\end{tikzpicture}
-\end{sfig}
+\begin{column}{0.57\textwidth}
+\includegraphics[width=\linewidth,height=0.44\textheight,keepaspectratio]{figs/sim_peeking.jpg}\par
 \vspace{1mm}
-
-{\footnotesize\bad{What this did not solve:} under the cross-dataset shift of the previous slide, uncertainty estimates degrade together with accuracy. That pushed us to guarantees that \emph{need no model of the data}.}
+{\footnotesize Left: a test at level 0.05 checked at every step reaches a \bad{43\% chance of a false alarm} after 1{,}000 looks; betting stays \good{below 5\%}. Right: wealth grows after a 0.15 shift.}
 \end{column}
 \end{columns}
-\srcc{}{own2026utilizinguncertaintymeasures,own2024kernelmethodsconformal,ovadia2019}
+\srcc{Simulations written for this talk: 4{,}000 calibration draws per \(n\); 2{,}000 null streams, alarm at \(W_t\ge20\).}{vovk2005,angelopoulos2023,shafer2021,ramdas2023}
 \end{frame}
 
-\begin{frame}{How sure? \,|\, The guarantee: conformal prediction}
-\chapstrip{2}
+%% ======================================================================
+\begin{frame}{PHASE: a lifetime false-alarm budget for bridges}
 \begin{columns}[T]
-\begin{column}{0.47\textwidth}
-\begin{block}{Split conformal, three lines}
-{\footnotesize
-1. Score held-out data: $s_i=1-\hat p_{y_i}(x_i)$, $i=1..n$\\[2pt]
-2. $\hat q$ = the $\lceil (n+1)(1-\alpha)\rceil$-th smallest $s_i$\\[2pt]
-3. Predict the set $\ \mathcal C(x)=\{y:\ 1-\hat p_y(x)\le\hat q\}$}
-\end{block}
+\begin{column}{0.44\textwidth}
+{\footnotesize Temperature moves a bridge's frequencies more than damage does. \textbf{Physics:} damage pushes them into a \key{damage cone}. \textbf{Statistics:} bet only on damage-shaped evidence.}
 \vspace{1mm}
-{\footnotesize\textbf{Theorem.} If calibration and test points are exchangeable,
-\[1-\alpha\ \le\ \mathbb P\big(Y\in\mathcal C(X)\big)\ \le\ 1-\alpha+\tfrac{1}{n+1}.\]
-\textbf{Why:} the test score's rank among the $n+1$ scores is uniform. No model assumptions at all.}
-\end{column}
-\begin{column}{0.5\textwidth}
-\begin{sfig}[0.62]
-\begin{tikzpicture}[x=0.62mm,y=1mm]
-  \draw[->,thick,tdMuted] (0,0) -- (118,0) node[right,font=\scriptsize,text=tdInk] {score};
-  \foreach \xx in {6,11,14,19,22,27,31,33,38,42,45,49,52,57,61,66,70,75,83,94}{\fill[tdBlue!75] (\xx,0) circle (1mm);}
-  \draw[tdRed,very thick] (78,-4) -- (78,6) node[above,font=\scriptsize,text=tdRed] {$\hat q$};
-  \foreach \xx/\nm/\cc in {10/cat/tdGreen,29/dog/tdGreen,100/bird/tdRed}{\fill[\cc] (\xx,-14) circle (1.4mm);\node[font=\scriptsize,below=1mm] at (\xx,-14) {\nm};}
-  \draw[dashed,tdRed] (78,-19) -- (78,-9);
-  \node[card=tdGreen,font=\small] at (59,-30) {$\mathcal C(x)=\{\text{cat},\text{dog}\}$};
-\end{tikzpicture}
-\end{sfig}
-\vspace{2mm}
-
-{\footnotesize A small set when the model is sure, a large one when it is not: \key{doubt with a guarantee}.}
-\end{column}
-\end{columns}
-\srcc{}{vovk2005,papadopoulos2002,lei2018,angelopoulos2023}
-\end{frame}
-
-\begin{frame}{How sure? \,|\, What the guarantee does, and does not, say}
-\chapstrip{2}
-\begin{columns}[c]
-\begin{column}{0.55\textwidth}
-\includegraphics[width=\linewidth,height=0.58\textheight,keepaspectratio]{figs/sim_coverage.jpg}\par
-{\tiny Simulation: heavy-tailed scores (Student $t$, 3 d.f.), 4{,}000 calibration draws per $n$, coverage on 200 fresh test points per draw.}
-\end{column}
-\begin{column}{0.42\textwidth}
-{\footnotesize\good{Does:} the average coverage is $\ge 0.90$ for every calibration size, with no model of the scores at all.
-
-\vspace{2mm}
-\bad{Does not:} one particular calibration set can under-cover. With $n=20$ the coverage of a single deployment spreads from about 0.7 to 1.0; with $n=1000$ it concentrates near 0.90.
-
-\vspace{2mm}
-\key{Lesson for practice:} report the calibration size with the guarantee.}
-\end{column}
-\end{columns}
-\srcc{Simulation written for this talk.}{angelopoulos2023}
-\end{frame}
-
-\begin{frame}{How sure? \,|\, How conformal grew up (2002--2023)}
-\chapstrip{2}
-\centering
-\begin{sfig}[0.37]
-\begin{tikzpicture}[x=1mm,y=1mm,font=\scriptsize]
-  \foreach \i/\yr/\ttl/\txt/\cc in {
-    0/2002/{Split (inductive)}/{one calibration split instead of refitting per test point}/tdBlue,
-    1/2018/{Regression}/{distribution-free intervals for any regressor}/tdBlue,
-    2/2019/{CQR}/{conformalise quantile regression: intervals adapt to local noise}/tdAmber,
-    3/2019/{Covariate shift}/{reweight calibration scores by $w(x)=\frac{dP_{\text{test}}}{dP_{\text{train}}}(x)$}/tdAmber,
-    4/2020/{Adaptive sets (APS)}/{sets that grow exactly where the classifier is unsure}/tdGreen,
-    5/2021/{Online (ACI)}/{$\alpha_{t+1}=\alpha_t+\gamma(\alpha-\mathrm{err}_t)$: coverage over time under drift}/tdGreen,
-    6/2023/{Beyond exchangeability}/{bounded coverage loss when data are not exchangeable}/tdPurple}{
-    \node[card=\cc,text width=36mm,minimum height=19mm,align=left,anchor=north west] at ({mod(\i,4)*40},{-floor(\i/4)*24}) {\textbf{\yr\ \ \ttl}\\[1pt]\txt};}
-\end{tikzpicture}
-\end{sfig}
-\vspace{2mm}
-
-{\footnotesize \bad{Still open:} coverage is \emph{marginal} (on average, not for this bridge), needs enough calibration data, and is \emph{one-shot}, not a guarantee for years of monitoring.}
-\srcc{}{papadopoulos2002,lei2018,romano2019,tibshirani2019,romano2020,gibbs2021,barber2023}
-\end{frame}
-
-
-
-\begin{frame}{How sure? \,|\, Monitoring forever: from Wald (1945) to betting}
-\chapstrip{2}
-\begin{columns}[T]
-\begin{column}{0.5\textwidth}
-{\footnotesize\textbf{The trap.} A test at level $\alpha$ repeated at every epoch: $\mathbb P(\text{ever a false alarm})\to 1$.}
-
-\vspace{1mm}
-\fcard{tdAmber}{1945 \quad Wald's SPRT}{$\Lambda_t=\prod_{s\le t}\dfrac{p_1(X_s)}{p_0(X_s)}$, stop when $\Lambda_t\ge 1/\alpha$}{needs both distributions specified}
-\vspace{1mm}
-\fcard{tdAmber}{1954 \quad Page's CUSUM}{$S_t=\max\big(0,\,S_{t-1}+\log\tfrac{p_1(X_t)}{p_0(X_t)}\big)$}{fast change detection, still parametric}
-\end{column}
-\begin{column}{0.48\textwidth}
-\fcard{tdGreen}{2021--2023 \quad Testing by betting (e-processes)}{$W_t=\prod_{s\le t}\big(1+\lambda_s(X_s-\mu_0)\big)$, $\lambda_s$ chosen before $X_s$}{a fair game under $H_0$: wealth is a non-negative supermartingale}
-\vspace{1mm}
-{\footnotesize\textbf{Ville's inequality} (1939): for any non-negative supermartingale with $W_0=1$,
-\[\mathbb P_{H_0}\big(\exists t:\ W_t\ge 1/\alpha\big)\le\alpha.\]
-\good{Peek every hour, stop any time}: the false-alarm budget holds for the whole monitoring life, with no parametric model.}
-\end{column}
-\end{columns}
-\srcc{}{wald1945,page1954,shafer2021,ramdas2023}
-\end{frame}
-
-\begin{frame}{How sure? \,|\, Peeking, simulated}
-\chapstrip{2}
-\centering
-\includegraphics[width=0.9\linewidth,height=0.6\textheight,keepaspectratio]{figs/sim_peeking.jpg}
-
-{\footnotesize Left: a $z$-test at level 0.05 checked at every step reaches a \bad{43\% chance of a false alarm} after 1{,}000 looks; the betting e-process stays \good{below 5\%}. Right: wealth drifts down while the data are healthy and grows exponentially after a 0.15 shift.}
-\srcc{Simulation written for this talk: 2{,}000 null streams; mixture of four bet sizes; alarm at $W_t\ge20$.}{ramdas2023}
-\end{frame}
-
-\begin{frame}{How sure? \,|\, Our work: PHASE, a lifetime false-alarm budget for bridges}
-\chapstrip{2}
-\begin{columns}[T]
-\begin{column}{0.52\textwidth}
-{\footnotesize Temperature moves frequencies more than damage does; monitors run for decades.
-
-\textbf{1. Physics decides the direction.} Perturbation of the eigenproblem \(K\phi=\lambda M\phi\):}
-\[\Delta\log\omega\approx-\tfrac12 S\rho,\qquad S_{ij}=\frac{\phi_i^\top K_j\phi_i}{\lambda_i\,\phi_i^\top M\phi_i}\ge0\]
-{\footnotesize Stiffness loss \(\rho\ge0\) only pushes frequencies into a \key{damage cone} \(\mathcal C=\{-S\rho:\rho\ge0\}\); uniform (thermal) changes shift all modes alike.
-
-\textbf{2. Score only damage-shaped evidence:} \(X_t=\min\big(\max_k\langle v_k,r_t\rangle^+/c,\,1\big)\) on a residual after a small environmental surrogate.}
-\end{column}
-\begin{column}{0.46\textwidth}
-{\footnotesize\textbf{3. Bet against ``healthy'' (chapter 2's e-process):}
-\[W_t=\frac1{|\Lambda|}\sum_{\lambda\in\Lambda}\prod_{s\le t}\big(1+\lambda(X_s-\mu_0)\big)\]
-alarm when \(W_t\ge1/\alpha\).}
-\vspace{1mm}
-\begin{alertblock}{Guarantee (Ville)}
-{\footnotesize \(\mathbb P(\text{ever alarm on a healthy structure})\le\alpha\) + (probability commissioning mis-calibrated), however long we watch.}
-\end{alertblock}
-\vspace{1mm}
-{\footnotesize Physics gives the \emph{direction}; statistics gives the \emph{budget}.}
-\end{column}
-\end{columns}
-\srcc{Under review.}{dang2026phase,shafer2021,waudby2024}
-\end{frame}
-
-\begin{frame}{How sure? \,|\, PHASE: what worked, and what did not}
-\chapstrip{2}
-\begin{columns}[T]
-\begin{column}{0.5\textwidth}
-\begin{sfig}[0.6]
+\begin{sfig}[0.4]
 \begin{tikzpicture}[x=1mm,y=1mm]
   \node[font=\small\bfseries,anchor=west] at (0,52) {False alarms on healthy structures};
   \draw[tdMuted] (4,0) -- (66,0);
@@ -550,464 +249,257 @@ alarm when \(W_t\ge1/\alpha\).}
   \node[font=\scriptsize,align=center] at (15,-5) {3\(\sigma\) chart}; \node[font=\scriptsize,align=center] at (34,-5) {repeated \(T^2\)}; \node[font=\scriptsize,align=center] at (53,-5) {PHASE};
 \end{tikzpicture}
 \end{sfig}
-{\tiny Simulation, 3-year horizon. Baselines alarm at median 2--3.5 days.}
+{\tiny Simulation, 3-year horizon; baselines alarm within a median 2--3.5 days.}
 \end{column}
-\begin{column}{0.47\textwidth}
-{\footnotesize\good{Worked} (simulation, 4{,}200 records):
-5\% stiffness loss detected in 150/150 records (median 59 days); a benign 3\% stiffening triggered 0/150 (an omnibus test: 150/150); removing the cone drops detection from 1.00 to 0.29. Z24 bridge: silent in all 200 orderings of a reversible settlement.
-
-\vspace{2mm}
-\bad{Did not work} (reported in the paper):
-short commissioning (30--60 days) gives \(\approx\)25\% false alarms; after two healthy years only 66\% of 5\% losses are caught; the reduced method lost false-alarm control on the KW51 bridge.
-
-\vspace{1mm}
-\key{The guarantee is only as good as its calibration.}}
-\end{column}
-\end{columns}
-\srcc{}{dang2026phase}
-\end{frame}
-
-%% ======================================================================
-%%  CHAPTER 3: IS IT TRUE?
-%% ======================================================================
-\begin{frame}{Is it true? \,|\, First answer: prove properties of the network itself}
-\chapstrip{3}
-\begin{columns}[T]
-\begin{column}{0.5\textwidth}
-{\footnotesize Formal verification asks a yes/no question for \emph{every} input in a region:}
-\[\forall x\in\mathcal B_\infty(x_0,\varepsilon):\ \arg\max_k f_k(x)=y_0\ ?\]
-{\footnotesize \textbf{2017:} SMT solving for ReLU networks (Reluplex) and layer-by-layer search \cit{katz2017,huang2017}.\\[2pt]
-\textbf{2021:} bound propagation with branch-and-bound (\(\beta\)-CROWN) scales verification much further \cit{wang2021bcrown}.}
-\end{column}
-\begin{column}{0.47\textwidth}
-\begin{sfig}[0.55]
-\begin{tikzpicture}[x=1mm,y=1mm]
-  \draw[thick,tdBlue,fill=tdBlue!10] (0,0) rectangle (20,20); \node[font=\scriptsize] at (10,-4) {input box};
-  \draw[->,thick,tdMuted] (24,10) -- (40,10) node[midway,above,font=\tiny] {network};
-  \draw[thick,tdGreen,fill=tdGreen!10] (44,4) rectangle (70,16); \node[font=\scriptsize,align=center] at (57,-4) {guaranteed\\output bounds};
-  \draw[tdRed,dashed,thick] (62,0) -- (62,22); \node[font=\tiny,text=tdRed,anchor=west] at (63,20) {decision boundary};
-\end{tikzpicture}
-\end{sfig}
-\vspace{2mm}
-
-{\footnotesize\bad{Limits:} local properties of mostly small networks. You cannot prove that a language model's \emph{sentence} is true this way.}
-\end{column}
-\end{columns}
-\srcc{}{katz2017,huang2017,wang2021bcrown}
-\end{frame}
-
-\begin{frame}{Is it true? \,|\, Second answer: check the \emph{output} against evidence}
-\chapstrip{3}
-\centering
-\begin{sfig}[0.4]
-\begin{tikzpicture}[x=1mm,y=1mm,font=\scriptsize]
-  \foreach \i/\yr/\ttl/\txt/\cc in {
-    0/2018/{FEVER}/{claim $\rightarrow$ retrieve evidence $\rightarrow$ supported / refuted / not enough info}/tdGreen,
-    1/2018/{CHAIR}/{object hallucination in image captions, measured against annotations}/tdGreen,
-    2/2020/{RAG}/{generate conditioned on retrieved passages}/tdBlue,
-    3/2023/{SelfCheckGPT}/{sample several answers; inconsistency signals hallucination}/tdAmber,
-    4/2023/{FActScore}/{split into atomic facts; score the share supported}/tdAmber,
-    5/2023/{POPE}/{probe a VLM with yes/no object questions}/tdPurple}{
-    \node[card=\cc,text width=40mm,minimum height=17mm,align=left,anchor=north west] at ({mod(\i,3)*46},{-floor(\i/3)*21}) {\textbf{\yr\ \ \ttl}\\[1pt]\txt};}
-\end{tikzpicture}
-\end{sfig}
-\vspace{2mm}
-
-{\footnotesize These tools \key{detect} and \key{score} unsupported content \cit{ji2023}, but give no guarantee on how often an accepted answer is still wrong.}
-\srcc{}{fever2018,rohrbach2018,lewis2020,selfcheck2023,factscore2023,pope2023}
-\end{frame}
-
-\begin{frame}{Is it true? \,|\, The present: guarantees on what you choose to say}
-\chapstrip{3}
-\begin{columns}[T]
-\begin{column}{0.5\textwidth}
-\begin{sfig}[0.62]
-\begin{tikzpicture}
-\begin{axis}[width=7.8cm,height=5.4cm,xlabel={coverage (share of inputs answered)},ylabel={error among answered},xmin=0,xmax=1,ymin=0,ymax=0.22,axis lines=left]
-  \addplot[domain=0:1,samples=60,very thick,tdBlue] {0.02+0.18*x^3};
-  \addplot[tdRed,dashed] coordinates {(0,0.05)(1,0.05)};
-  \addplot[tdGreen,very thick] coordinates {(0.55,0)(0.55,0.05)};
-  \node[font=\tiny,text=tdRed,anchor=south west] at (axis cs:0.02,0.051) {target risk $\alpha$};
-  \node[font=\tiny,text=tdGreen!70!black,anchor=west] at (axis cs:0.57,0.02) {answer 55\%, abstain on rest};
-\end{axis}
-\end{tikzpicture}
-\end{sfig}
-{\tiny\illus\ risk--coverage curve}
-\end{column}
-\begin{column}{0.47\textwidth}
-{\footnotesize\textbf{Selective prediction:} answer only when a score exceeds a threshold; trade coverage for risk \cit{geifman2017}.
-
-\vspace{1mm}
-\textbf{Risk control:} pick the threshold $\hat\lambda$ on calibration data so that, with high probability,
-\[\mathbb E\big[\ell(Y,\mathcal C_{\hat\lambda}(X))\big]\le\alpha\]
-for any bounded loss \cit{bates2021,angelopoulos2024crc}.
-
-\vspace{1mm}
-\textbf{Conformal factuality:} drop sub-claims of a generated answer until the rest is factual with probability $\ge1-\alpha$ \cit{mohri2024}.
-
-\vspace{1mm}
-\bad{The price:} abstention. How much can we answer instead of refusing?}
-\end{column}
-\end{columns}
-\srcc{}{geifman2017,bates2021,angelopoulos2024crc,mohri2024}
-\end{frame}
-
-\begin{frame}{Is it true? \,|\, Our work: CMVKG-Guard, verify every token while generating}
-\chapstrip{3}
-\begin{columns}[T]
-\begin{column}{0.52\textwidth}
-\begin{sfig}[0.62]
-\begin{tikzpicture}[node distance=2.5mm,font=\scriptsize]
-  \node[card=tdInk,text width=22mm] (v) {VLM proposes token \(\hat t_i\)};
-  \node[card=tdBlue,text width=22mm,right=6mm of v,yshift=9mm] (l1) {L1 visual: attention on its image region};
-  \node[card=tdGreen,text width=22mm,right=6mm of v] (l2) {L2 graph: best path in a per-query knowledge graph};
-  \node[card=tdPurple,text width=22mm,right=6mm of v,yshift=-9mm] (l3) {L3 reasoning: multi-hop check};
-  \node[card=tdAmber,text width=18mm,right=6mm of l2] (o) {\(\Omega=w^\top[S_{vis},S_{kg},S_{re}]\)};
-  \foreach \l in {l1,l2,l3}{\draw[arr] (v.east) -- (\l.west); \draw[arr] (\l.east) -- (o.west);}
-  \node[pill=tdGreen,below=7mm of o,xshift=-12mm] (k) {keep};
-  \node[pill=tdRed,below=7mm of o,xshift=12mm,align=center] (c) {replace via\\ look-ahead beam};
-  \draw[arr] (o) -- (k); \draw[arr] (o) -- (c);
-\end{tikzpicture}
-\end{sfig}
-\end{column}
-\begin{column}{0.46\textwidth}
-{\footnotesize Flag when \(\Omega(t_i)<\tau(i)\), with a threshold that \textbf{tightens with the step} \(i\) to stop hallucinations snowballing. Replacement maximises \((1-\gamma)\log P_{\text{VLM}}+\gamma\log P_{\text{KG}}\) over a short rollout. No retraining; wraps \texttt{generate()}.}
-
-\vspace{2mm}
-\begin{tabular}{@{}lrr@{}}
-\toprule
-{\scriptsize LLaVA-1.5} & {\scriptsize base} & {\scriptsize + Guard}\\\midrule
-{\scriptsize POPE F1} & {\scriptsize 82.1} & {\scriptsize\bfseries 91.2}\\
-{\scriptsize CHAIR halluc.\ rate} & {\scriptsize 22.0\%} & {\scriptsize\bfseries 3.5\%}\\
-{\scriptsize overhead / token} & & {\scriptsize 12\,ms}\\\bottomrule
-\end{tabular}
-
-\vspace{1mm}
-{\footnotesize\bad{But:} a \emph{detector}, not a guarantee; a sharp sensitivity cliff in the base threshold.}
-\end{column}
-\end{columns}
-\srcc{}{own2026realtimehallucination,pope2023,rohrbach2018}
-\end{frame}
-
-\begin{frame}{Is it true? \,|\, Our work: CCRC, certify a \emph{correction}, not only an abstention}
-\chapstrip{3}
-\begin{columns}[T]
-\begin{column}{0.5\textwidth}
-{\footnotesize\textbf{A floor for abstention.} If the base error is \(\mu>\alpha\), any predictor that can only emit its own answer or abstain must abstain on at least}
-\[1-\mathrm{Cov}\ \ge\ \frac{\mu-\alpha}{1-\alpha}.\]
-{\footnotesize\textbf{Escape:} allow a third action. \textsc{accept} if score \(s(x)\ge t\); \textsc{repair} with a second source (an open-vocabulary detector) if its margin is large; else \textsc{abstain}.
-
-\vspace{1mm}
-\textbf{Certificate.} Walk down a pre-specified threshold grid; keep going while the Clopper--Pearson bound \(U(V_j,K_j;\delta)\le\alpha\). Then \(\ \mathbb P[\mathrm{Risk}\le\alpha]\ge1-\delta\).}
-\end{column}
-\begin{column}{0.47\textwidth}
-{\footnotesize\good{Result:} coverage gain over filtering of \(+0.8\) to \(+7.3\) points in all 12 settings (e.g.\ POPE, \(\alpha=0.15\): 85.5\%\(\to\)92.8\%).
-
-\vspace{2mm}
-\bad{Honest accounting:}
-\begin{itemize}\setlength\itemsep{1pt}
-\item most of the coverage comes from a \textbf{better correctness score}, not from the repair;
-\item many ``repairs'' re-confirm the model's own answer;
-\item on attribute/relation questions CCRC reduces to filtering.
+\begin{column}{0.53\textwidth}
+\begin{exampleblock}{Worked}
+{\scriptsize\begin{itemize}\setlength\itemsep{0pt}
+\item 5\% stiffness loss caught in 150/150 simulated records (median 59 days)
+\item harmless 3\% stiffening: 0/150 alarms (a general change test: 150/150)
+\item Z24 bridge: silent in all 200 orderings of a reversible settlement
 \end{itemize}}
-
+\end{exampleblock}
+\begin{alertblock}{Did not work}
+{\scriptsize\begin{itemize}\setlength\itemsep{0pt}
+\item 30--60 days of commissioning: about 25\% false alarms
+\item after two healthy years, only 66\% of 5\% losses caught
+\item the reduced method lost false-alarm control on the KW51 bridge
+\end{itemize}}
+\end{alertblock}
+{\footnotesize\key{The guarantee is only as good as its calibration.}}
 \end{column}
 \end{columns}
-\srcc{Under review.}{dang2026ccrc,geifman2017,bates2021,angelopoulos2024crc}
+\srcc{Under review.}{dang2026phase,shafer2021,waudby2024}
 \end{frame}
 
 %% ======================================================================
-%%  CHAPTER 4: ATTACKED?
-%% ======================================================================
-\begin{frame}{Attacked? \,|\, The simple solution: statistics that tolerate bad data}
-\chapstrip{4}
+\renewcommand{\cue}{A well-calibrated model can still state something false. Can the claim be checked?}
+\section{Is it true?}
+
+\begin{frame}{Check the output against evidence and against formal properties}
 \begin{columns}[T]
-\begin{column}{0.5\textwidth}
-\includegraphics[width=\linewidth,height=0.6\textheight,keepaspectratio]{figs/sim_robust.jpg}\par
-{\tiny Simulation: 100 clients, 50 dimensions; malicious clients send $-10$ in every coordinate.}
+\begin{column}{0.54\textwidth}
+\begin{tikzpicture}[node distance=2mm]
+  \node[card=tdGreen,text width=70mm,align=left,inner sep=4pt] (a) {{\scriptsize\bfseries\color{tdGreen!70!black}Prove a property of the model}\\[2pt]{\scriptsize No input in a small box can change the decision. Provable for small networks and local properties.}};
+  \node[card=tdBlue,text width=70mm,align=left,inner sep=4pt,below=of a] (b) {{\scriptsize\bfseries\color{tdBlue!80!black}Check the output against evidence}\\[2pt]{\scriptsize Retrieve sources, split an answer into atomic facts, probe with yes/no questions. Detects errors; gives no error rate.}};
+  \node[card=tdAmber,text width=70mm,align=left,inner sep=4pt,below=of b] (c) {{\scriptsize\bfseries\color{tdAmber!80!black}Control the risk of what is said}\\[2pt]{\scriptsize Answer only above a calibrated threshold: error among accepted answers \(\le\alpha\) with high probability. Price: abstention.}};
+\end{tikzpicture}
 \end{column}
-\begin{column}{0.47\textwidth}
-{\footnotesize \textbf{Robust statistics} (Huber, 1964): one arbitrary outlier can move the mean anywhere (breakdown point 0); the median tolerates up to half the data being bad (breakdown point $\tfrac12$) \cit{huber1964}.
-
+\begin{column}{0.43\textwidth}
+{\footnotesize\bfseries 2026: can a language-model judge find the error?}\par\vspace{1mm}
+\begin{sfig}[0.33]
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \draw[tdMuted] (4,0) -- (62,0);
+  \foreach \v in {0.5,0.75,1.0}{\pgfmathsetmacro{\yy}{\v*44}\draw[tdLine] (4,\yy) -- (62,\yy); \node[font=\scriptsize,anchor=east] at (3.5,\yy) {\v};}
+  \draw[tdMuted,dashed] (4,22) -- (62,22); \node[font=\scriptsize,text=tdMuted,anchor=south east] at (62,22) {chance};
+  \fill[tdGreen!70] (10,0) rectangle (28,{0.79*44}); \fill[tdGreen!35] (10,{0.79*44}) rectangle (28,{0.94*44});
+  \node[font=\normalsize\bfseries,above] at (19,{0.94*44}) {0.79--0.94};
+  \fill[tdRed!70] (38,0) rectangle (56,{0.50*44}); \fill[tdRed!35] (38,{0.50*44}) rectangle (56,{0.63*44});
+  \node[font=\normalsize\bfseries,above] at (47,{0.63*44}) {0.50--0.63};
+  \node[font=\small,align=center] at (19,-6) {added or\\altered content}; \node[font=\small,align=center] at (47,-6) {omitted\\content};
+\end{tikzpicture}
+\end{sfig}
 \vspace{2mm}
-\textbf{Byzantine generals} (1982): agreement despite $f$ traitors needs $n\ge 3f+1$ participants \cit{lamport1982}.
 
-\vspace{2mm}
-These two ideas, \key{bounded influence} and \key{tolerance of liars}, return in every modern defence.}
+{\footnotesize Eight judges, clinical summaries: checking finds what was \textbf{said wrongly}, but is near chance on what was \bad{left out}.}
 \end{column}
 \end{columns}
-\srcc{}{huber1964,lamport1982}
+\srcc{S.\ Fox et al., ``LLM Judges Verify Presence, Not Absence'', arXiv:2608.31016 (preprint, 2026).}{katz2017,wang2021bcrown,factscore2023,pope2023,bates2021,mohri2024}
 \end{frame}
 
-\begin{frame}{Attacked? \,|\, Development: inputs designed to fool the model}
-\chapstrip{4}
+%% ======================================================================
+\begin{frame}{Our work: verify while generating (CMVKG-Guard), certify a correction (CCRC)}
 \begin{columns}[T]
-\begin{column}{0.5\textwidth}
-\fcard{tdRed}{2014--2015 \quad Adversarial examples, FGSM}{$x'=x+\varepsilon\,\operatorname{sign}\big(\nabla_x\mathcal L(f(x),y)\big)$}{an imperceptible step changes the prediction}
+\begin{column}{0.49\textwidth}
+\begin{block}{CMVKG-Guard: check every token}
+{\footnotesize Before a vision-language model emits a word, score it against the image region, a knowledge graph and a multi-step check; replace low-scoring words. No retraining.}
+\end{block}
 \vspace{1mm}
-\fcard{tdAmber}{2018 \quad Adversarial training (PGD)}{$\min_\theta\ \mathbb E\Big[\max_{\|\delta\|\le\varepsilon}\mathcal L\big(f_\theta(x+\delta),y\big)\Big]$}{train on the worst case}
+\begin{center}
+{\footnotesize\begin{tabular}{@{}lrr@{}}
+\toprule
+LLaVA-1.5 & base & + Guard\\\midrule
+POPE F1 & 82.1 & \bfseries 91.2\\
+CHAIR hallucination rate & 22.0\% & \bfseries 3.5\%\\
+overhead per token & & 12\,ms\\\bottomrule
+\end{tabular}}
+\end{center}
+{\scriptsize\bad{But:} a detector, not a guarantee.}
 \end{column}
 \begin{column}{0.48\textwidth}
-{\footnotesize \textbf{An arms race:} many defences were broken by stronger attacks, and ``obfuscated gradients'' gave a false sense of security \cit{carlini2017,athalye2018}.}
+\begin{block}{CCRC: accept, repair, or abstain}
+{\footnotesize If base error \(\mu>\alpha\), a model that can only answer or abstain must abstain on at least \(\frac{\mu-\alpha}{1-\alpha}\) of inputs. CCRC adds \textsc{repair} from a second source, and certifies \(\mathbb P[\text{error}\le\alpha]\ge1-\delta\) on all it emits.}
+\end{block}
 \vspace{1mm}
+{\footnotesize\good{Result:} \(+0.8\) to \(+7.3\) points of coverage over filtering in all 12 settings (POPE, \(\alpha=0.15\): 85.5\% \(\to\) 92.8\%).
 
-\fcard{tdGreen}{2019 \quad Certified radius (randomised smoothing)}{$R=\dfrac{\sigma}{2}\Big(\Phi^{-1}(\underline{p_A})-\Phi^{-1}(\overline{p_B})\Big)$}{no attack within radius $R$ can change the smoothed prediction}
 \vspace{1mm}
-{\footnotesize Same arc as chapter 2: from heuristics to \key{certificates}.}
+\bad{Honest accounting:} most of the gain comes from a better correctness score, not from the repair.}
 \end{column}
 \end{columns}
-\srcc{}{szegedy2014,goodfellow2015,madry2018,cohen2019}
+\srcc{CMVKG-Guard: published. CCRC: under review.}{own2026realtimehallucination,dang2026ccrc,pope2023,rohrbach2018,bates2021}
 \end{frame}
 
-\begin{frame}{Attacked? \,|\, Many participants: federated learning and its liars}
-\chapstrip{4}
-\begin{columns}[T]
-\begin{column}{0.5\textwidth}
-\fcard{tdBlue}{2017 \quad Federated averaging}{$w_{t+1}=\sum_k \tfrac{n_k}{n}\,w_{t+1}^{(k)}$}{data stay local; only model updates travel}
-\vspace{1mm}
-\fcard{tdAmber}{2017--2018 \quad Robust aggregation}{Krum: pick the update closest to its $n-f-2$ neighbours; or coordinate-wise median / trimmed mean}{Huber and Lamport, applied to gradients}
-\end{column}
-\begin{column}{0.47\textwidth}
-{\footnotesize \bad{2020:} a single participant can implant a \textbf{backdoor} that robust rules do not remove, because the poisoned update looks statistically normal \cit{bagdasaryan2020}.
+%% ======================================================================
+\renewcommand{\cue}{Every answer so far assumed honest inputs. What if a sensor, a partner or an agent is lying?}
+\section{Attacked?}
 
-\vspace{2mm}
-\textbf{2021:} bootstrap trust from a small clean dataset at the server, and weight clients by agreement with it \cit{cao2021fltrust}.
-
-\vspace{2mm}
-\key{For smart systems}, the participants are operators, sites and devices that do not fully trust one another. That is the setting of our FORTRESS-FL.}
-\end{column}
-\end{columns}
-\srcc{}{mcmahan2017,blanchard2017,yin2018,bagdasaryan2020,cao2021fltrust}
-\end{frame}
-
-\begin{frame}{Attacked? \,|\, Privacy, and proving that something was forgotten}
-\chapstrip{4}
-\begin{columns}[T]
-\begin{column}{0.5\textwidth}
-\fcard{tdBlue}{2006 \quad Differential privacy}{$\mathbb P[M(D)\in S]\le e^{\varepsilon}\,\mathbb P[M(D')\in S]+\delta$}{for all datasets $D,D'$ differing in one record}
-\vspace{1mm}
-{\footnotesize\textbf{2016:} DP-SGD clips each gradient and adds Gaussian noise \cit{abadi2016}.\\[2pt]
-\textbf{2017:} membership inference shows real models leak whether a record was used \cit{shokri2017}.\\[2pt]
-\textbf{2019--2023:} \key{canaries}: plant known records and measure leakage, even in one training run \cit{carlini2019,jagielski2020,steinke2023}.}
-\end{column}
-\begin{column}{0.47\textwidth}
-{\footnotesize\textbf{Right to be forgotten.} Machine unlearning (2015) and sharded retraining (SISA, 2021) make deletion cheaper \cit{caoyang2015,bourtoule2021}.}
-
-\vspace{2mm}
-\begin{alertblock}{The missing piece}
-{\footnotesize The data owner cannot see inside the model, and the operator has no reason to report failure. \textbf{How can forgetting be verified?}}
-\end{alertblock}
-\vspace{1mm}
-{\footnotesize Our answer combines the two threads: \key{canaries} from privacy auditing and \key{betting e-processes} from chapter 2.}
-\end{column}
-\end{columns}
-\srcc{}{dwork2006,abadi2016,shokri2017,steinke2023,bourtoule2021}
-\end{frame}
-
-\begin{frame}{Attacked? \,|\, Our work: FORTRESS-FL, many operators who do not trust each other}
-\chapstrip{4}
-\begin{columns}[T]
-\begin{column}{0.5\textwidth}
-\begin{sfig}[0.66]
-\begin{tikzpicture}[node distance=2.2mm,font=\scriptsize]
-  \node[card=tdInk,text width=52mm,align=left] (a) {\textbf{Commit first}: \(C_i=g^{H(g_i)}h^{r_i}\bmod p\) so no operator can adapt to others' updates};
-  \node[card=tdAmber,text width=52mm,align=left,below=of a] (b) {\textbf{Spectral split}: cosine similarity graph \(\to\) normalised Laplacian \(\to\) 2 clusters; flag the outlying cluster};
-  \node[card=tdBlue,text width=52mm,align=left,below=of b] (c) {\textbf{Reputation}: \(r_i\leftarrow(1-\lambda)r_i+\lambda\,e^{-\|g_i-\bar g\|/\overline{\text{dev}}}\)};
-  \node[card=tdGreen,text width=52mm,align=left,below=of c] (d) {\textbf{Aggregate + DP}: \(\bar g=\sum_i\frac{r_i}{\sum r_j}g_i+\mathcal N(0,\sigma^2I)\)};
-  \foreach \u/\v in {a/b,b/c,c/d}{\draw[arr] (\u) -- (\v);}
-\end{tikzpicture}
-\end{sfig}
-\end{column}
-\begin{column}{0.47\textwidth}
-{\footnotesize Each block is one idea from the history:
-
-\vspace{1mm}
-\begin{tabular}{@{}ll@{}}
-commitment & cryptography \\
-outlier cluster & robust statistics (Huber) \\
-\(f<n/3\) & Byzantine agreement \\
-reputation & FLTrust-style trust \\
-Gaussian noise & differential privacy
-\end{tabular}
-
-\vspace{2mm}
-\textbf{Setting:} next-generation networks, where operators share a model but not data.
-
-\vspace{2mm}
-\bad{Open:} after training, an operator leaves or is revoked. Can its influence be \emph{removed}, and can anyone check?}
-\end{column}
-\end{columns}
-\srcc{}{own2026fortressflbyzantine,lamport1982,cao2021fltrust,dwork2006}
-\end{frame}
-
-\begin{frame}{Attacked? \,|\, Our work: VOUCH, the protocol in one picture}
-\chapstrip{4}
+\begin{frame}{Inputs designed to fool, participants who lie: FORTRESS-FL}
 \centering
-\includegraphics[width=\linewidth,height=0.62\textheight,keepaspectratio]{figs/vouch_protocol.jpg}
-
-{\footnotesize Two old ideas meet: \key{canaries} from privacy auditing, and \key{betting} from sequential testing.}
-\srcc{Accepted, Machine Learning.}{dang2026vouch,steinke2023,ramdas2023}
-\end{frame}
-
-\begin{frame}{Attacked? \,|\, Our work: VOUCH, an auditable certificate of forgetting}
-\chapstrip{4}
-\begin{columns}[T]
-\begin{column}{0.5\textwidth}
-{\footnotesize\textbf{Paired canaries.} Make twin records; a private coin decides which twin is trained (then forgotten) and which is never seen. After unlearning, compare:}
-\[Z_i=\mathbf 1\{s(M_u,c_i^{\text{in}})>s(M_u,c_i^{\text{ghost}})\}\]
-{\footnotesize Exact forgetting \(\Rightarrow Z_i\sim\mathrm{Bern}(\tfrac12)\) \key{by the verifier's own coin}: no shadow models needed.
-
-\textbf{Bet} that the advantage is below \(\varepsilon\):}
-\[E_t=\prod_{u\le t}\big(1+\lambda_u(p_0(u)-Z_{\pi(u)})\big)\]
-{\footnotesize Issue when \(E_t\ge1/\alpha\); a mirror process \textbf{revokes}.}
-\end{column}
-\begin{column}{0.47\textwidth}
-{\footnotesize\good{Results}
-\begin{itemize}\setlength\itemsep{1pt}
-\item peeking with a fixed-\(n\) test: type-I error 0.35; VOUCH stays below \(\alpha\)
-\item fewer queries than valid sequential baselines (523 vs 645 Pocock, 1{,}536 fixed-\(n\))
-\item TOFU/MUSE: un-unlearned models revoked in 16/18; retrained models certified 18/18 at \(\varepsilon=0.1\)
-\item about 50\(\times\) cheaper than a shadow-model panel
-\end{itemize}
-\bad{Limits:} certifies a declared score class on the planted cohort, not parameter erasure; a perplexity filter can spot the canaries.}
-\end{column}
-\end{columns}
-\srcc{Accepted, Machine Learning.}{dang2026vouch,steinke2023,ramdas2023,own2021rightbeforgotten}
-\end{frame}
-
-\begin{frame}{Attacked? \,|\, The newest surface: language-model agents}
-\chapstrip{4}
-\begin{columns}[T]
-\begin{column}{0.5\textwidth}
-{\footnotesize
-\textbf{2022:} ``ignore previous instructions'': goal hijacking and prompt leaking \cit{perez2022}.\\[3pt]
-\textbf{2023:} \emph{indirect} prompt injection: the attack hides in a web page, email or document the agent reads \cit{greshake2023}. Automatically found adversarial suffixes transfer across aligned models \cit{zou2023}.\\[3pt]
-\textbf{2024:} AgentDojo benchmarks attacks and defences on tool-using agents \cit{debenedetti2024}.}
+\includegraphics[width=\linewidth,height=0.31\textheight,keepaspectratio]{figs/fl_fortress.jpg}
 
 \vspace{2mm}
-{\footnotesize The input channel and the instruction channel are the \bad{same channel}. Classical input validation does not apply.}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+{\footnotesize\textbf{Fooling inputs.} An imperceptible change can flip a prediction; smoothing certifies a radius where none can \cit{goodfellow2015,cohen2019}.
+
+\vspace{1mm}
+\textbf{Lying participants.} One bad update can move an average anywhere; a median tolerates up to half \cit{huber1964}, yet a backdoor can look normal \cit{bagdasaryan2020}.}
 \end{column}
+\begin{column}{0.48\textwidth}
+{\footnotesize\textbf{FORTRESS-FL} (next-generation networks): commit first, flag the outlying cluster, weight by reputation, add privacy noise.
+
+\vspace{1mm}
+\bad{Open:} when an operator leaves, can its influence be removed, and can anyone check?}
+\end{column}
+\end{columns}
+\srcc{FORTRESS-FL: published.}{own2026fortressflbyzantine,goodfellow2015,cohen2019,huber1964,bagdasaryan2020}
+\end{frame}
+
+%% ======================================================================
+\begin{frame}{Proving that data was forgotten: VOUCH}
+\centering
+\includegraphics[width=0.9\linewidth,height=0.3\textheight,keepaspectratio]{figs/vouch_protocol.jpg}
+
+\vspace{1mm}
+\begin{columns}[T]
 \begin{column}{0.47\textwidth}
-\begin{sfig}[0.62]
-\begin{tikzpicture}[node distance=3mm,font=\footnotesize]
-  \node[card=tdRed,text width=30mm] (i) {document with \textbf{hidden instruction}};
+{\footnotesize An operator leaves, or an owner asks for erasure. The owner cannot see inside the model, and the operator has no reason to report failure. VOUCH plants \textbf{twin canaries}; a private coin decides which twin is trained. After unlearning, the verifier \textbf{bets} that the model can no longer tell them apart.}
+\end{column}
+\begin{column}{0.49\textwidth}
+{\footnotesize\good{Results:} peeking with a fixed-\(n\) test gives type-I error 0.35, VOUCH stays below \(\alpha\); 523 queries vs 645 (Pocock) and 1{,}536 (fixed \(n\)); un-unlearned models revoked in 16/18, retrained models certified 18/18 (TOFU, MUSE).
+
+\vspace{1mm}
+\bad{Limits:} certifies the planted cohort, not erasure of parameters.}
+\end{column}
+\end{columns}
+\srcc{VOUCH: accepted, \emph{Machine Learning}.}{dang2026vouch,steinke2023,ramdas2023,bourtoule2021}
+\end{frame}
+
+%% ======================================================================
+\begin{frame}{Agents are the newest attack surface}
+\begin{columns}[T]
+\begin{column}{0.32\textwidth}
+\begin{sfig}[0.6]
+\begin{tikzpicture}[node distance=2.6mm,font=\footnotesize]
+  \node[card=tdRed,text width=30mm] (i) {document with a \textbf{hidden instruction}};
   \node[card=tdAmber,text width=30mm,below=of i] (r) {retriever};
-  \node[card=tdPurple,text width=30mm,below=of r] (l) {LLM agent};
+  \node[card=tdPurple,text width=30mm,below=of r] (l) {language-model agent};
   \node[card=tdBlue,text width=30mm,below=of l] (q) {tool: SQL, e-mail, actuator};
   \node[card=tdGreen,text width=30mm,below=of q] (d) {data, money, a physical valve};
   \foreach \a/\b in {i/r,r/l,l/q,q/d}{\draw[arr,tdRed] (\a) -- (\b);}
 \end{tikzpicture}
 \end{sfig}
+{\scriptsize Data and instructions share one channel.}
 \end{column}
-\end{columns}
-\srcc{}{perez2022,greshake2023,zou2023,debenedetti2024}
-\end{frame}
-
-\begin{frame}{Attacked? \,|\, Our work: score the chain, then watch the trace}
-\chapstrip{4}
-\begin{columns}[T]
-\begin{column}{0.49\textwidth}
+\begin{column}{0.33\textwidth}
 \begin{block}{CAPS: before deployment}
-{\footnotesize CVSS scores components alone; attacks are \emph{chains} (injection \(\to\) retriever \(\to\) agent \(\to\) shell).
-\[E_{\text{eff}}=E_{\text{base}}\prod_{m}(1-M(m))\]\[S(P)=10\,I(v_k)\,\alpha^{k-1}\prod_{i=1}^{k}P(v_i)\]
-Rank mitigations by how much they lower the \textbf{worst path}.}
+{\scriptsize Attacks are \textbf{chains}: injection \(\to\) retriever \(\to\) agent \(\to\) shell. Score the path; fix what lowers the \textbf{worst path} most.}
 \end{block}
-{\footnotesize\bad{Limit:} exploitability inputs are expert estimates; mitigations assumed to fail independently.}
-\end{column}
-\begin{column}{0.48\textwidth}
+\vspace{1mm}
 \begin{block}{SENTRY-Fuse: at run time}
-{\footnotesize Two judges read the agent trace: is a tool output \emph{instruction-like}? is an action \emph{unjustified} by the user's request? Put both on one scale:
-\[\psi(x)=-\log\frac{1+|\{i:x_i\ge x\}|}{n+1},\qquad S=\textstyle\sum_k\psi_k\]
-AUROC 0.953, recall 0.90 at 3.8\% FPR (90 compromised traces).}
+{\scriptsize Two judges read the agent's trace. AUROC 0.953; recall 0.90 at 3.8\% false positives.}
 \end{block}
-{\footnotesize\key{Negative result:} an anytime-valid e-value fusion \emph{cannot fire} below \(n\approx312\) benign traces at \(\alpha=0.05\); we had 47.}
+{\scriptsize\bad{Negative result:} an anytime-valid version needs about 312 benign traces; we had 47.}
+\end{column}
+\begin{column}{0.3\textwidth}
+{\footnotesize\bfseries\color{tdMuted} 2026 reality}\par\vspace{1mm}
+\begin{tikzpicture}[node distance=2.5mm]
+  \node[card=tdRed,text width=36mm,align=left,inner sep=4pt] (a) {{\Large\bfseries\color{tdRed}30--100\%}\\{\scriptsize rise in October breaches, reported by many of 16 response firms}};
+  \node[card=tdAmber,text width=36mm,align=left,inner sep=4pt,below=of a] (b) {{\Large\bfseries\color{tdAmber!90!black}3\(\times\) \ 2\(\times\)}\\{\scriptsize Sygnia's October attacks vs a year earlier; Cisco's October incidents vs its 2026 average}};
+\end{tikzpicture}
+\vspace{1mm}
+
+{\scriptsize Not every firm saw a surge; the survey did not measure AI involvement.}
 \end{column}
 \end{columns}
-\srcc{}{own2026capscompositionalattack,dang2026sentry,greshake2023,debenedetti2024}
+\srcc{CAPS: published. SENTRY-Fuse: under review (90 compromised traces). Reuters survey of 16 firms (via CNBC, 30 Nov 2026).}{own2026capscompositionalattack,dang2026sentry,greshake2023}
 \end{frame}
 
 %% ======================================================================
-%%  SYNTHESIS
-%% ======================================================================
-\begin{frame}{Putting the four answers together}
+\renewcommand{\cue}{Back to the bridge.}
+\section{Closing}
+
+\begin{frame}{Back to the bridge: the four answers together}
 \centering
-\begin{sfig}[0.72]
+\begin{sfig}[0.62]
 \begin{tikzpicture}[x=1mm,y=1mm,font=\scriptsize]
-  \foreach \yy/\cc/\q/\simple/\now/\ours in {
-     36/tdBlue/{Why?}/{readable models}/{post-hoc + tests of faithfulness}/{XHBot, camouflage ratio},
-     24/tdAmber/{How sure?}/{test-set accuracy}/{conformal sets, e-processes}/{PHASE, uncertainty-aware IDS},
-     12/tdGreen/{Is it true?}/{formal proofs (small nets)}/{evidence checks + risk control}/{CMVKG-Guard, CCRC},
-     0/tdRed/{Attacked?}/{robust statistics}/{robust FL, DP, audits, agent monitors}/{FORTRESS-FL, VOUCH, CAPS, SENTRY}}{
-    \node[pill=\cc,minimum width=20mm] at (0,\yy) {\q};
-    \node[card=\cc,text width=30mm,align=center,minimum height=8mm] at (35,\yy) {\simple};
-    \node[card=\cc,text width=40mm,align=center,minimum height=8mm] at (82,\yy) {\now};
-    \node[card=tdInk,text width=36mm,align=center,minimum height=8mm] at (129,\yy) {\ours};
-    \draw[arr] (17,\yy) -- (12,\yy); }
-  \node[font=\scriptsize\bfseries,text=tdMuted] at (35,45) {simple solution};
-  \node[font=\scriptsize\bfseries,text=tdMuted] at (82,45) {where the field is now};
-  \node[font=\scriptsize\bfseries,text=tdMuted] at (129,45) {our contributions};
+  \foreach \yy/\cc/\q/\ask/\tool/\ours in {
+     45/tdBlue/{Why did it fire?}/{which sensors and links drove the alarm, and is that explanation faithful?}/{explanations with a fidelity test}/{XHBot, camouflage ratio},
+     30/tdAmber/{How sure?}/{how often are alarms like this wrong, over the bridge's whole life?}/{conformal sets, betting monitors}/{PHASE, uncertainty-aware detection},
+     15/tdGreen/{Is it true?}/{does the claim agree with evidence and with known properties?}/{evidence checks, risk control}/{CMVKG-Guard, CCRC},
+     0/tdRed/{Attacked?}/{could a sensor, a partner or an agent be lying?}/{robust aggregation, forgetting audits, agent monitors}/{FORTRESS-FL, VOUCH, CAPS, SENTRY-Fuse}}{
+    \node[pill=\cc,minimum width=22mm] at (0,\yy) {\q};
+    \node[card=\cc,text width=50mm,align=left,minimum height=12mm] at (44,\yy) {\ask};
+    \node[card=\cc,text width=34mm,align=center,minimum height=12mm] at (94,\yy) {\tool};
+    \node[card=tdInk,text width=34mm,align=center,minimum height=12mm] at (136,\yy) {\ours}; }
+  \node[font=\scriptsize\bfseries,text=tdMuted] at (44,55) {what the engineer asks};
+  \node[font=\scriptsize\bfseries,text=tdMuted] at (94,55) {tools that answer};
+  \node[font=\scriptsize\bfseries,text=tdMuted] at (136,55) {our contributions};
 \end{tikzpicture}
 \end{sfig}
+\vspace{3mm}
 
-\vspace{2mm}
-{\footnotesize The common thread: every chapter moved from a \bad{heuristic you must trust} to a \good{statement you can check}: a fidelity test, a coverage guarantee, a risk certificate, an audit.}
+{\footnotesize Each answer moves from a \bad{heuristic you must trust} to a \good{statement you can check}: a fidelity test, a coverage guarantee, a risk certificate, an audit.\\ Of our own tools, only PHASE has been tested on bridge data so far.}
 \end{frame}
 
-\begin{frame}{What did \emph{not} work (and why I show it)}
+%% ======================================================================
+\begin{frame}{What did not work, and why I show it}
 \begin{columns}[T]
 \begin{column}{0.49\textwidth}
 {\footnotesize
 \begin{itemize}\setlength\itemsep{3pt}
 \item \textbf{Transfer.} A 0.985 in-domain detector is near chance on another network; our domain-invariant recipe did \emph{worse} than its own baseline.
-\item \textbf{Calibration costs data.} PHASE with 30--60 days of commissioning: \(\approx\)25\% false alarms.
+\item \textbf{Calibration costs data.} PHASE with 30--60 days of commissioning: about 25\% false alarms.
 \item \textbf{Repair is mostly score.} Most of CCRC's coverage comes from a better correctness score.
-\item \textbf{Validity vs power.} The anytime-valid fusion in SENTRY could not fire at our sample size.
+\item \textbf{Validity vs power.} The anytime-valid fusion in SENTRY-Fuse could not fire at our sample size.
 \end{itemize}}
 \end{column}
 \begin{column}{0.47\textwidth}
 \begin{block}{Why this matters for trustworthy AI}
-{\footnotesize A trustworthy-AI paper that reports only wins is itself an untrustworthy system. Every guarantee in this talk has an \emph{assumption} (exchangeability, calibration size, i.i.d.\ units, a declared attacker); the failures show exactly where it bites.}
+{\footnotesize A trustworthy-AI paper that reports only wins is itself an untrustworthy system. Every guarantee in this talk has an \emph{assumption} (exchangeability, calibration size, a declared attacker); the failures show exactly where it bites.}
 \end{block}
 \end{column}
 \end{columns}
 \srcc{}{dang2026crossids,dang2026phase,dang2026ccrc,dang2026sentry}
 \end{frame}
 
-\begin{frame}{Open problems: where we would like collaborators}
+%% ======================================================================
+\begin{frame}{Open problems, and three take-aways}
 \begin{columns}[T]
-\begin{column}{0.49\textwidth}
-\begin{block}{Methods}
+\begin{column}{0.47\textwidth}
+\begin{block}{Where we would like collaborators}
 {\footnotesize
 \begin{itemize}\setlength\itemsep{1pt}
-\item \textbf{Conditional} guarantees: for this bridge, this patient, not on average
+\item Guarantees for \textbf{this} bridge, not on average
 \item Guarantees that survive \textbf{drift} without long recalibration
 \item Explanations with a \textbf{certificate of fidelity}
-\item Verification of \textbf{free-form} generation, beyond yes/no objects
+\item Verifying \textbf{free-form} generated text
+\item Adaptive attackers against the \textbf{monitors} themselves
+\item Auditable unlearning for \textbf{regulation} (GDPR, EU AI Act)
+\item Infrastructure data in \textbf{Vietnam}: sensors, energy, transport
 \end{itemize}}
 \end{block}
 \end{column}
-\begin{column}{0.47\textwidth}
-\begin{block}{Systems and society}
-{\footnotesize
-\begin{itemize}\setlength\itemsep{1pt}
-\item Adaptive attackers against \textbf{monitors} themselves
-\item Auditable unlearning for \textbf{regulation} (GDPR, EU AI Act)
-\item Smart-city and infrastructure data in \textbf{Vietnam}: sensors, energy, transport
-\end{itemize}}
-\end{block}
+\begin{column}{0.5\textwidth}
+\begin{tikzpicture}[node distance=3mm]
+  \node[card=tdBlue,text width=62mm,align=left] (a) {\textbf{1.} Before acting on an AI alarm, ask four questions: \emph{why did it fire, how sure, is it true, attacked?}};
+  \node[card=tdAmber,text width=62mm,align=left,below=of a] (b) {\textbf{2.} Each question now has tools that give a \emph{checkable statement}, not only a score.};
+  \node[card=tdRed,text width=62mm,align=left,below=of b] (c) {\textbf{3.} Every guarantee rests on assumptions. Report the calibration size, and report the failures.};
+\end{tikzpicture}
 \end{column}
 \end{columns}
-\srcc{}{gdpr2016,euaiact2024,nist2023}
-\end{frame}
-
-\begin{frame}{Take-aways}
-\centering
-\begin{tikzpicture}[node distance=3mm]
-  \node[card=tdBlue,text width=118mm,align=left] (a) {\textbf{1.} Trust is four questions, asked in order: \emph{why, how sure, is it true, could it be attacked}.};
-  \node[card=tdAmber,text width=118mm,align=left,below=of a] (b) {\textbf{2.} Each field grew from a simple heuristic to a \emph{checkable statement}; learn the 1945--1982 ideas, they keep coming back (SPRT, Huber, Byzantine).};
-  \node[card=tdGreen,text width=118mm,align=left,below=of b] (c) {\textbf{3.} Physics and domain structure make guarantees useful: the damage cone, the camouflage ratio, the flow manifold.};
-  \node[card=tdRed,text width=118mm,align=left,below=of c] (d) {\textbf{4.} Report the failures. A guarantee is only as good as its assumptions.};
-\end{tikzpicture}
+\srcc{}{gdpr2016,euaiact2024}
 \end{frame}
 
 \begin{frame}[plain]
