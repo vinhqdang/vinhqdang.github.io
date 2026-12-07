@@ -1,0 +1,50 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+\input{../common/preamble}
+\usepackage{xurl}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+
+% ---- footline: current section on the left, page number on the right ----
+\setbeamertemplate{footline}{\hspace{0.9em}{\scriptsize\bfseries\color{tdBlue}\insertsectionhead}\hfill{\tiny\color{tdMuted}AI for Cybersecurity 2026--2030\hspace{1.6em}\insertframenumber/\insertmainframenumber}\hspace{0.8em}\vspace{4pt}}
+
+% ---- agenda look: large entries, other sections shaded ----
+\setbeamerfont{section in toc}{size=\Large}
+\setbeamercolor{section in toc}{fg=tdInk}
+\setbeamercolor{section in toc shaded}{fg=tdMuted!60}
+\setbeamertemplate{section in toc}{\inserttocsectionnumber.\hspace{0.6em}\inserttocsection\par\vspace{2.2mm}}
+
+% ---- helpers: large type, one idea per slide ----
+\newcommand{\XF}{\fontsize{15}{18}\selectfont}
+\newcommand{\XL}{\fontsize{18}{21.5}\selectfont}
+\newcommand{\XM}{\fontsize{13}{15.5}\selectfont}
+\newcommand{\XS}{\fontsize{11}{13.2}\selectfont}
+\newcommand{\xsrc}[1]{\par\vfill\noindent\begin{minipage}{0.80\linewidth}\fontsize{7}{8.2}\selectfont\color{tdMuted}#1\end{minipage}\vspace{4.5mm}}
+% big-number card: \xstat{colour}{number}{label}{width}{height}
+\newcommand{\xstat}[5]{\node[rounded corners=5pt,draw=#1!60,fill=#1!7,text width=#4,minimum height=#5,align=center,inner sep=5pt,anchor=north west]
+  {{\fontsize{30}{33}\selectfont\bfseries\color{#1!80!black}#2}\\[1.5mm]{\XM\color{tdInk}#3}};}
+\tikzset{xc/.style={rounded corners=5pt,draw=#1!65!black,fill=#1!10,align=center,inner sep=4pt,font=\XM},xc/.default=tdBlue}
+\definecolor{tdTeal}{HTML}{0E7C86}
+\tikzset{ln/.style={rounded corners=5pt,draw=#1!65!black,fill=#1!10,align=center,inner sep=3pt,text width=23mm,minimum height=9mm,font=\XS},
+           gate/.style={rounded corners=5pt,draw=tdGreen!70!black,line width=1.4pt,fill=tdGreen!18,align=center,inner sep=3pt,text width=23mm,minimum height=9mm,font=\XS\bfseries},
+           la/.style={->,very thick,draw=#1!55}}
+
+% ---- appendix helpers (as in the executive deck) ----
+\tikzset{bx/.style={card=#1,text width=25mm,minimum height=15mm}}
+\newcommand{\fsrc}[1]{\par\vfill\begingroup\fontsize{5.6}{6.5}\selectfont\color{tdMuted}\raggedright\setlength{\parindent}{0pt}#1\par\vspace{3.5mm}\endgroup}
+\newcolumntype{Y}{>{\RaggedRight\arraybackslash}X}
+\newcolumntype{P}[1]{>{\RaggedRight\arraybackslash}p{#1}}
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.12}
+
+\title{AI for Cybersecurity, 2026 to 2030}
+\subtitle{AI is on both sides of the attack: how defenders win}
+\author{Quang-Vinh Dang}
+\date{December 2026}
+
+\begin{document}
+\begin{frame}[plain]\titlepage\end{frame}
+
+\input{parts-briefing/main}
+
+\input{parts-briefing/appendix}
+
+\end{document}

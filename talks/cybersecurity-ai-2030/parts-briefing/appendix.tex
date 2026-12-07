@@ -1,0 +1,102 @@
+%% Appendix, not presented. Architectures and the approval table are reused from parts-exec/appendix.tex.
+\appendix
+\setbeamertemplate{footline}{\hfill\tiny\color{tdMuted}Appendix, not presented\hspace{1.6em}\insertframenumber\hspace{0.8em}\vspace{4pt}}
+\begin{frame}[plain]
+\vfill\centering
+{\fontsize{28}{32}\selectfont\bfseries Appendix}\\[4mm]
+{\XF\color{tdMuted}Two reference architectures, an approval table, sources.}
+\vfill
+\end{frame}
+
+\begin{frame}{Reference architecture: the learning loop with gates}
+\begin{sfig}[0.74]
+\begin{tikzpicture}[x=1mm,y=1mm,font=\scriptsize]
+  \node[bx=tdInk]    (tel) at (14,50) {\textbf{Telemetry}\\ endpoints, identity, cloud};
+  \node[bx=tdBlue]   (det) at (45,50) {\textbf{Production detectors}\\ rules and models};
+  \node[bx=tdAmber]  (soc) at (76,50) {\textbf{Analysts}\\ verdicts, cases};
+  \node[bx=tdAmber]  (fb)  at (107,50) {\textbf{Feedback store}\\ labelled outcomes};
+  \node[bx=tdRed]    (cti) at (138,50) {\textbf{Threat inputs}\\ threat news, red team, flaws};
+  \node[bx=tdPurple] (gen) at (107,25) {\textbf{Candidate generator}\\ agents draft changes};
+  \node[bx=tdGreen]  (ev)  at (76,25) {\textbf{Evaluation gate}\\ replay, time split, regression};
+  \node[bx=tdGreen]  (sh)  at (45,25) {\textbf{Shadow, canary}\\ promote or reject};
+  \draw[arr] (tel) -- (det); \draw[arr] (det) -- (soc); \draw[arr] (soc) -- (fb);
+  \draw[arr] (cti) -- (gen); \draw[arr] (fb) -- (gen); \draw[arr] (gen) -- (ev); \draw[arr] (ev) -- (sh);
+  \draw[arr,tdGreen] ([xshift=3mm]sh.north) -- node[right,lbl]{promote} ([xshift=3mm]det.south);
+  \draw[arr,tdRed,dashed] ([xshift=-3mm]det.south) -- node[left,lbl]{rollback} ([xshift=-3mm]sh.north);
+  \node[card=tdInk,text width=132mm,minimum height=9mm,fill=tdInk!6] at (76,4) {\textbf{Control plane:} change budgets and scopes $\mid$ human approval gates $\mid$ signed versions, immutable audit log, rollback};
+  \draw[tdInk,thick,->] (76,9) -- (76,16.5);
+\end{tikzpicture}
+\end{sfig}
+\vspace{-1mm}
+{\small Agents live \emph{only} in the candidate generator; production detectors change only through the gate. The generator cannot edit the gate, the versions or the audit log.}
+\fsrc{Reference design is the speaker's own and tool-agnostic.}
+\end{frame}
+
+\begin{frame}{Reference architecture: planner, workers, verifier}
+\begin{sfig}[0.74]
+\begin{tikzpicture}[x=1mm,y=1mm,font=\scriptsize]
+  \node[card=tdGreen,text width=22mm,minimum height=36mm] (hu) at (13,38) {\textbf{Human operators}\\[3pt] scope and rules of engagement\\[3pt] approvals\\ review};
+  \node[card=tdBlue,text width=24mm,minimum height=15mm] (pl) at (44,50) {\textbf{Planner}\\ splits tasks, assigns budgets};
+  \node[card=tdPurple,text width=34mm,minimum height=25mm] (wk) at (87,50) {\textbf{Workers}\\ code review, attack tests, configuration review, log search\\[1pt]{\tiny each: one task, minimal context}};
+  \node[card=tdAmber,text width=26mm,minimum height=15mm] (vf) at (128,50) {\textbf{Verifier}\\ re-checks from evidence only};
+  \node[card=tdGreen,text width=26mm,minimum height=13mm] (rp) at (131,28) {\textbf{Reporter}\\ evidence package};
+  \draw[arr] (hu.east |- pl) -- (pl); \draw[arr] (pl) -- (wk); \draw[arr] (wk) -- (vf); \draw[arr] (vf) -- (rp);
+  \draw[arr,tdRed,dashed] (vf.north) -- ++(0,6mm) -| node[pos=0.25,above,lbl]{reject: need more evidence} (pl.north);
+  \draw[arr,tdGreen] (rp.south) -- ++(0,-4.5mm) -| (hu.south);
+  \node[card=tdInk,text width=78mm,minimum height=9mm,fill=tdInk!6] (gw) at (72,28) {\textbf{Tool gateway:} allowlist, input checks, rate limits, full logging};
+  \draw[arr] (wk.south) -- (wk.south |- gw.north);
+  \foreach \x/\t in {42/{code runner},74/{cloud, read-only},106/{test network}}{\node[card=tdRed,text width=27mm,minimum height=7mm,dashed] at (\x,11) {\t};}
+  \draw[arr] (gw.south) -- ++(0,-3.5mm);
+  \node[lbl,anchor=east] at (27,11) {sandboxes};
+  \node[card=tdInk,text width=118mm,minimum height=7mm,fill=tdInk!6] at (86,-1) {\textbf{Cross-cutting:} evidence store $\mid$ audit log $\mid$ budget controller $\mid$ policy engine};
+\end{tikzpicture}
+\end{sfig}
+\fsrc{Reference design is the speaker's own; it generalises the validator-based designs described by XBOW, Microsoft Project Ire and AIDA (arXiv 2610.10608).}
+\end{frame}
+
+\begin{frame}{Controls: who approves which AI-made change}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}P{40mm} Y P{30mm} P{17mm}@{}}
+\toprule
+\textbf{Change} & \textbf{Evidence required} & \textbf{Approver} & \textbf{Undo}\\ \midrule
+Threshold tuning within bounds & replay results inside policy limits & rule owner (later review) & minutes\\
+New detection rule drafted by AI & gate pass, tests, results from a shadow run & detection engineer & minutes\\
+Suppression or allow-list & reason, expiry date, second reviewer & security operations lead & minutes\\
+Detection model update & time-split evaluation, shadow comparison & model owner and security lead & hours\\
+Reversible containment & policy match, rate limit & pre-approved class & automatic\\
+Other containment & evidence for each action & on-call analyst & manual\\
+Code patch & proof of the flaw no longer works, tests pass, diff review & code owner & revert\\
+Identity, network or firewall policy & change ticket with impact estimate & change board & per runbook\\ \bottomrule
+\end{tabularx}
+\fsrc{Table adapted from the executive deck; it is the speaker's recommendation for a 2026 pilot. Adjust to your risk appetite. Review capacity is the real constraint: give reviewers a short evidence bundle they can decide on in minutes.}
+\end{frame}
+
+\begin{frame}{Sources}
+\fontsize{6.4}{7.6}\selectfont\color{tdInk}
+\begin{multicols}{2}
+\textbf{Why now}\\
+Reuters survey of 16 incident-response firms, via CNBC (30 Nov 2026); TechCrunch, via Yahoo (30 Nov 2026)\\[2pt]
+\textbf{Self-evolving security}\\
+Pendlebury et al., TESSERACT, USENIX Security 2019; extended study: \url{arxiv.org/abs/2402.01359}\\
+Anthropic, A small number of samples can poison LLMs of any size (Oct 2025): \url{anthropic.com/research/small-samples-poison}\\
+OWASP GenAI Security Project, Top 10 for Agentic Applications for 2026 (9 Dec 2025): \url{genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/}\\[2pt]
+\textbf{Multi-agent auditing}\\
+DARPA, AIxCC results (Aug 2025): \url{darpa.mil/news/2025/aixcc-results}\\
+Anthropic, Project Glasswing initial update (22 May 2026): \url{anthropic.com/news/glasswing-initial-update}\\
+NIST CAISI, Insights into AI agent security from a large-scale red-teaming competition (23 Mar 2026): \url{nist.gov/blogs/caisi-research-blog/insights-ai-agent-security-large-scale-red-teaming-competition}\\
+Meta, Agents Rule of Two (31 Oct 2025): \url{ai.meta.com/blog/practical-ai-agent-security/}\\
+XBOW, How XBOW did it (24 Jun 2025): \url{xbow.com/blog/top-1-how-xbow-did-it/}\\
+Microsoft Research, Project Ire: \url{microsoft.com/en-us/research/blog/project-ire-autonomously-identifies-malware-at-scale}\\
+Tsegai et al., Alert-Bench and AIDA, arXiv 2610.10608 (Oct 2026): \url{arxiv.org/abs/2610.10608}\\[2pt]
+\textbf{Tencent case}\\
+Tencent AI-Infra-Guard (A.I.G) repository: \url{github.com/Tencent/AI-Infra-Guard}\\
+Tencent Zhuque Lab, 33 zero-day vulnerabilities (9 Apr 2026): \url{matrix.tencent.com/en/2026/04/09/discovering-33-zero-day-vulnerabilities-a-glimpse-into-the-second-half-of-security-attack-and-defense}\\
+Tencent Zhuque Lab, DeepSeek Harness injection study (20 Aug 2026): \url{matrix.tencent.com/en/2026/08/20/deepseek-harness-agent-injection-risk}\\[2pt]
+\textbf{Speaker's papers}\\
+Q.-V. Dang, SN Computer Science, 2026: \url{doi.org/10.1007/s42979-026-04923-8}\\
+Q.-V. Dang et al., FORTRESS-FL, Array, 2026: \url{doi.org/10.1016/j.array.2026.100680}\\
+Q.-V. Dang et al., CAPS, Artificial Intelligence and Applications, 2026: \url{doi.org/10.47852/bonviewAIA620210609}\\
+Q.-V. Dang et al., XHBot, EAI Endorsed Trans. on AI and Robotics, 2026: \url{doi.org/10.4108/airo.12969}\\[3pt]
+{\color{tdMuted}Figures are as reported by each source at the dates given (as of December 2026). Vendor-reported figures are labelled on the slides.}
+\end{multicols}
+\end{frame}
