@@ -26,6 +26,17 @@ window.sitePublications = [
   },
   {
     year: "2026",
+    title: "VOUCH: Anytime-Valid Certificates for Machine Unlearning via Paired-Canary Hypothesis-Betting",
+    authors: "Quang-Vinh Dang",
+    venue: "Machine Learning, vol. 116, article 1",
+    type: "Journal Article",
+    href: "https://doi.org/10.1007/s10994-026-07196-7",
+    wos: "Not confirmed",
+    scopus: "Not confirmed",
+    scimago: "Not confirmed"
+  },
+  {
+    year: "2026",
     title: "Conformal-Inspired Overdue-Risk Scoring for Validity-Aware Legal Retrieval-Augmented Question Answering",
     authors: "Quang-Vinh Dang",
     venue: "Journal of Computational Law and Legal Technology",

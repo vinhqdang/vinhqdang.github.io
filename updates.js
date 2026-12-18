@@ -3,6 +3,16 @@ window.siteUpdates = [
   {
     date: "December 2026",
     type: "Publication",
+    title: "VOUCH is out in Machine Learning (Springer): statistical certificates that a model has forgotten",
+    summary:
+      "\"VOUCH: Anytime-Valid Certificates for Machine Unlearning via Paired-Canary Hypothesis-Betting\" is now published in Machine Learning (vol. 116, article 1). When a provider says it has removed someone's data from a language model, there is usually no way to check. VOUCH plants pairs of look-alike \"canary\" records before training and lets a fair coin decide which one of each pair is trained on and later deleted; if forgetting really happened, the two twins become indistinguishable. Betting-based statistics then turn the stream of comparisons into a certificate that stays valid however long an auditor keeps watching, and an alarm that fires when a model still remembers. On the TOFU and MUSE-News benchmarks across three model families, it certifies genuine unlearning, flags models that were never unlearned within tens of pairs, and exposes gradient ascent that forgets only by breaking the model. The paper is explicit about scope: the certificate covers a declared set of tests on the planted cohort, under a provider that runs the unlearning honestly.",
+    href: "https://doi.org/10.1007/s10994-026-07196-7",
+    cta: "Read the paper",
+    featured: true
+  },
+  {
+    date: "December 2026",
+    type: "Publication",
     title: "New paper in the Journal of Computational Law and Legal Technology: checking whether a retrieved law is still in force",
     summary:
       "\"Conformal-Inspired Overdue-Risk Scoring for Validity-Aware Legal Retrieval-Augmented Question Answering\" is out in the Journal of Computational Law and Legal Technology (Bon View), open access. Legal question-answering systems that retrieve statutes rarely ask whether a provision has since been amended or repealed. The paper estimates that risk from the corpus's own amendment history: it compares a document's age with the ages at which provisions in the same corpus were actually amended or repealed, with no hand-tuned decay curve, and uses the score to down-rank risky articles. On the Zalo AI Legal Text Retrieval benchmark (Vietnamese law), it kept the same top-1 accuracy as the earlier hand-set method while flagging fewer outdated citations at a low discount weight; the paper reports this as descriptive evidence from an age-only proxy.",
