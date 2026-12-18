@@ -326,3 +326,5 @@ html[data-theme="aurora"]   { --bg:#0a1a1e; --card:#10262b; --ink:#e2f4f1; --mut
 }
 
 .news.clamp .body p { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+
+.more-bottom { margin: 18px 0 0; text-align: right; font: 600 14px var(--sans); }
