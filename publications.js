@@ -31,9 +31,9 @@ window.sitePublications = [
     venue: "Machine Learning, vol. 116, article 1",
     type: "Journal Article",
     href: "https://doi.org/10.1007/s10994-026-07196-7",
-    wos: "Not confirmed",
-    scopus: "Not confirmed",
-    scimago: "Not confirmed"
+    wos: "SCIE",
+    scopus: "77th percentile",
+    scimago: "Q1"
   },
   {
     year: "2026",
