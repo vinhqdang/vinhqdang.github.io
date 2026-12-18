@@ -2,6 +2,16 @@
 window.siteUpdates = [
   {
     date: "December 2026",
+    type: "Publication",
+    title: "New paper in the Journal of Computational Law and Legal Technology: checking whether a retrieved law is still in force",
+    summary:
+      "\"Conformal-Inspired Overdue-Risk Scoring for Validity-Aware Legal Retrieval-Augmented Question Answering\" is out in the Journal of Computational Law and Legal Technology (Bon View), open access. Legal question-answering systems that retrieve statutes rarely ask whether a provision has since been amended or repealed. The paper estimates that risk from the corpus's own amendment history: it compares a document's age with the ages at which provisions in the same corpus were actually amended or repealed, with no hand-tuned decay curve, and uses the score to down-rank risky articles. On the Zalo AI Legal Text Retrieval benchmark (Vietnamese law), it kept the same top-1 accuracy as the earlier hand-set method while flagging fewer outdated citations at a low discount weight; the paper reports this as descriptive evidence from an age-only proxy.",
+    href: "https://doi.org/10.47852/bonviewJCLLT620212255",
+    cta: "Read the paper",
+    featured: true
+  },
+  {
+    date: "December 2026",
     type: "Award",
     title: "Elsevier Mathematical Sciences Sponsorship Fund awards US$4,000 to Cất Cánh, an AI competition pathway for women with disabilities",
     summary:

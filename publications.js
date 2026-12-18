@@ -26,6 +26,17 @@ window.sitePublications = [
   },
   {
     year: "2026",
+    title: "Conformal-Inspired Overdue-Risk Scoring for Validity-Aware Legal Retrieval-Augmented Question Answering",
+    authors: "Quang-Vinh Dang",
+    venue: "Journal of Computational Law and Legal Technology",
+    type: "Journal Article",
+    href: "https://doi.org/10.47852/bonviewJCLLT620212255",
+    wos: "Not confirmed",
+    scopus: "Not confirmed",
+    scimago: "Not confirmed"
+  },
+  {
+    year: "2026",
     title: "Does Rubric-Guided Refinement Improve Prompts from Small-Model Optimizers?",
     authors: "Linh Nguyen, Quang-Vinh Dang, Minh Ngoc Dinh, Thuy Nguyen",
     venue: "IEEE Access",
