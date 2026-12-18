@@ -3,6 +3,16 @@ window.siteUpdates = [
   {
     date: "December 2026",
     type: "Publication",
+    title: "New paper in the International Journal of Law and Management: rules for remote work managed by AI",
+    summary:
+      "\"Governing the invisible workplace: a tripartite regulatory framework for remote work in the age of artificial intelligence\" was published online in the International Journal of Law and Management (Emerald) on 26 October 2026. When a salaried employee works remotely from another country and is managed partly by algorithms, five legal questions are left open: which country's law applies, who is accountable for decisions an AI makes as an employer, who owns work produced with AI help, how much monitoring is acceptable, and whether there is still a right to switch off. Comparing the EU, the USA, the UK, Australia and ASEAN with Vietnam as a case study (including Vietnam's new AI Law and Personal Data Protection Law), the paper proposes one framework with five concrete measures, among them an \"algorithmic employer\" doctrine with a clear way to assign liability. The journal is SCImago Q1.",
+    href: "https://doi.org/10.1108/IJLMA-06-2026-0350",
+    cta: "Read the paper",
+    featured: true
+  },
+  {
+    date: "December 2026",
+    type: "Publication",
     title: "VOUCH is out in Machine Learning (Springer): statistical certificates that a model has forgotten",
     summary:
       "\"VOUCH: Anytime-Valid Certificates for Machine Unlearning via Paired-Canary Hypothesis-Betting\" is now published in Machine Learning (vol. 116, article 1). When a provider says it has removed someone's data from a language model, there is usually no way to check. VOUCH plants pairs of look-alike \"canary\" records before training and lets a fair coin decide which one of each pair is trained on and later deleted; if forgetting really happened, the two twins become indistinguishable. Betting-based statistics then turn the stream of comparisons into a certificate that stays valid however long an auditor keeps watching, and an alarm that fires when a model still remembers. On the TOFU and MUSE-News benchmarks across three model families, it certifies genuine unlearning, flags models that were never unlearned within tens of pairs, and exposes gradient ascent that forgets only by breaking the model. The paper is explicit about scope: the certificate covers a declared set of tests on the planted cohort, under a provider that runs the unlearning honestly. Machine Learning is SCIE-indexed, SCImago Q1 and at the 77th Scopus percentile.",

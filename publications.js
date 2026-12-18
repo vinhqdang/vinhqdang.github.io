@@ -26,6 +26,18 @@ window.sitePublications = [
   },
   {
     year: "2026",
+    title: "Governing the invisible workplace: a tripartite regulatory framework for remote work in the age of artificial intelligence",
+    authors: "Quang-Vinh Dang",
+    corresponding: "Quang-Vinh Dang",
+    venue: "International Journal of Law and Management",
+    type: "Journal Article",
+    href: "https://doi.org/10.1108/IJLMA-06-2026-0350",
+    wos: "Not confirmed",
+    scopus: "Not confirmed",
+    scimago: "Q1"
+  },
+  {
+    year: "2026",
     title: "VOUCH: Anytime-Valid Certificates for Machine Unlearning via Paired-Canary Hypothesis-Betting",
     authors: "Quang-Vinh Dang",
     venue: "Machine Learning, vol. 116, article 1",
