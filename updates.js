@@ -3,9 +3,9 @@ window.siteUpdates = [
   {
     date: "December 2026",
     type: "Publication",
-    title: "Paper accepted in the Journal of Digital Economy",
+    title: "Paper accepted in the Journal of Digital Economy: is there a productivity dividend from the internet?",
     summary:
-      "A new paper has been accepted for publication in the Journal of Digital Economy (ISSN 2773-0670) and is now moving into production. The journal is SCImago Q1 and at the 96th Scopus percentile. More details will follow when the article is published.",
+      "\"Searching for the digital dividend: Internet diffusion and productivity growth in 149 economies, 1996-2025\" has been accepted for publication in the Journal of Digital Economy (ISSN 2773-0670). Digital technologies are widely expected to speed up productivity growth, so the paper asks whether that dividend shows up in three decades of data. Within countries, years with a higher share of internet users were not years of faster labour-productivity growth, while economies that adopted faster also grew faster across countries, which is consistent with faster-growing economies adopting sooner. Using Panel-DOSE, a debiased machine-learning estimator for panel data, the paper also finds no robust difference by schooling, initial productivity or time since internet take-off, and shows that some apparent gradients depend on which productivity dataset is used. The results are observational and do not measure the causal return to connectivity investment. The journal is SCImago Q1 and at the 96th Scopus percentile.",
     href: "./publications.html",
     cta: "See publications",
     featured: true
