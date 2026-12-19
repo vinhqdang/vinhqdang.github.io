@@ -3,6 +3,16 @@ window.siteUpdates = [
   {
     date: "December 2026",
     type: "Publication",
+    title: "Paper accepted in the Journal of Digital Economy",
+    summary:
+      "A new paper has been accepted for publication in the Journal of Digital Economy (ISSN 2773-0670) and is now moving into production. The journal is SCImago Q1 and at the 96th Scopus percentile. More details will follow when the article is published.",
+    href: "./publications.html",
+    cta: "See publications",
+    featured: true
+  },
+  {
+    date: "December 2026",
+    type: "Publication",
     title: "New paper in the International Journal of Law and Management: rules for remote work managed by AI",
     summary:
       "\"Governing the invisible workplace: a tripartite regulatory framework for remote work in the age of artificial intelligence\" was published online in the International Journal of Law and Management (Emerald) on 26 October 2026. When a salaried employee works remotely from another country and is managed partly by algorithms, five legal questions are left open: which country's law applies, who is accountable for decisions an AI makes as an employer, who owns work produced with AI help, how much monitoring is acceptable, and whether there is still a right to switch off. Comparing the EU, the USA, the UK, Australia and ASEAN with Vietnam as a case study (including Vietnam's new AI Law and Personal Data Protection Law), the paper proposes one framework with five concrete measures, among them an \"algorithmic employer\" doctrine with a clear way to assign liability. The journal is SCImago Q1.",
